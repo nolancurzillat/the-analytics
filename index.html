@@ -4942,12 +4942,7 @@ function profileMenuHtml(){
   const toastSec = '<div class="pm-sec">Messages automatiques</div><div class="pm-theme" role="group" aria-label="Messages automatiques">'
     + '<button type="button" data-pm="toasts-on" class="' + (quiet ? '' : 'on') + '" aria-pressed="' + (!quiet) + '">Affichés</button>'
     + '<button type="button" data-pm="toasts-off" class="' + (quiet ? 'on' : '') + '" aria-pressed="' + quiet + '">Masqués</button></div>';
-  // « Mes visites » (2026-11-22, demande de l'auteur : voir le nombre de visites sans compter les siennes) : réglage PROPRE À L'APPAREIL (localStorage, jamais synchronisé : la mesure part dès l'ouverture, avant toute connexion)
-  const ign = visitsIgnored();
-  const cntSec = '<div class="pm-sec">Mes visites (cet appareil)</div><div class="pm-theme" role="group" aria-label="Mes visites">'
-    + '<button type="button" data-pm="count-on" class="' + (ign ? '' : 'on') + '" aria-pressed="' + (!ign) + '">Comptées</button>'
-    + '<button type="button" data-pm="count-off" class="' + (ign ? 'on' : '') + '" aria-pressed="' + ign + '">Ignorées</button></div>';
-  return head + nameSec + langSec + theme + toastSec + cntSec + '<div class="pm-sep"></div><div class="pm-list">' + items + '</div>'
+  return head + nameSec + langSec + theme + toastSec + '<div class="pm-sep"></div><div class="pm-list">' + items + '</div>'
     + (s ? '<div class="pm-sep"></div><div class="pm-list">' + item('logout', 'logout', 'Se déconnecter', 'pm-danger') + '</div>' : '');
 }
 // Prénom (rétabli le 2026-10-04, demande de l'auteur, modifiable uniquement ici) : enregistré à chaque frappe, affiché dans « Bonjour, Prénom » de Mon espace, l'initiale du rond et l'en-tête du menu
@@ -5005,9 +5000,7 @@ function initProfileMenu(){
     const a = it.dataset.pm;
     if(a === 'lang-fr' || a === 'lang-en'){ setLang(a === 'lang-en' ? 'en' : 'fr'); return; }   // recharge la page dans la langue choisie
     if(a === 'theme-light' || a === 'theme-dark'){ setTheme(a === 'theme-dark' ? 'dark' : 'light'); paintProfileMenu(); return; }   // le menu reste ouvert pour voir le changement
-    if(a === 'toasts-on' || a === 'toasts-off'){ state.settings.quietToasts = (a === 'toasts-off'); saveState(); paintProfileMenu(); return; }   // le menu reste ouvert
-    if(a === 'count-on' || a === 'count-off'){ setVisitsIgnored(a === 'count-off'); paintProfileMenu(); showToast(a === 'count-off' ? 'Vos visites ne sont plus comptées sur cet appareil.' : 'Vos visites sont de nouveau comptées sur cet appareil.'); return; }
-    if(a === 'sync'){ syncNow(); return; }
+    if(a === 'toasts-on' || a === 'toasts-off'){ state.settings.quietToasts = (a === 'toasts-off'); saveState(); paintProfileMenu(); return; }   // le menu reste ouvert    if(a === 'sync'){ syncNow(); return; }
     if(a === 'logout'){ it.disabled = true; it.querySelector('span').textContent = 'Déconnexion...'; logoutAndWipe().then(done => { if(!done){ it.disabled = false; it.querySelector('span').textContent = 'Se déconnecter'; } }); return; }
     closeProfileMenu();
     if(a === 'account' || a === 'login') openAuth('login');
@@ -13936,8 +13929,8 @@ const CONTACT_FORM_HTML = `<form id="contactForm" class="contact-form" novalidat
 
 // ---------- Informations légales : confidentialité, conditions, mentions légales ----------
 // Textes rédigés comme base de travail, à faire relire avant une ouverture large au public. Pas de `${` ni de guillemet oblique dans les textes.
-const LEGAL_VERSION = '2026-11-22';
-const LEGAL_DATE_TXT = '22 novembre 2026';
+const LEGAL_VERSION = '2026-11-02';
+const LEGAL_DATE_TXT = '2 novembre 2026';
 // Le nom de l'éditeur n'apparaît plus dans les textes (demande de l'auteur, 2026-10-04) : éditeur anonyme, voir « Éditeur du site » des mentions légales.
 const LEGAL_CONTACT = `<a href="mailto:the.analytics.app@gmail.com">the.analytics.app@gmail.com</a>`;
 const LEGAL_TABS = [
@@ -13957,7 +13950,7 @@ const LEGAL_CONTENT = {
       `<strong>Sans compte</strong> : ce que vous saisissez est stocké dans le stockage local de votre navigateur, sur votre appareil. Nous n'y avons pas accès.`,
       `<strong>Adresse e-mail et mot de passe</strong> (avec un compte) : pour créer et protéger votre compte. Le mot de passe est stocké sous forme chiffrée par notre prestataire d'authentification, nous ne le voyons jamais. Base légale : l'exécution du service que vous demandez.`,
       `<strong>Vos analyses et préférences</strong> (avec un compte) : contenu de vos fiches, devise par défaut, ordre de tri, progression dans l'apprentissage. Elles servent uniquement à la synchronisation entre vos appareils. Base légale : l'exécution du service.`,
-      `<strong>Mesure de fréquentation</strong> (tout visiteur, avec ou sans compte) : à l'ouverture du site, un compteur anonyme enregistre la date, la langue, le type d'appareil (téléphone ou ordinateur), le site d'où vous venez et l'étiquette éventuelle du lien reçu. Il n'enregistre ni cookie, ni identifiant, ni votre adresse IP dans nos données, et ne peut pas vous reconnaître d'une visite à l'autre. Il est ignoré si votre navigateur envoie le signal « Ne pas me suivre ». Vous pouvez aussi ne pas compter vos visites depuis le menu du profil (réglage propre à chaque appareil). Base légale : notre intérêt légitime à savoir si le site est utilisé.`,
+      `<strong>Mesure de fréquentation</strong> (tout visiteur, avec ou sans compte) : à l'ouverture du site, un compteur anonyme enregistre la date, la langue, le type d'appareil (téléphone ou ordinateur), le site d'où vous venez et l'étiquette éventuelle du lien reçu. Il n'enregistre ni cookie, ni identifiant, ni votre adresse IP dans nos données, et ne peut pas vous reconnaître d'une visite à l'autre. Il est ignoré si votre navigateur envoie le signal « Ne pas me suivre ». Base légale : notre intérêt légitime à savoir si le site est utilisé.`,
       `<strong>Date et version de votre acceptation</strong> de ces règles, enregistrées à la création du compte, pour pouvoir prouver votre accord. Base légale : notre intérêt légitime à conserver cette preuve.`,
       `<strong>Vos clés API Twelve Data et Alpha Vantage</strong>, si vous en utilisez : elles sont stockées sur votre appareil. Avec un compte, elles sont aussi synchronisées avec vos analyses pour que vous n'ayez pas à les ressaisir sur chaque appareil.`,
       `<strong>Analyses partagées par lien</strong> (avec un compte, si vous cliquez sur « Partager » puis « Créer un lien ») : une copie de l'analyse choisie est stockée à part sur nos serveurs, et lisible par toute personne qui possède le lien (sans compte). Vous décidez des notes incluses (thèse, points forts et faibles, conviction, décision, prix cible) et du nom affiché ; votre position, vos ordres clôturés, votre journal de décisions et vos alertes ne sont jamais envoyés. Vous pouvez révoquer un lien à tout moment, ce qui le rend inutilisable, et la suppression de votre compte supprime tous vos liens. Les analyses que d'autres vous envoient (« Analyses reçues ») sont enregistrées comme vos propres données : sur votre appareil, et en ligne si vous avez un compte.`,
@@ -14965,7 +14958,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 359;
+const APP_BUILD = 360;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -16253,11 +16246,23 @@ function sxClose(){
 // Un compteur maison dans Supabase (table `page_views`, script supabase/visites-setup.sql, lecture réservée à l'éditeur) : date, langue, appareil, site d'origine et étiquette du lien (?r=nom).
 // Ni cookie, ni identifiant, ni adresse IP dans nos données ; une seule visite comptée par session ; ignoré si le navigateur envoie « Ne pas me suivre » ; jamais envoyé depuis un ordinateur de test
 // (seulement the-analytics.fr et son adresse github.io). Sans la table, l'envoi échoue en silence. `kind` : 'visit' (ouverture du site) ou 'example' (clic sur « Voir un exemple »).
-// Réglage « Mes visites : Ignorées » du menu du profil : cet appareil n'envoie plus rien (clé locale, jamais synchronisée)
+// Ne pas compter SES PROPRES visites (2026-11-22, demande de l'auteur : « seulement moi, sur cet ordinateur, et pas une option ») : AUCUNE option visible dans l'application.
+// Il suffit d'ouvrir UNE FOIS, sur l'appareil concerné, l'adresse du site suivie de `?exclure=1` : le navigateur retient (clé locale `analytics-no-count`, jamais synchronisée, jamais affichée) de ne plus rien envoyer,
+// et l'adresse est nettoyée. `?exclure=0` remet le comptage. Les autres visiteurs ne voient et ne peuvent rien régler ; cette adresse ne sert qu'à celui qui l'ouvre (elle n'exclut que son propre navigateur).
 function visitsIgnored(){ try{ return localStorage.getItem('analytics-no-count') === '1'; }catch(e){ return false; } }
 function setVisitsIgnored(v){ try{ if(v) localStorage.setItem('analytics-no-count', '1'); else localStorage.removeItem('analytics-no-count'); }catch(e){} }
+function applyVisitExclusionFromUrl(){
+  try{
+    const u = new URL(location.href), v = u.searchParams.get('exclure');
+    if(v === null) return;
+    setVisitsIgnored(v !== '0');
+    u.searchParams.delete('exclure');
+    history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash);
+  }catch(e){}
+}
 function trackEvent(kind){
   try{
+    applyVisitExclusionFromUrl();
     const h = location.hostname;
     if(!(/(^|\.)the-analytics\.fr$/.test(h) || h === 'nolancurzillat.github.io')) return;
     if(navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
