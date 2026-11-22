@@ -112,3 +112,14 @@ group by 1, 2 order by visites desc, derniere_visite desc;
 select device as appareil, lang as langue, standalone as application_installee, count(*) as visites
 from public.page_views where kind = 'visit'
 group by 1, 2, 3 order by visites desc;
+
+-- ============================================================
+-- 10. VISITES DEPUIS UNE DATE (remplacez la date) : utile pour repartir de zéro une fois votre appareil réglé sur
+--     « Mes visites : Ignorées » dans le menu du profil (les anciennes visites, vous comprises, ne peuvent pas être séparées)
+-- ============================================================
+select count(*) filter (where kind = 'visit')   as visites,
+       count(*) filter (where kind = 'example') as exemples_ouverts,
+       min(created_at)                          as premiere,
+       max(created_at)                          as derniere
+from public.page_views
+where created_at >= '2026-11-23 00:00:00+01';
