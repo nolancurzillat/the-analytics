@@ -70,36 +70,42 @@ group by 1
 order by 1 desc;
 
 -- ============================================================
--- 6. NOMBRE DE VISITES : aujourd'hui, 7 derniers jours, 30 derniers jours, total depuis le début
+-- 6. NOMBRE DE VISITES, Nolan séparé des autres : aujourd'hui, 7 derniers jours, 30 derniers jours, total depuis le début
 --    (« aujourd'hui » = depuis minuit, heure de Paris ; une visite = une ouverture du site, une seule par session)
+--    Vos visites sont celles envoyées avec l'étiquette « moi » (appareil marqué en ouvrant UNE FOIS https://the-analytics.fr/?moi=1).
+--    Les visites faites AVANT ce marquage sont comptées avec les autres (rien ne permet de les reconnaître).
 --    (nécessite d'avoir exécuté supabase/visites-setup.sql une fois)
 -- ============================================================
 select
+  case when src = 'moi' then 'Nolan' else 'Autres visiteurs' end as qui,
   count(*) filter (where kind = 'visit' and created_at >= (date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris')) as aujourdhui,
   count(*) filter (where kind = 'visit' and created_at > now() - interval '7 days')                                                          as sept_derniers_jours,
   count(*) filter (where kind = 'visit' and created_at > now() - interval '30 days')                                                         as trente_derniers_jours,
   count(*) filter (where kind = 'visit')                                                                                                     as total_depuis_le_debut,
   count(*) filter (where kind = 'example')                                                                                                   as exemples_ouverts_total
-from public.page_views;
+from public.page_views
+group by 1 order by 1;
 
 
 -- ============================================================
--- 7. FRÉQUENTATION : visites et exemples ouverts, par jour (30 derniers jours)
+-- 7. FRÉQUENTATION : visites et exemples ouverts, par jour (30 derniers jours), Nolan séparé des autres
 --    (nécessite d'avoir exécuté supabase/visites-setup.sql une fois)
 -- ============================================================
 select created_at::date as jour,
-       count(*) filter (where kind = 'visit')   as visites,
-       count(*) filter (where kind = 'example') as exemples_ouverts
+       count(*) filter (where kind = 'visit'   and src <> 'moi') as visites_autres,
+       count(*) filter (where kind = 'visit'   and src =  'moi') as visites_nolan,
+       count(*) filter (where kind = 'example' and src <> 'moi') as exemples_autres,
+       count(*) filter (where kind = 'example' and src =  'moi') as exemples_nolan
 from public.page_views
 where created_at > now() - interval '30 days'
 group by 1 order by 1 desc;
 
 -- ============================================================
--- 8. D'OÙ VIENNENT LES VISITES : par étiquette de lien (?r=nom), sinon par site d'origine
+-- 8. D'OÙ VIENNENT LES VISITES : par étiquette de lien (?r=nom), sinon par site d'origine ; vos visites apparaissent sous « (Nolan) »
 --    Astuce : envoyez à chaque personne un lien différent, par exemple https://the-analytics.fr/?r=julie
 -- ============================================================
-select coalesce(nullif(src, ''), '(sans étiquette)') as lien,
-       coalesce(nullif(ref, ''), '(direct)')         as site_origine,
+select case when src = 'moi' then '(Nolan)' else coalesce(nullif(src, ''), '(sans étiquette)') end as lien,
+       case when src = 'moi' then '(Nolan)' else coalesce(nullif(ref, ''), '(direct)') end         as site_origine,
        count(*) filter (where kind = 'visit')        as visites,
        count(*) filter (where kind = 'example')      as exemples_ouverts,
        max(created_at)                               as derniere_visite
@@ -107,19 +113,21 @@ from public.page_views
 group by 1, 2 order by visites desc, derniere_visite desc;
 
 -- ============================================================
--- 9. APPAREILS ET LANGUES
+-- 9. APPAREILS ET LANGUES (sans vos visites)
 -- ============================================================
 select device as appareil, lang as langue, standalone as application_installee, count(*) as visites
-from public.page_views where kind = 'visit'
+from public.page_views where kind = 'visit' and src <> 'moi'
 group by 1, 2, 3 order by visites desc;
 
 -- ============================================================
--- 10. VISITES DEPUIS UNE DATE (remplacez la date) : utile pour repartir de zéro une fois votre appareil réglé sur
---     « Mes visites : Ignorées » dans le menu du profil (les anciennes visites, vous comprises, ne peuvent pas être séparées)
+-- 10. VISITES DEPUIS UNE DATE (remplacez la date), Nolan séparé des autres : pour repartir de zéro
+--     une fois votre appareil marqué (les visites d'avant le marquage ne peuvent pas être séparées)
 -- ============================================================
-select count(*) filter (where kind = 'visit')   as visites,
+select case when src = 'moi' then 'Nolan' else 'Autres visiteurs' end as qui,
+       count(*) filter (where kind = 'visit')   as visites,
        count(*) filter (where kind = 'example') as exemples_ouverts,
        min(created_at)                          as premiere,
        max(created_at)                          as derniere
 from public.page_views
-where created_at >= '2026-11-23 00:00:00+01';
+where created_at >= '2026-11-23 00:00:00+01'
+group by 1 order by 1;

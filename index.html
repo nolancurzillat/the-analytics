@@ -14958,7 +14958,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 360;
+const APP_BUILD = 361;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -16246,30 +16246,31 @@ function sxClose(){
 // Un compteur maison dans Supabase (table `page_views`, script supabase/visites-setup.sql, lecture réservée à l'éditeur) : date, langue, appareil, site d'origine et étiquette du lien (?r=nom).
 // Ni cookie, ni identifiant, ni adresse IP dans nos données ; une seule visite comptée par session ; ignoré si le navigateur envoie « Ne pas me suivre » ; jamais envoyé depuis un ordinateur de test
 // (seulement the-analytics.fr et son adresse github.io). Sans la table, l'envoi échoue en silence. `kind` : 'visit' (ouverture du site) ou 'example' (clic sur « Voir un exemple »).
-// Ne pas compter SES PROPRES visites (2026-11-22, demande de l'auteur : « seulement moi, sur cet ordinateur, et pas une option ») : AUCUNE option visible dans l'application.
-// Il suffit d'ouvrir UNE FOIS, sur l'appareil concerné, l'adresse du site suivie de `?exclure=1` : le navigateur retient (clé locale `analytics-no-count`, jamais synchronisée, jamais affichée) de ne plus rien envoyer,
-// et l'adresse est nettoyée. `?exclure=0` remet le comptage. Les autres visiteurs ne voient et ne peuvent rien régler ; cette adresse ne sert qu'à celui qui l'ouvre (elle n'exclut que son propre navigateur).
-function visitsIgnored(){ try{ return localStorage.getItem('analytics-no-count') === '1'; }catch(e){ return false; } }
-function setVisitsIgnored(v){ try{ if(v) localStorage.setItem('analytics-no-count', '1'); else localStorage.removeItem('analytics-no-count'); }catch(e){} }
-function applyVisitExclusionFromUrl(){
+// Visites de l'AUTEUR séparées des autres (2026-11-22, demande de l'auteur : « dans Supabase, séparer mes visites et celles des autres », sans option visible dans l'application).
+// Il suffit d'ouvrir UNE FOIS, sur l'appareil concerné, l'adresse du site suivie de `?moi=1` : le navigateur retient (clé locale `analytics-owner`, jamais synchronisée, jamais affichée) que c'est l'appareil de l'auteur,
+// et l'adresse est nettoyée. Ses visites sont alors ENVOYÉES comme les autres mais avec l'étiquette `moi` (colonne `src`, aucune modification de la table), que les requêtes Supabase séparent. `?moi=0` retire la marque.
+// `?exclure=` (adresse du build 360) fait la même chose. Cette adresse ne marque que le navigateur qui l'ouvre ; les autres visiteurs ne voient et ne peuvent rien régler.
+function isOwnerDevice(){ try{ return localStorage.getItem('analytics-owner') === '1' || localStorage.getItem('analytics-no-count') === '1'; }catch(e){ return false; } }
+function setOwnerDevice(v){ try{ localStorage.removeItem('analytics-no-count'); if(v) localStorage.setItem('analytics-owner', '1'); else localStorage.removeItem('analytics-owner'); }catch(e){} }
+function applyOwnerFromUrl(){
   try{
-    const u = new URL(location.href), v = u.searchParams.get('exclure');
-    if(v === null) return;
-    setVisitsIgnored(v !== '0');
-    u.searchParams.delete('exclure');
+    const u = new URL(location.href), name = u.searchParams.has('moi') ? 'moi' : (u.searchParams.has('exclure') ? 'exclure' : '');
+    if(!name) return;
+    setOwnerDevice(u.searchParams.get(name) !== '0');
+    u.searchParams.delete(name);
     history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash);
   }catch(e){}
 }
 function trackEvent(kind){
   try{
-    applyVisitExclusionFromUrl();
+    applyOwnerFromUrl();
     const h = location.hostname;
     if(!(/(^|\.)the-analytics\.fr$/.test(h) || h === 'nolancurzillat.github.io')) return;
     if(navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
-    if(visitsIgnored()) return;
     if(kind === 'visit'){ if(sessionStorage.getItem('analytics-visit-sent')) return; sessionStorage.setItem('analytics-visit-sent', '1'); }
     const q = new URLSearchParams(location.search);
-    const src = String(q.get('r') || q.get('ref') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    let src = String(q.get('r') || q.get('ref') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    if(isOwnerDevice()) src = 'moi';   // l'appareil de l'auteur : visite envoyée avec l'étiquette « moi », séparée des autres dans Supabase
     let ref = ''; try{ ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 60) : ''; }catch(e){}
     if(ref === h) ref = '';
     const device = window.matchMedia && window.matchMedia('(max-width: 760px)').matches ? 'mobile' : 'ordinateur';
