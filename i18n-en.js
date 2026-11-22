@@ -1032,6 +1032,7 @@ const I18N_EN = {
   "(cours différé": "(delayed price",
   ", séance du": ", session of",
   "Pas encore actualisé automatiquement.": "Not yet updated automatically.",
+  "Actualiser le prix maintenant": "Refresh the price now",
   "La bourse choisie, {0}, cote en {1}, alors que cette analyse est en {2}. Changez la devise de l\u0027analyse ou la cotation.": "The chosen exchange, {0}, trades in {1}, while this analysis is in {2}. Change the analysis currency or the listing.",
   "Cette bourse n\u0027est pas incluse dans l\u0027offre gratuite de Twelve Data (réservée à un abonnement payant). Les actions américaines (NASDAQ, NYSE...) fonctionnent bien avec le compte gratuit. Pour une action en euros, ajoutez plutôt une clé gratuite Alpha Vantage dans Préférences (Mon espace) : cours différé, sans abonnement. Sinon, mettez à jour ce prix manuellement.": "This exchange is not included in Twelve Data\u0027s free plan (reserved for a paid subscription). US stocks (NASDAQ, NYSE...) work fine with the free account. For a stock in euros, add a free Alpha Vantage key in Preferences (My space) instead: delayed price, no subscription. Otherwise, update this price manually.",
   "Devise reçue ({0}) non prise en charge automatiquement par l\u0027application. Mettez à jour le prix manuellement.": "Currency received ({0}) is not supported automatically by the application. Update the price manually.",

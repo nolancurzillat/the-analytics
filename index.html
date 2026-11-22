@@ -2015,6 +2015,12 @@ textarea.pie-label::placeholder{ color:var(--ink-soft); opacity:.7; }
 .duo-item .value-suffix{ margin-left:0; }
 .price-auto-row{ display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
 .price-status{ color:var(--ink-soft); font-size:13px; }
+.price-refresh-btn{ flex:0 0 auto; width:32px; height:32px; margin-left:10px; display:inline-grid; place-items:center; border-radius:50%; border:1px solid var(--border-strong, var(--border)); background:var(--card); color:var(--ink-soft); cursor:pointer; transition:color .15s, border-color .15s, background .15s; }
+.price-refresh-btn:hover:not(:disabled){ color:var(--accent); border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.price-refresh-btn:disabled{ cursor:default; opacity:.7; }
+.price-refresh-btn.is-spin svg{ animation:priceSpin .9s linear infinite; }
+@keyframes priceSpin{ to{ transform:rotate(360deg); } }
+.ro-fiche .price-refresh-btn{ display:none !important; }
 /* Tout champ court sans habillage dédié (PE sectoriel, ticker, date de création...) : petit par défaut,
    s'agrandit avec la saisie, au lieu de prendre toute la largeur de la colonne comme un champ de texte libre.
    Cible uniquement un input posé directement dans .field-value (pas dans .value-with-suffix/-badge/-ecart,
@@ -9243,12 +9249,24 @@ function priceStatusText(c){
   return "Pas encore actualisé automatiquement.";
 }
 
+// Bouton « Actualiser » à côté du prix : visible seulement si un ticker et la clé utile à la devise existent
+function priceCanRefresh(c){
+  const ticker = String((c.fields.identite && c.fields.identite.ticker) || '').trim();
+  return !!ticker && (c.currency === '€' ? !!avKeyOf() : !!String(state.settings.twelveDataApiKey || '').trim());
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#priceRefreshBtn');
+  if(!b || b.disabled || !state.activeId) return;
+  refreshCurrentPrice(state.activeId, true);
+});
 function paintPriceStatus(id){
   if(currentView !== 'company' || state.activeId !== id) return;
   const c = state.companies.find(x => x.id === id);
   if(!c) return;
   const statusEl = document.getElementById('priceStatus');
   if(statusEl) statusEl.textContent = priceStatusText(c);
+  const refBtn = document.getElementById('priceRefreshBtn');
+  if(refBtn){ refBtn.style.display = priceCanRefresh(c) ? '' : 'none'; refBtn.classList.toggle('is-spin', !!priceInFlight[c.id]); refBtn.disabled = !!priceInFlight[c.id]; }
   const guideLink = document.getElementById('priceGuideLink');
   if(guideLink){
     // Le lien vise la clé utile pour la devise de CETTE analyse (Alpha Vantage pour l'euro, Twelve Data pour le dollar)
@@ -14892,7 +14910,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 355;
+const APP_BUILD = 356;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -16408,6 +16426,7 @@ function renderInner(){
       }
       if(field.type === 'number-currency'){
         const sz = Math.max(String(value || '').length, 2) + 1;
+        const refBtn = field.key === 'prixActuel' ? `<button type="button" class="price-refresh-btn${priceInFlight[c.id] ? ' is-spin' : ''}" id="priceRefreshBtn" data-tooltip="Actualiser le prix maintenant" aria-label="Actualiser le prix maintenant"${priceInFlight[c.id] ? ' disabled' : ''}${priceCanRefresh(c) ? '' : ' style="display:none"'}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>` : '';
         const autoPrice = field.key === 'prixActuel' ? `<div class="price-auto-row">
             <span class="price-status" id="priceStatus">${escapeHtml(priceStatusText(c))}</span>
             <button type="button" class="link-btn" id="priceGuideLink" data-open-price-guide="${c.currency === '€' ? 'eur' : 'usd'}"${String((c.currency === '€' ? state.settings.alphaVantageApiKey : state.settings.twelveDataApiKey) || '').trim() ? ' style="display:none"' : ''}>Activer le prix automatique</button>
@@ -16415,7 +16434,7 @@ function renderInner(){
         html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div>
           <div class="field-value"><div class="value-with-suffix">
             <input type="text" inputmode="decimal" size="${sz}" data-section="${section.key}" data-field="${field.key}" data-type="number" value="${escapeHtml(value || '')}">
-            <span class="value-suffix">${escapeHtml(c.currency)}</span>
+            <span class="value-suffix">${escapeHtml(c.currency)}</span>${refBtn}
           </div>${autoPrice}</div></div>`;
         return;
       }
