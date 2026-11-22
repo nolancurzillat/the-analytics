@@ -1657,6 +1657,55 @@ body.sx-lock{ overflow:hidden; }
 .sx-cv-conv .sx-stars .star-fill{ width:auto; }
 .sx-cv-k{ padding-top:7px; padding-bottom:7px; }
 .sx-cv-k b{ font-size:27px; }
+/* Fiche d'accroche refaite (2026-11-22) : point fort / à surveiller, thèse sur 2 lignes, programme des 6 fiches en tuiles (une question et un chiffre réel par fiche) */
+.sx-card.sx-cover{ gap:10px; padding-top:30px; padding-bottom:26px; }
+.sx-cv-hero{ padding:12px 28px; gap:30px; }
+.sx-cv-ks{ gap:10px; }
+.sx-cv-k{ padding-top:6px; padding-bottom:6px; }
+.sx-cv-ring{ width:168px; height:168px; flex:0 0 168px; }
+.sx-cv-rv b{ font-size:68px; }
+.sx-cv-hr{ display:grid; grid-template-columns:auto 1fr; gap:8px 26px; align-items:center; }
+.sx-cv-h1{ display:flex; flex-direction:column; gap:6px; }
+.sx-cv-hr .sx-cv-conv{ margin:0; }
+.sx-cv-hr .sx-cv-val{ grid-column:1 / -1; margin-top:0; flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:4px 14px; }
+.sx-cv-hr .sx-cv-cl{ font-size:16px; }
+.sx-cv-hr .sx-cv-cr{ gap:12px; }
+.sx-cv-hr .sx-cv-conv .sx-stars{ gap:4px; }
+.sx-cv-hr .sx-cv-conv .sx-stars .star-slot, .sx-cv-hr .sx-cv-conv .sx-stars .star-empty, .sx-cv-hr .sx-cv-conv .sx-stars .star-fill, .sx-cv-hr .sx-cv-conv .sx-stars .star-empty svg, .sx-cv-hr .sx-cv-conv .sx-stars .star-fill svg{ width:38px; height:38px; }
+.sx-cv-hr .sx-cv-conv .sx-stars .star-fill{ width:auto; }
+.sx-cv-hr .sx-cv-cr b{ font-size:34px; }
+.sx-cv-av.preview-avatar{ width:92px; height:92px; flex:0 0 92px; border-radius:22px; }
+.sx-cv-sw{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.sx-cv-s{ display:flex; align-items:center; gap:14px; padding:11px 18px; border-radius:18px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
+.sx-cv-s i{ font-style:normal; width:34px; height:34px; flex:0 0 34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.sx-cv-s.up i{ background:rgba(34,197,94,.18); color:#4ade80; }
+.sx-cv-s.dn i{ background:rgba(251,146,60,.18); color:#fb923c; }
+.sx-cv-s span{ display:block; font-size:13.5px; letter-spacing:.14em; text-transform:uppercase; color:#8fa1c2; font-weight:700; }
+.sx-cv-s b{ display:flex; align-items:baseline; gap:12px; font-size:26px; color:#fff; font-weight:700; line-height:1.15; white-space:nowrap; }
+.sx-cv-s b em{ font-style:normal; font-family:var(--font-mono); font-size:28px; }
+.sx-cv-mid{ grid-template-columns:420px 1fr; gap:16px; }
+.sx-cv-kick{ margin-bottom:8px; }
+.sx-cv-chips{ margin-top:14px; }
+.sx-cv-foot{ padding-top:12px; }
+.sx-cv-s{ padding-top:9px; padding-bottom:9px; }
+.sx-cv-tz{ padding-top:9px; padding-bottom:9px; }
+.sx-cv-these{ padding-top:2px; padding-bottom:2px; }
+.sx-cv-these q{ font-size:25px; }
+.sx-cv-more{ font-family:var(--font-ui); font-size:17.5px; font-weight:700; color:#c9a24a; letter-spacing:.02em; white-space:nowrap; }
+.sx-cv-next{ gap:10px; }
+.sx-cv-nl{ display:flex; justify-content:space-between; align-items:baseline; }
+.sx-cv-nl span{ font-size:19px; color:#e6ecf8; font-weight:700; }
+.sx-cv-nl b{ font-size:18px; letter-spacing:.14em; text-transform:uppercase; color:#c9a24a; font-weight:800; }
+.sx-cv-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.sx-cv-tz{ display:flex; align-items:center; gap:13px; min-width:0; padding:10px 14px 10px 13px; border-radius:18px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.1); border-left:5px solid var(--c); }
+.sx-cv-tn{ font-style:normal; width:38px; height:38px; flex:0 0 38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:19px; background:var(--c); }
+.sx-cv-tt{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.sx-cv-tt b{ font-size:20.5px; color:#fff; font-weight:700; line-height:1.15; }
+.sx-cv-tt span{ font-size:16px; color:#a9b8d4; line-height:1.25; }
+.sx-cv-st{ flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:1px; }
+.sx-cv-st small{ font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:#8fa1c2; font-weight:700; }
+.sx-cv-st b{ font-size:25px; font-weight:700; color:#fff; line-height:1.1; font-family:var(--font-mono); white-space:nowrap; }
+.sx-cv-st b small{ font-size:.55em; text-transform:none; letter-spacing:0; margin-left:2px; color:#8fa1c2; }
 /* ----- Résumé de la comparaison : refonte visuelle (build 331) ----- */
 .sx-dlc{ display:inline-flex; align-items:center; background:var(--accent); border-color:transparent; color:#fff; }
 .sx-dlc:disabled{ opacity:.6; cursor:progress; }
@@ -14910,7 +14959,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 356;
+const APP_BUILD = 357;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -15449,21 +15498,43 @@ function buildCoverCard(c){
     + k('Marge nette', sxPct(mNette), sxTier('margeNette', mNette))
     + k('ROIC', sxPct(roic), sxTier('roic', roic))
     + k('PEG', sxFr(fmtRatioPos(computePeg(c))), sxTier('peg', computePeg(c)));
-  // Thèse en une phrase
+  // Thèse : 2 lignes seulement (2026-11-22, demande de l'auteur : une accroche qui donne envie de voir les autres fiches). Coupée, elle invite à lire la suite dans la fiche 5.
   const thesePlain = sxDecode(richToPlain(pers.these)).replace(/\s+/g, ' ').trim();
-  const thesis = thesePlain ? sxCoverThesis(thesePlain, 3) : '';
-
-  const theseHtml = thesis ? `<div class="sx-cv-these"><div class="sx-cv-tl">Thèse d'investissement</div><q data-i18n="off">${escapeHtml(thesis)}</q></div>` : '';
-  // Rappel des fiches qui suivent
-  const secs = [['1', 'Identité', SECTION_COLORS.identite, '#fff'], ['2', 'Financier', SECTION_COLORS.financier, '#fff'], ['3', 'Croissance', SECTION_COLORS.croissance, '#0a1328'], ['4', 'Valorisation', SECTION_COLORS.valorisation, '#0a1328'], ['5', 'Analyse perso.', SECTION_COLORS.personnelle, '#fff'], ['6', 'Notation', '#c4b5fd', '#0a1328']];
-  const pills = secs.map(s => `<span class="sx-cv-pill"><i style="background:${s[2]};color:${s[3]}">${s[0]}</i>${s[1]}</span>`).join('');
+  const thesis = thesePlain ? sxCoverThesis(thesePlain, 2) : '';
+  const theseHtml = thesis ? `<div class="sx-cv-these"><div class="sx-cv-tl">Thèse d'investissement</div><q data-i18n="off">${escapeHtml(thesis)}</q>${thesis.slice(-1) === '…' ? '<span class="sx-cv-more"> La suite dans la fiche 5 &rarr;</span>' : ''}</div>` : '';
+  // Point fort et point à surveiller : les deux axes extrêmes du score (de quoi donner envie de lire le détail)
+  const scoredAx = (sinfo.axes || []).filter(a => typeof a.score === 'number');
+  let swHtml = '';
+  if(scoredAx.length >= 2){
+    const best = scoredAx.reduce((a, b) => b.score > a.score ? b : a), worst = scoredAx.reduce((a, b) => b.score < a.score ? b : a);
+    if(best.score > worst.score){
+      const sw = (cls, glyph, cap, a) => `<div class="sx-cv-s ${cls}"><i>${glyph}</i><div><span>${cap}</span><b>${escapeHtml(a.label)}<em style="color:${scoreColor5(a.score, true)}">${Math.round(a.score)}</em></b></div></div>`;
+      swHtml = `<div class="sx-cv-sw">${sw('up', '&#9650;', 'Point fort', best)}${sw('dn', '&#9660;', 'À surveiller', worst)}</div>`;
+    }
+  }
+  // Le programme des 6 fiches : une question et UN chiffre réel par fiche, pour donner envie de les ouvrir
+  const buf = computeBuffettScore(c), moatN = num(idn.moatNote);
+  // Un chiffre par tuile qui n'est PAS déjà sur l'image (sinon on n'apprend rien de plus) : marge de cash (à défaut marge nette), croissance attendue du bénéfice (à défaut celle du CA), consensus des analystes (à défaut le PE)
+  const mFcf = computeMargeFcf(c), cashTile = (mFcf !== null && mFcf >= 0) ? ['Marge FCF', sxPct(mFcf, 1), sxTier('margeFcf', mFcf)] : ['Marge nette', mNette === null ? '' : sxPct(mNette, 1), sxTier('margeNette', mNette)];
+  const gFut = num(c.fields.croissance && c.fields.croissance.croissanceAttendueBenef && c.fields.croissance.croissanceAttendueBenef.cagr);
+  const growTile = gFut !== null ? ['Bénéf. attendu', sxPct(gFut, 1) + '<small>/an</small>', sxTier('croissanceAttendueBenef', gFut)] : ['CA par an', cCA === null ? '' : sxPct(cCA, 1) + '<small>/an</small>', sxTier('croissanceCA', cCA)];
+  const consTile = wsReco !== null ? ['Consensus', WS_RECO[wsRecoIndex(wsReco)].label, WS_RECO[wsRecoIndex(wsReco)].color] : ['PE', (pe === null || pe <= 0) ? '' : sxFr(fmtNum(pe, 1)), null];
+  const nInd = (sinfo.axes || []).reduce((s, a) => s + (a.nFilled || 0), 0);
+  const tz = (n, name, q, color, fg, cap, v, vcol) => `<div class="sx-cv-tz" style="--c:${color}"><i class="sx-cv-tn" style="color:${fg}">${n}</i><div class="sx-cv-tt"><b>${name}</b><span>${q}</span></div>${v ? `<div class="sx-cv-st"><small>${cap}</small><b${vcol ? ` style="color:${vcol}"` : ''}>${v}</b></div>` : ''}</div>`;
+  const tiles = tz('1', 'Identité', 'Quel est son avantage ?', SECTION_COLORS.identite, '#fff', 'MOAT', moatN === null ? '' : fmtNum(moatN, 0) + '<small>/10</small>', sxTier('moatNote', moatN))
+    + tz('2', 'Financier', "Gagne-t-elle vraiment de l'argent ?", SECTION_COLORS.financier, '#fff', cashTile[0], cashTile[1], cashTile[2])
+    + tz('3', 'Croissance', "D'où viendra la croissance ?", SECTION_COLORS.croissance, '#0a1328', growTile[0], growTile[1], growTile[2])
+    + tz('4', 'Valorisation', 'Cher ou pas cher ?', SECTION_COLORS.valorisation, '#0a1328', consTile[0], consTile[1], consTile[2])
+    + tz('5', 'Analyse perso.', "Pourquoi l'acheter, ou non", SECTION_COLORS.personnelle, '#fff', 'Buffett', buf.checked ? buf.checked + '<small>/' + buf.total + '</small>' : '', null)
+    + tz('6', 'Notation', 'Le score, axe par axe', '#c4b5fd', '#0a1328', 'Indicateurs', nInd ? String(nInd) : '', null);
   return `<div class="sx-card sx-cover" data-sx-page="0"><i class="sx-cv-glow"></i><i class="sx-cv-bar"></i>
     <div class="sx-cv-top"><span class="sx-cv-brand"><img src="icon-192.png" alt="" width="46" height="46">The Analytics</span><span class="sx-cv-tag">Analyse fondamentale</span></div>
     <div class="sx-cv-title"><div class="sx-cv-kick">Analyse de l'action</div><div class="sx-cv-co"><div class="preview-avatar sx-cv-av${av.cls}">${av.html}</div><div class="sx-cv-name" data-i18n="off" style="font-size:${nfs}px">${escapeHtml(name)}</div></div><div class="sx-cv-chips" data-i18n="off">${chips}</div></div>
-    <div class="sx-cv-hero">${ring}<div class="sx-cv-hr"><div class="sx-cv-cap">Score composite · sur 100</div><div class="sx-cv-tier" style="color:${col}">${t5 === null ? 'À compléter' : SCORE5_NAMES[t5]}</div>${sinfo.provisional ? '<div class="sx-cv-sub">Note provisoire</div>' : ''}${convHtml}${valHtml}</div></div>
+    <div class="sx-cv-hero">${ring}<div class="sx-cv-hr"><div class="sx-cv-h1"><div class="sx-cv-cap">Score composite · sur 100</div><div class="sx-cv-tier" style="color:${col}">${t5 === null ? 'À compléter' : SCORE5_NAMES[t5]}</div>${sinfo.provisional ? '<div class="sx-cv-sub">Note provisoire</div>' : ''}</div>${convHtml}${valHtml}</div></div>
+    ${swHtml}
     <div class="sx-cv-mid">${sxRadarSvg(sinfo.axes, col, { R:90, fs:14, vb:'-76 -30 412 246' })}<div class="sx-cv-ks">${figs}</div></div>
     ${theseHtml}
-    <div class="sx-cv-next"><div class="sx-cv-nl">Le détail en 6 fiches, à suivre dans ce fil&nbsp;&darr;</div><div class="sx-cv-pills">${pills}</div></div>
+    <div class="sx-cv-next"><div class="sx-cv-nl"><span>Au programme des 6 fiches</span><b>Glissez&nbsp;&rarr;</b></div><div class="sx-cv-tiles">${tiles}</div></div>
     <div class="sx-cv-foot"><b>the-analytics<span>.fr</span></b><span>Analyse personnelle, pas un conseil en investissement · mise à jour le ${formatDateFr(c.updatedAt || c.createdAt)}</span></div>
   </div>`;
 }
@@ -15781,53 +15852,39 @@ function sxFit(){
   wrap.style.width = (bestW * s).toFixed(1) + 'px'; wrap.style.height = (h * s).toFixed(1) + 'px';
   if(sxZoomN > 0) sxBuildZoom(ov, availW, availH, false);
 }
-// (Re)construit la carte du plein écran. TOUTES les sections agrandies ont EXACTEMENT la même taille (même largeur, même hauteur, centrées, remplissant la fenêtre) :
-// on cherche la largeur de carte qui donne la plus grande échelle d'affichage pour la plus haute des 6 sections, puis la carte est étirée aux dimensions exactes de la fenêtre.
+// FORMAT 4:5 (2026-11-22, demande de l'auteur : « les fiches résumé toutes en 4:5, sauf la ventilation »). Une section est dessinée dans une carte dont le rapport largeur / hauteur est EXACTEMENT 4:5 :
+// on cherche la PLUS PETITE largeur de carte (donc le texte le plus grand, de 700 à 1500 px, pas de 40 px pour que la hauteur 5/4 tombe juste) pour laquelle le contenu tient dans un 4:5 ; si le contenu est plus court,
+// la carte est étirée jusqu'au 4:5 (le surplus est réparti en petits écarts entre les blocs, 80 px au plus par écart). La même carte sert à l'écran (section agrandie), à l'image téléchargée (1080 x 1350)
+// et à la liste du téléphone. Renvoie { zc (carte, posée dans un `.sx-zoomhost` caché de l'overlay), cw (largeur), ch (hauteur) }.
+const SX_RATIO = 0.8;
+function sxCard45(ov, n){
+  let zc = null;
+  for(let w = 700; w <= 1500; w += 40){
+    zc = sxExportCardAt(ov, n, w);
+    if(!zc) return null;
+    if(w / zc.offsetHeight >= SX_RATIO) break;
+  }
+  const cw = zc.offsetWidth, wantH = Math.round(cw / SX_RATIO);
+  if(zc.offsetHeight < wantH){
+    zc.style.minHeight = wantH + 'px';
+    const pn = zc.querySelector('.sx-p'); if(pn) pn.style.flex = '1 1 auto';
+    sxBalance([zc], 80);
+    if(zc.offsetHeight > wantH + 1) zc.querySelectorAll('.sx-pb').forEach(pb => { pb.style.gap = ''; });   // l'étirement ne doit jamais dépasser le 4:5
+  }
+  return { zc, cw, ch:zc.offsetHeight };
+}
+// (Re)construit la carte du plein écran : la section en 4:5 (sxCard45), mise à l'échelle pour tenir en entier dans la fenêtre (ou, sur téléphone, à la largeur de l'écran).
 function sxBuildZoom(ov, availW, availH, stack){
   const n = sxZoomN;
-  const srcs = [...ov.querySelectorAll('.sx-scale .sx-p')].filter(x => x.dataset.sxSec);   // sans le panneau du schéma (page 3), qui n'a pas de plein écran
-  const src = srcs.find(x => x.dataset.sxSec === String(n));
   const old = ov.querySelector('.sx-zoomhost'); if(old) old.remove();
-  if(!src) return;
-  const mkClone = el => { const cl = el.cloneNode(true); const zb = cl.querySelector('.sx-zb'); if(zb) zb.remove(); cl.querySelectorAll('.sx-pb').forEach(pb => { pb.style.gap = ''; }); cl.style.height = ''; cl.style.minHeight = ''; return cl; };
-  const mkFoot = el => { const f = el.closest('.sx-card').querySelector('.sx-foot').cloneNode(true); const pg = f.querySelector('.sx-pg'); if(pg) pg.textContent = 'Section ' + el.dataset.sxSec + ' sur 6'; return f; };
-  const zc = document.createElement('div'); zc.className = 'sx-card sx-on sx-zoomcard';
-  const host = document.createElement('div'); host.className = 'sx-zoomhost'; host.appendChild(zc);
-  if(stack){
-    zc.appendChild(mkClone(src)); zc.appendChild(mkFoot(src));
-    ov.appendChild(host);
-    // Téléphone (2026-11-02, demande de l'auteur) : la MÊME carte que sur ordinateur (même mise en page, dessinée à 700 px de large, la plus étroite sans texte coupé), simplement réduite à la largeur de l'écran ; sa hauteur reste naturelle, la fenêtre défile
-    const cwP = 700, wP = document.documentElement.clientWidth - 20, sP = wP / cwP;
-    zc.style.width = cwP + 'px'; zc.style.margin = '0'; zc.style.transformOrigin = 'top left'; zc.style.transform = 'scale(' + sP.toFixed(4) + ')';
-    host.style.width = wP + 'px'; host.style.height = (zc.offsetHeight * sP).toFixed(1) + 'px';
-    return;
-  }
-  host.style.visibility = 'hidden';
-  ov.appendChild(host);
-  const show = (el, cw) => { zc.replaceChildren(mkClone(el), mkFoot(el)); zc.style.width = cw + 'px'; zc.style.minHeight = ''; zc.style.transform = 'none'; return zc.offsetHeight; };
-  const key = availW + 'x' + availH;
-  let size = ov._zoomSize && ov._zoomSize.key === key ? ov._zoomSize : null;
-  if(!size){
-    // Largeur de carte qui donne la plus grande échelle d'affichage pour la PLUS HAUTE des 6 sections : toutes les sections agrandies ont ensuite la même largeur et la même hauteur
-    // (le format d'une section seule est plus « portrait » que la fenêtre : il reste donc des marges de chaque côté, également réparties, la carte est centrée).
-    let bs = 0, bw = 900, bh = 900;
-    for(let cw = 700; cw <= 1500; cw += 50){
-      let H = 0; srcs.forEach(el => { H = Math.max(H, show(el, cw)); });
-      const sc = Math.min(availW / cw, availH / H);
-      if(sc > bs + 0.0005){ bs = sc; bw = cw; bh = H; }
-    }
-    size = ov._zoomSize = { key, s:Math.min(bs, 3), cw:bw, h:bh };
-  }
-  const s = Math.max(0.4, size.s), cw = size.cw, ch = size.h;  show(src, cw);
-  zc.style.minHeight = ch + 'px';
-  const pn = zc.querySelector('.sx-p'); if(pn) pn.style.flex = '1 1 auto';
-  sxBalance([zc], 70);
-  if(zc.offsetHeight > ch + 1) zc.querySelectorAll('.sx-pb').forEach(pb => { pb.style.gap = ''; });   // l'étirement ne doit jamais agrandir la carte au-delà de la taille commune
-  if(zc.offsetHeight <= ch + 1) zc.style.height = ch + 'px';
-  zc.style.transformOrigin = 'top left'; zc.style.transform = 'scale(' + s.toFixed(4) + ')';
-  const hh = zc.offsetHeight;
-  host.style.width = (cw * s).toFixed(1) + 'px'; host.style.height = (hh * s).toFixed(1) + 'px'; host.style.visibility = '';
-}// Flèches : entre les pages, ou entre les sections quand l'une d'elles est en plein écran
+  const r = sxCard45(ov, n);
+  if(!r) return;
+  const zc = r.zc, host = zc.parentNode;
+  const s = stack ? (document.documentElement.clientWidth - 20) / r.cw : Math.max(0.3, Math.min(availW / r.cw, availH / r.ch, 3));
+  zc.style.margin = '0'; zc.style.transformOrigin = 'top left'; zc.style.transform = 'scale(' + s.toFixed(4) + ')';
+  host.style.width = (r.cw * s).toFixed(1) + 'px'; host.style.height = (r.ch * s).toFixed(1) + 'px'; host.style.visibility = '';
+}
+// Flèches : entre les pages, ou entre les sections quand l'une d'elles est en plein écran
 function sxArrows(){
   const ov = document.getElementById('sxOverlay');
   if(!ov) return;
@@ -15995,31 +16052,16 @@ function sxExportCardAt(ov, n, cw){
   return zc;
 }
 async function sxExportSection(c, ov, n){
-  const F0 = SX_EXP.sec, keep = sxZoomN;
+  const keep = sxZoomN;
   sxZoomN = n;
   ov.classList.add('sx-zoomed');
   try{
-    // Hauteur NATURELLE (2026-11-03, demande de l'auteur : « trop d'espace vide, trop vertical, plus comme avant ») : plus de hauteur imposée ni d'écarts étirés. On cherche la PLUS PETITE largeur de carte
-    // (donc le texte le plus grand) qui donne une image pas plus haute que 4:5 ; si même 700 px la rend plus large que 4:5 (section courte), on garde 700 ; au-delà de 1200 px on s'arrête.
-    let zc0 = null;
-    for(let w = 700; w <= 1100; w += 50){ zc0 = sxExportCardAt(ov, n, w); if(zc0 && (w / zc0.offsetHeight >= 0.72 || w === 1100)) break; }
-    const zc = zc0;
-    if(zc && zc.parentNode) zc.parentNode.style.visibility = '';   // sinon la copie hérite de visibility:hidden et l'image est vide
-    if(!zc) throw new Error('zoom');
-    // Un peu plus HAUTE (2026-11-02, demande de l'auteur) : rapport largeur / hauteur visé 0,68 au lieu de ~0,75. Le surplus (une dizaine de pour cent) est réparti en petits écarts réguliers entre les blocs
-    // de la section (28 px au plus par écart, jamais de grand vide) ; une section déjà plus haute que cela garde sa hauteur naturelle.
-    const wantH = Math.round(zc.offsetWidth / 0.68);
-    if(zc.offsetHeight < wantH){
-      zc.style.minHeight = wantH + 'px';
-      const pn = zc.querySelector('.sx-p'); if(pn) pn.style.flex = '1 1 auto';
-      sxBalance([zc], 28);
-      if(zc.offsetHeight > wantH + 1) zc.querySelectorAll('.sx-pb').forEach(pb => { pb.style.gap = ''; });
-    }
-    // Format VERTICAL (2026-11-03, demande de l'auteur : « plus vertical comme avant ») : le cadre prend la proportion de la carte (même largeur de 1080 px, hauteur selon la carte, 2 fois la largeur au plus),
-    // au lieu d'un 4:5 fixe qui laissait de grandes marges de chaque côté d'une carte étroite. Les 6 sections ont la même taille puisque leur carte a la même taille.
-    const cw = zc.offsetWidth, ch = zc.offsetHeight;
-    const F = { w:F0.w, m:F0.m, k:F0.k, h:Math.round(Math.min(F0.w * 2, (F0.w - 2 * F0.m) * ch / cw + 2 * F0.m)) };
-    return await sxPngFrame(c, zc, cw, ch, F, false, true);
+    // FORMAT 4:5 (2026-11-22) : la carte de la section est celle de sxCard45 (largeur la plus petite qui tient dans un 4:5, puis étirée au 4:5 exact) ; l'image fait donc toujours 1080 x 1350 (exportée à 1,5),
+    // la carte la remplit entièrement (4 coins arrondis transparents). Si un contenu exceptionnellement long dépasse encore un 4:5 à 1500 px, la carte est réduite pour tenir et centrée dans le cadre.
+    const r = sxCard45(ov, n);
+    if(!r) throw new Error('zoom');
+    if(r.zc.parentNode) r.zc.parentNode.style.visibility = '';   // sinon la copie hérite de visibility:hidden et l'image est vide
+    return await sxPngFrame(c, r.zc, r.cw, r.ch, SX_EXP.sec, false, true);
   }finally{ sxZoomN = keep; }
 }
 async function sxExportPage3(c, ov){
@@ -16139,12 +16181,12 @@ function sxBuildMobileList(ov){
   }
   const srcs = [...ov.querySelectorAll('.sx-scale .sx-p')].filter(x => x.dataset.sxSec).sort((a, b) => (+a.dataset.sxSec) - (+b.dataset.sxSec));
   srcs.forEach(src => {
-    const zc = document.createElement('div'); zc.className = 'sx-card sx-on sx-zoomcard';
-    const cl = src.cloneNode(true); const zb = cl.querySelector('.sx-zb'); if(zb) zb.remove();
-    cl.querySelectorAll('.sx-pb').forEach(pb => { pb.style.gap = ''; }); cl.style.height = ''; cl.style.minHeight = '';
-    const f = src.closest('.sx-card').querySelector('.sx-foot').cloneNode(true); const pg = f.querySelector('.sx-pg'); if(pg) pg.textContent = 'Section ' + src.dataset.sxSec + ' sur 6';
-    zc.appendChild(cl); zc.appendChild(f);
-    fixH(put(zc, 700, src.dataset.sxSec, true));
+    const r = sxCard45(ov, +src.dataset.sxSec);   // format 4:5 (2026-11-22) : même carte qu'à l'écran et dans l'image téléchargée
+    if(!r) return;
+    const tmp = r.zc.parentNode;
+    const out = put(r.zc, r.cw, src.dataset.sxSec, true);
+    if(tmp && tmp.classList.contains('sx-zoomhost')) tmp.remove();
+    out.host.style.height = (r.ch * out.s).toFixed(1) + 'px';
   });
   const sk = ov.querySelector('.sx-scale .sx-card[data-sx-page="3"]');
   if(sk){
