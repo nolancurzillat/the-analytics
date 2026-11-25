@@ -1706,6 +1706,20 @@ body.sx-lock{ overflow:hidden; }
 .sx-cv-st small{ font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:#8fa1c2; font-weight:700; }
 .sx-cv-st b{ font-size:25px; font-weight:700; color:#fff; line-height:1.1; font-family:var(--font-mono); white-space:nowrap; }
 .sx-cv-st b small{ font-size:.55em; text-transform:none; letter-spacing:0; margin-left:2px; color:#8fa1c2; }
+/* Fiche d'accroche allégée (2026-11-25) : peu d'éléments, plus grands et plus aérés */
+.sx-cv-hero{ padding:22px 34px; gap:38px; }
+.sx-cv-ring{ width:176px; height:176px; flex:0 0 176px; }
+.sx-cv-rv b{ font-size:70px; }
+.sx-cv-hr{ display:flex; flex-direction:column; gap:14px; }
+.sx-cv-tier{ font-size:56px; }
+.sx-cv-mid{ display:block; text-align:center; }
+.sx-cv-mid .sx-radar{ width:500px; max-width:100%; height:auto; display:inline-block; }
+.sx-cv-these q{ font-size:26px; line-height:1.32; }
+.sx-cv-more{ display:block; margin-top:6px; font-size:18px; }
+.sx-cv-tiles{ grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.sx-cv-six{ display:flex; align-items:center; gap:14px; min-width:0; padding:10px 16px 10px 14px; border-radius:18px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.1); border-left:5px solid var(--c); }
+.sx-cv-six i{ font-style:normal; width:40px; height:40px; flex:0 0 40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; background:var(--c); }
+.sx-cv-six b{ font-size:22px; color:#fff; font-weight:700; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 /* ----- Résumé de la comparaison : refonte visuelle (build 331) ----- */
 .sx-dlc{ display:inline-flex; align-items:center; background:var(--accent); border-color:transparent; color:#fff; }
 .sx-dlc:disabled{ opacity:.6; cursor:progress; }
@@ -14958,7 +14972,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 361;
+const APP_BUILD = 362;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -15470,68 +15484,27 @@ function buildCoverCard(c){
   const R = 52, circ = 2 * Math.PI * R;
   const ring = `<div class="sx-cv-ring"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/><circle cx="64" cy="64" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${gs === null ? 0 : (gs / 100 * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 64 64)"/></svg><div class="sx-cv-rv" style="color:${col}"><b>${gs === null ? '—' : Math.round(gs)}</b>${sinfo.provisional ? '<small>provisoire</small>' : ''}</div></div>`;
   const t5 = scoreTier5(gs);
-  // Information de valorisation (2026-11-09, demande de l'auteur : la valeur intrinsèque n'est plus sur l'accroche, jugée peu fiable) :
-  // le POTENTIEL jusqu'à l'objectif moyen des analystes à 1 an ; à défaut, le consensus des analystes ; à défaut, le cours seul.
-  const wst = computeWallStreetTargets(c), wsPct = wst && wst.pct.moy !== null ? wst.pct.moy : null, wsReco = wsRecoValue(c);
-  let valHtml = '';
-  if(wsPct !== null){
-    const wc = TOOLTIP_TIER_COLORS[wallStreetTier(wsPct)] || '#c3cee5';
-    const big = (wsPct >= 0 ? '+' : '−') + fmtNum(Math.abs(wsPct), 0) + '&nbsp;%';
-    valHtml = `<div class="sx-cv-val" style="--c:${wc}"><b>${big}</b><span>jusqu'à l'objectif moyen des analystes à 1 an</span><em>Cours ${plain(price)} · Objectif moyen ${plain(wst.target.moy)}</em></div>`;
-  }else if(wsReco !== null){
-    const rs = WS_RECO[wsRecoIndex(wsReco)];
-    valHtml = `<div class="sx-cv-val" style="--c:${rs.color}"><b>${rs.label}</b><span>consensus des analystes</span>${price !== null ? `<em>Cours ${plain(price)}</em>` : ''}</div>`;
-  }else if(price !== null){
-    valHtml = `<div class="sx-cv-val" style="--c:#5b8cf7"><b>${plain(price)}</b><span>cours actuel</span></div>`;
-  }
+  // Fiche d'accroche ALLÉGÉE (2026-11-25, demande de l'auteur : « quelqu'un qui tombe dessus va être perdu ») : seulement l'entreprise, la note, la conviction,
+  // le radar, la thèse et le plan des 6 fiches (sans chiffres, sans potentiel, sans point fort / à surveiller).
   const conv5 = parseFloat(pers.conviction) || 0;
   const convHtml = conv5 ? `<div class="sx-cv-conv"><div class="sx-cv-cl">Conviction</div><div class="sx-cv-cr">${starsRowHtml(conv5, 'sx-stars')}<b>${String(conv5).replace('.', LANG === 'fr' ? ',' : '.')}<small>/5</small></b></div></div>` : '';
-  // Chiffres clés
-  const mc = parseMoney(idn.marketCap) ?? parseMoney(fin.marketCap);
-  const cCA = num(fin.croissanceCA && fin.croissanceCA.cagr), mNette = num(fin.margeNette), roic = num(fin.roic), rFcf = computeRendementFcf(c);
-  const pe = computePeActuel(c), peF = computePeForward(c);
-  const k = (label, v, color, sub) => `<div class="sx-cv-k"><span>${label}</span><b${color ? ` style="color:${color}"` : ''}>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
-  const figs = k('Capitalisation', mc === null ? '—' : compactMoney(mc, cur))
-    + k('PE', pe === null ? '—' : (pe <= 0 ? 'n.s.' : fmtNum(pe, 1)), null, peF === null || peF <= 0 ? '' : 'forward ' + fmtNum(peF, 1))
-    + k('CA (5 ans)', cCA === null ? '—' : sxPct(cCA, 1) + '<small>/an</small>', sxTier('croissanceCA', cCA))
-    + k('Marge nette', sxPct(mNette), sxTier('margeNette', mNette))
-    + k('ROIC', sxPct(roic), sxTier('roic', roic))
-    + k('PEG', sxFr(fmtRatioPos(computePeg(c))), sxTier('peg', computePeg(c)));
-  // Thèse : 2 lignes seulement (2026-11-22, demande de l'auteur : une accroche qui donne envie de voir les autres fiches). Coupée, elle invite à lire la suite dans la fiche 5.
+  // Thèse : 3 lignes au plus ; coupée, elle invite à lire la suite dans la fiche 5.
   const thesePlain = sxDecode(richToPlain(pers.these)).replace(/\s+/g, ' ').trim();
-  const thesis = thesePlain ? sxCoverThesis(thesePlain, 2) : '';
+  const thesis = thesePlain ? sxCoverThesis(thesePlain, 3) : '';
   const theseHtml = thesis ? `<div class="sx-cv-these"><div class="sx-cv-tl">Thèse d'investissement</div><q data-i18n="off">${escapeHtml(thesis)}</q>${thesis.slice(-1) === '…' ? '<span class="sx-cv-more"> La suite dans la fiche 5 &rarr;</span>' : ''}</div>` : '';
-  // Point fort et point à surveiller : les deux axes extrêmes du score (de quoi donner envie de lire le détail)
-  const scoredAx = (sinfo.axes || []).filter(a => typeof a.score === 'number');
-  let swHtml = '';
-  if(scoredAx.length >= 2){
-    const best = scoredAx.reduce((a, b) => b.score > a.score ? b : a), worst = scoredAx.reduce((a, b) => b.score < a.score ? b : a);
-    if(best.score > worst.score){
-      const sw = (cls, glyph, cap, a) => `<div class="sx-cv-s ${cls}"><i>${glyph}</i><div><span>${cap}</span><b>${escapeHtml(a.label)}<em style="color:${scoreColor5(a.score, true)}">${Math.round(a.score)}</em></b></div></div>`;
-      swHtml = `<div class="sx-cv-sw">${sw('up', '&#9650;', 'Point fort', best)}${sw('dn', '&#9660;', 'À surveiller', worst)}</div>`;
-    }
-  }
-  // Le programme des 6 fiches : une question et UN chiffre réel par fiche, pour donner envie de les ouvrir
-  const buf = computeBuffettScore(c), moatN = num(idn.moatNote);
-  // Un chiffre par tuile qui n'est PAS déjà sur l'image (sinon on n'apprend rien de plus) : marge de cash (à défaut marge nette), croissance attendue du bénéfice (à défaut celle du CA), consensus des analystes (à défaut le PE)
-  const mFcf = computeMargeFcf(c), cashTile = (mFcf !== null && mFcf >= 0) ? ['Marge FCF', sxPct(mFcf, 1), sxTier('margeFcf', mFcf)] : ['Marge nette', mNette === null ? '' : sxPct(mNette, 1), sxTier('margeNette', mNette)];
-  const gFut = num(c.fields.croissance && c.fields.croissance.croissanceAttendueBenef && c.fields.croissance.croissanceAttendueBenef.cagr);
-  const growTile = gFut !== null ? ['Bénéf. attendu', sxPct(gFut, 1) + '<small>/an</small>', sxTier('croissanceAttendueBenef', gFut)] : ['CA par an', cCA === null ? '' : sxPct(cCA, 1) + '<small>/an</small>', sxTier('croissanceCA', cCA)];
-  const consTile = wsReco !== null ? ['Consensus', WS_RECO[wsRecoIndex(wsReco)].label, WS_RECO[wsRecoIndex(wsReco)].color] : ['PE', (pe === null || pe <= 0) ? '' : sxFr(fmtNum(pe, 1)), null];
-  const nInd = (sinfo.axes || []).reduce((s, a) => s + (a.nFilled || 0), 0);
-  const tz = (n, name, q, color, fg, cap, v, vcol) => `<div class="sx-cv-tz" style="--c:${color}"><i class="sx-cv-tn" style="color:${fg}">${n}</i><div class="sx-cv-tt"><b>${name}</b><span>${q}</span></div>${v ? `<div class="sx-cv-st"><small>${cap}</small><b${vcol ? ` style="color:${vcol}"` : ''}>${v}</b></div>` : ''}</div>`;
-  const tiles = tz('1', 'Identité', 'Quel est son avantage ?', SECTION_COLORS.identite, '#fff', 'MOAT', moatN === null ? '' : fmtNum(moatN, 0) + '<small>/10</small>', sxTier('moatNote', moatN))
-    + tz('2', 'Financier', "Gagne-t-elle vraiment de l'argent ?", SECTION_COLORS.financier, '#fff', cashTile[0], cashTile[1], cashTile[2])
-    + tz('3', 'Croissance', "D'où viendra la croissance ?", SECTION_COLORS.croissance, '#0a1328', growTile[0], growTile[1], growTile[2])
-    + tz('4', 'Valorisation', 'Cher ou pas cher ?', SECTION_COLORS.valorisation, '#0a1328', consTile[0], consTile[1], consTile[2])
-    + tz('5', 'Analyse perso.', "Pourquoi l'acheter, ou non", SECTION_COLORS.personnelle, '#fff', 'Buffett', buf.checked ? buf.checked + '<small>/' + buf.total + '</small>' : '', null)
-    + tz('6', 'Notation', 'Le score, axe par axe', '#c4b5fd', '#0a1328', 'Indicateurs', nInd ? String(nInd) : '', null);
+  // Le plan des 6 fiches : un numéro coloré et un nom, rien d'autre
+  const six = (n, nm, color, fg) => `<div class="sx-cv-six" style="--c:${color}"><i style="color:${fg}">${n}</i><b>${nm}</b></div>`;
+  const tiles = six('1', 'Identité', SECTION_COLORS.identite, '#fff')
+    + six('2', 'Financier', SECTION_COLORS.financier, '#fff')
+    + six('3', 'Croissance', SECTION_COLORS.croissance, '#0a1328')
+    + six('4', 'Valorisation', SECTION_COLORS.valorisation, '#0a1328')
+    + six('5', 'Analyse perso.', SECTION_COLORS.personnelle, '#fff')
+    + six('6', 'Notation', '#c4b5fd', '#0a1328');
   return `<div class="sx-card sx-cover" data-sx-page="0"><i class="sx-cv-glow"></i><i class="sx-cv-bar"></i>
     <div class="sx-cv-top"><span class="sx-cv-brand"><img src="icon-192.png" alt="" width="46" height="46">The Analytics</span><span class="sx-cv-tag">Analyse fondamentale</span></div>
     <div class="sx-cv-title"><div class="sx-cv-kick">Analyse de l'action</div><div class="sx-cv-co"><div class="preview-avatar sx-cv-av${av.cls}">${av.html}</div><div class="sx-cv-name" data-i18n="off" style="font-size:${nfs}px">${escapeHtml(name)}</div></div><div class="sx-cv-chips" data-i18n="off">${chips}</div></div>
-    <div class="sx-cv-hero">${ring}<div class="sx-cv-hr"><div class="sx-cv-h1"><div class="sx-cv-cap">Score composite · sur 100</div><div class="sx-cv-tier" style="color:${col}">${t5 === null ? 'À compléter' : SCORE5_NAMES[t5]}</div>${sinfo.provisional ? '<div class="sx-cv-sub">Note provisoire</div>' : ''}</div>${convHtml}${valHtml}</div></div>
-    ${swHtml}
-    <div class="sx-cv-mid">${sxRadarSvg(sinfo.axes, col, { R:90, fs:14, vb:'-76 -30 412 246' })}<div class="sx-cv-ks">${figs}</div></div>
+    <div class="sx-cv-hero">${ring}<div class="sx-cv-hr"><div class="sx-cv-h1"><div class="sx-cv-cap">Score composite · sur 100</div><div class="sx-cv-tier" style="color:${col}">${t5 === null ? 'À compléter' : SCORE5_NAMES[t5]}</div>${sinfo.provisional ? '<div class="sx-cv-sub">Note provisoire</div>' : ''}</div>${convHtml}</div></div>
+    <div class="sx-cv-mid">${sxRadarSvg(sinfo.axes, col, { R:90, fs:14, vb:'-76 -30 412 246' })}</div>
     ${theseHtml}
     <div class="sx-cv-next"><div class="sx-cv-nl"><span>Au programme des 6 fiches</span><b>Glissez&nbsp;&rarr;</b></div><div class="sx-cv-tiles">${tiles}</div></div>
     <div class="sx-cv-foot"><b>the-analytics<span>.fr</span></b><span>Analyse personnelle, pas un conseil en investissement · mise à jour le ${formatDateFr(c.updatedAt || c.createdAt)}</span></div>
