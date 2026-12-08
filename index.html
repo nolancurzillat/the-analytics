@@ -2157,6 +2157,14 @@ textarea.pie-label::placeholder{ color:var(--ink-soft); opacity:.7; }
 .notes-row input{ flex:1 1 auto; min-width:0; }
 .notes-row .field-remove{ margin-top:0; flex:0 0 auto; }
 .div-growth-row{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+/* Croissance calculée à partir des montants */
+.gc-toggle{ align-self:flex-start; margin-top:8px; font-size:13px; text-align:left; }
+.gc-box{ margin-bottom:10px; padding:10px 12px; border:1px dashed var(--border-strong); border-radius:10px; }
+.gc-box input::placeholder{ color:var(--ink-soft); opacity:.75; }
+.gc-msg{ margin-top:6px; font-size:13px; color:var(--ink-soft); }
+.gc-msg:empty{ display:none; }
+.gc-note{ margin-top:4px; font-size:12.5px; color:var(--ink-soft); }
+.ro-fiche .gc-toggle{ display:none; }
 .div-cagr{ display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--ink-soft); min-height:20px; }
 .div-cell select{ max-width:100%; }
 .value-with-note{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
@@ -6213,6 +6221,7 @@ function updateField(sectionKey, fieldKey, value, fieldType){
   const prevValue = c.fields[sectionKey][fieldKey];
   autoReportBaseline(c, sectionKey, fieldKey);
   c.fields[sectionKey][fieldKey] = value;
+  syncGrowthCalc(c);
   stampField(c, sectionKey, fieldKey);
   if(sectionKey === 'personnelle' && fieldKey === 'decision' && prevValue !== value){
     journalChange(c, 'decision', prevValue, value, (a, b) => `Décision modifiée : de ${a} à ${b}.`);
@@ -6750,6 +6759,68 @@ function tipGrowthTotal(cagr, years){
   if(cagrVal === null) return `<div class='tt-formula'>Total = (1 + CAGR)^${years} − 1</div>`;
   return `<div class='tt-formula'>(1 + ${n(fmtNum(cagrVal, 2) + ' %')})^${years} − 1</div>${tipRes('= ' + growthTotalText(cagr, years) + ' %')}<div class='tt-desc'>Calculé automatiquement à partir du CAGR sur ${years} ans.</div>`;
 }
+// CROISSANCE CALCULÉE À PARTIR DE MONTANTS (2026-12-08, demande de l'auteur : le taux est souvent introuvable, le montant passé ou estimé est facile à relever).
+// Chaque case garde sa saisie directe du pourcentage ; en mode « montant », le pourcentage est calculé et ÉCRIT dans la même donnée (cagr, ou le total sur 5 ans du dividende),
+// donc le score, le PEG, le DCF, le comparateur et le résumé n'ont rien à changer.
+const GROWTH_CALC = {
+  'financier.croissanceCA':          { years:5, past:true,  from:['financier', 'chiffreAffaires'], other:'CA il y a 5 ans', now:'CA actuel' },
+  'financier.croissanceBenef':       { years:5, past:true,  from:['financier', 'beneficeNet'], other:'Bénéfice net il y a 5 ans', now:'Bénéfice net actuel' },
+  'croissance.croissanceAttendueCA':    { years:3, past:false, from:['financier', 'chiffreAffaires'], other:'CA estimé dans 3 ans', now:'CA actuel' },
+  'croissance.croissanceAttendueBenef': { years:3, past:false, from:['financier', 'beneficeNet'], other:'Bénéfice net estimé dans 3 ans', now:'Bénéfice net actuel' },
+  'valorisation.croissanceEstimeeEps':  { years:3, past:false, from:['valorisation', 'epsActuel'], other:'EPS estimé dans 3 ans', now:'EPS actuel', note:"Prenez les deux EPS sur la même base (ajusté ou non), sur le même site." },
+  'identite.politiqueDividende':        { years:5, past:true,  from:['identite', 'politiqueDividende', 'dividendeAction'], other:'Dividende par action il y a 5 ans', now:'Dividende annuel actuel', total:true }
+};
+// Noms des sous-champs : `mode` / `ref` (le montant à relever) / `base` (le montant actuel, facultatif : sinon celui de la fiche)
+function growthCalcSubs(key){
+  return GROWTH_CALC[key].total ? { mode:'croissanceMode', ref:'croissanceRef', base:'croissanceBase', out:'croissance' } : { mode:'mode', ref:'ref', base:'base', out:'cagr' };
+}
+function growthCalcInfo(c, key){
+  const cfg = GROWTH_CALC[key], sub = growthCalcSubs(key), parts = key.split('.');
+  const obj = ((c.fields[parts[0]] || {})[parts[1]]) || {};
+  const holder = (c.fields[cfg.from[0]] || {})[cfg.from[1]];
+  const fiche = String((cfg.from.length > 2 ? (holder || {})[cfg.from[2]] : holder) || '').trim();
+  const ref = String(obj[sub.ref] || '').trim(), base = String(obj[sub.base] || '').trim();
+  const refV = ref ? parseMoney(ref) : null, nowV = parseMoney(base || fiche);
+  const start = cfg.past ? refV : nowV, end = cfg.past ? nowV : refV;
+  let result = null, msg = '';
+  if(!ref) msg = 'Entrez le montant : la croissance se calcule toute seule.';
+  else if(refV === null || nowV === null) msg = 'Il manque le montant actuel : saisissez-le ici ou dans la fiche.';
+  else if(start <= 0 || end <= 0) msg = 'Calcul impossible avec un montant nul ou négatif.';
+  else{
+    result = cfg.total ? (end / start - 1) * 100 : (Math.pow(end / start, 1 / cfg.years) - 1) * 100;
+    if(end / start > 50 || end / start < 0.02) msg = 'Écart très grand : vérifiez les unités des deux montants (M, Md).';
+  }
+  return { cfg, sub, obj, on:obj[sub.mode] === 'montant', ref, base, fiche, start, end, result, msg };
+}
+// Écrit le résultat dans la donnée habituelle. Tant qu'aucun montant n'est saisi, rien n'est touché (un pourcentage déjà tapé n'est jamais perdu).
+function syncGrowthCalc(c){
+  if(!c || !c.fields) return false;
+  let changed = false;
+  Object.keys(GROWTH_CALC).forEach(key => {
+    const r = growthCalcInfo(c, key);
+    if(!r.on || !r.ref) return;
+    const txt = r.result === null ? '' : String(Math.round(r.result * 10) / 10).replace('.', LANG === 'fr' ? ',' : '.');
+    if(String(r.obj[r.sub.out] || '') !== txt){ r.obj[r.sub.out] = txt; changed = true; }
+  });
+  return changed;
+}
+function tipGrowthCalc(c, key){
+  const r = growthCalcInfo(c, key);
+  const formula = r.cfg.total ? '(montant actuel ÷ montant d\'il y a 5 ans) − 1' : `(montant d'arrivée ÷ montant de départ)^(1/${r.cfg.years}) − 1`;
+  if(r.result === null) return `<div class='tt-formula'>${formula}</div>`;
+  return `<div class='tt-formula'>${formula}</div><div class='tt-formula'>${n(fmtNum(r.end / r.start, 3))}${r.cfg.total ? '' : '^(1/' + r.cfg.years + ')'} − 1</div>${tipRes('= ' + fmtNum(r.result, 1) + ' %' + (r.cfg.total ? '' : '/an'))}`;
+}
+function growthCalcToggle(c, key){
+  const on = growthCalcInfo(c, key).on;
+  return `<button type="button" class="link-btn gc-toggle" data-growth-calc="${key}">${on ? 'Saisir le pourcentage moi-même' : 'Calculer à partir des montants'}</button>`;
+}
+function growthCalcInputs(c, key){
+  const r = growthCalcInfo(c, key), parts = key.split('.');
+  const money = key === 'valorisation.croissanceEstimeeEps' || r.cfg.total || key.indexOf('CA') > 0 || key.indexOf('Benef') > 0;
+  const input = (sub, label, val, ph) => `<div class="duo-item duo-item-auto"><span class="duo-label">${label}</span><input type="text" inputmode="decimal" size="${Math.max(String(val || ph).length, 5) + 1}" data-duo-section="${parts[0]}" data-duo-field="${parts[1]}" data-duo-sub="${sub}" value="${escapeHtml(val)}"${ph ? ` placeholder="${escapeHtml(ph)}"` : ''}>${money ? `<span class="value-suffix">${escapeHtml(c.currency)}</span>` : ''}</div>`;
+  return `<div class="gc-box"><div class="duo-row">${input(r.sub.ref, r.cfg.other, r.ref, '')}${input(r.sub.base, r.cfg.now, r.base, r.fiche)}</div>
+    <div class="gc-msg" id="gc-msg-${parts[0]}-${parts[1]}">${r.msg}</div>${r.cfg.note ? `<div class="gc-note">${r.cfg.note}</div>` : ''}</div>`;
+}
 function scaleTier(val, t){
   if(val >= t[0]) return 'tresbon';
   if(val >= t[1]) return 'bon';
@@ -7037,6 +7108,16 @@ function refreshAllComputed(){
     const o = c.fields[s.key] && c.fields[s.key][f.key];
     setText(`computed-${s.key}-${f.key}-total`, growthTotalText(o && o.cagr, f.years), tipGrowthTotal(o && o.cagr, f.years));
   }));
+  // Cases calculées à partir des montants : seuls le résultat et le message sont redessinés (jamais les champs de saisie, sinon le curseur serait perdu)
+  Object.keys(GROWTH_CALC).forEach(key => {
+    const r = growthCalcInfo(c, key), id = key.replace('.', '-');
+    if(!r.on) return;
+    setText(`computed-${id}-cagr`, r.obj[r.sub.out] || '—', tipGrowthCalc(c, key));
+    const msg = document.getElementById('gc-msg-' + id);
+    if(msg && msg.textContent !== r.msg) msg.textContent = r.msg;
+    const base = document.querySelector(`input[data-duo-section="${key.split('.')[0]}"][data-duo-field="${key.split('.')[1]}"][data-duo-sub="${r.sub.base}"]`);
+    if(base) base.placeholder = r.fiche;
+  });
 }
 
 function moatGaugeSvg(note, color){
@@ -7327,6 +7408,7 @@ function updateDuo(sectionKey, fieldKey, subKey, value){
   }
   autoReportBaseline(c, sectionKey, fieldKey);
   c.fields[sectionKey][fieldKey][subKey] = value;
+  syncGrowthCalc(c);
   stampField(c, sectionKey, fieldKey);
   touchUpdated(c);
   saveState();
@@ -15027,7 +15109,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 364;
+const APP_BUILD = 365;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -16386,6 +16468,7 @@ function renderInner(){
     return;
   }
   if(applyLegacyWallStreet(c)) saveState();   // convertit d'anciennes prévisions en % dès que le prix actuel est connu
+  if(!roCompany && syncGrowthCalc(c)) saveState();   // croissances calculées à partir des montants
   if(recordScoreToday(c)) saveState();   // une note par jour où l'analyse est ouverte (graphique de la section 6)
 
   let html = `
@@ -16659,10 +16742,10 @@ function renderInner(){
             <div class="div-cell"><span class="duo-label">Rendement du dividende</span><span class="computed" id="computed-identite-politiqueDividende-yield" data-tooltip="${tipDividendYield(c)}">${y === null ? '—' : fmtNum(y, 2) + ' %'}</span></div>
             <div class="div-cell"><span class="duo-label">Fréquence de versement</span><select ${sub('frequence')}>${freqOpts}</select></div>
             <div class="div-cell"><span class="duo-label">Taux de distribution</span><span class="computed" id="computed-identite-politiqueDividende-payout" data-tooltip="${tipDividendPayout(c)}">${po === null ? '—' : fmtNum(po, 1) + ' %'}</span></div>
-            <div class="div-cell div-wide"><span class="duo-label">Croissance du dividende, total sur 5 ans</span><div class="div-growth-row">
-              <div class="value-with-suffix">${numIn('croissance', 2)}<span class="value-suffix">%</span></div>
+            <div class="div-cell div-wide"><span class="duo-label">Croissance du dividende, total sur 5 ans</span>${obj.croissanceMode === 'montant' ? growthCalcInputs(c, 'identite.politiqueDividende') : ''}<div class="div-growth-row">
+              <div class="value-with-suffix">${obj.croissanceMode === 'montant' ? `<span class="computed" id="computed-identite-politiqueDividende-cagr" data-tooltip="${tipGrowthCalc(c, 'identite.politiqueDividende')}">${escapeHtml(obj.croissance || '—')}</span>` : numIn('croissance', 2)}<span class="value-suffix">%</span></div>
               <div class="div-cagr" id="computed-identite-politiqueDividende-croissanceCagr" data-tooltip="${tipDividendGrowthCagr(c)}">${(() => { const g = computeDividendGrowthCagr(c); return g === null ? '' : '≈ ' + (g > 0 ? '+' : '') + fmtNum(g, 1) + ' %/an'; })()}${renderBadge('croissanceDividende', computeDividendGrowthCagr(c), 'badge-identite-croissanceDividendeCagr')}</div>
-            </div></div>
+            </div>${growthCalcToggle(c, 'identite.politiqueDividende')}</div>
             <div class="div-cell"><span class="duo-label">Sécurité du dividende</span><div class="value-with-badge">${numIn('securite', 2)}<span class="value-suffix">/100</span>${dividendSecurityBadge(num(obj.securite))}</div></div>
             ${notesCell('Précisions (historique, dates, particularités)')}
           </div>` : (mode === 'aucun' ? `<div class="div-grid">${notesCell("Précisions (ex : réinvestit ses bénéfices, rachats d'actions)")}</div>` : (obj.notes ? `<div class="div-grid"><div class="div-cell div-wide"><span class="duo-label">Ancien texte conservé, choisissez une option ci-dessus</span><input type="text" ${sub('notes')} value="${escapeHtml(obj.notes || '')}"></div></div>` : ''));
@@ -16711,12 +16794,16 @@ function renderInner(){
         const cagrVal = num(obj.cagr);
         const totalText = growthTotalText(obj.cagr, field.years);
         const badge = SCALE_CONFIG[field.key] ? renderBadge(field.key, cagrVal, `badge-${section.key}-${field.key}`) : '';
+        const gcKey = section.key + '.' + field.key, gcOn = !!GROWTH_CALC[gcKey] && obj.mode === 'montant';
+        const cagrCtl = gcOn
+          ? `<span class="computed" id="computed-${section.key}-${field.key}-cagr" data-tooltip="${tipGrowthCalc(c, gcKey)}">${escapeHtml(obj.cagr || '—')}</span>`
+          : `<input type="text" size="${Math.max(String(obj.cagr || '').length, 3) + 1}" data-duo-section="${section.key}" data-duo-field="${field.key}" data-duo-sub="cagr" value="${escapeHtml(obj.cagr || '')}">`;
         html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div>
-          <div class="field-value"><div class="duo-row">
-            <div class="duo-item duo-item-auto"><span class="duo-label">CAGR</span><input type="text" size="${Math.max(String(obj.cagr || '').length, 3) + 1}" data-duo-section="${section.key}" data-duo-field="${field.key}" data-duo-sub="cagr" value="${escapeHtml(obj.cagr || '')}"><span class="value-suffix">%</span></div>
+          <div class="field-value">${gcOn ? growthCalcInputs(c, gcKey) : ''}<div class="duo-row">
+            <div class="duo-item duo-item-auto"><span class="duo-label">CAGR</span>${cagrCtl}<span class="value-suffix">%</span></div>
             <div class="duo-item"><span class="duo-label">Total</span><span class="computed" id="computed-${section.key}-${field.key}-total" data-tooltip="${tipGrowthTotal(obj.cagr, field.years)}">${totalText}</span><span class="value-suffix">%</span></div>
             ${badge}
-          </div></div></div>`;
+          </div>${GROWTH_CALC[gcKey] ? growthCalcToggle(c, gcKey) : ''}</div></div>`;
         return;
       }
       if(field.type === 'duo'){
@@ -16994,6 +17081,11 @@ function renderInner(){
     });
   });
 
+  main.querySelectorAll('[data-growth-calc]').forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.growthCalc, parts = key.split('.'), sub = growthCalcSubs(key), on = growthCalcInfo(getActive(), key).on;
+    updateDuo(parts[0], parts[1], sub.mode, on ? '' : 'montant');
+    render();
+  }));
   main.querySelectorAll('[data-div-notes]').forEach(b => b.addEventListener('click', () => {
     updateDuo('identite', 'politiqueDividende', 'notesHidden', b.dataset.divNotes === 'hide' ? '1' : '');
     render();
