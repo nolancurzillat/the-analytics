@@ -3918,6 +3918,43 @@ body.side-wider .si-ind{ display:inline; }
 .sx-card.sx-cover.ov{ gap:10px; }
 .ov-foot{ padding-top:8px; }
 .ov-foot img{ flex:0 0 46px; width:46px; height:46px; }
+/* ----- Fiche complète (build 371) : plus épurée, texte du haut en gras, anneau plus épais et transparent ----- */
+.ov-act q{ font-weight:700; color:#0d1830; font-size:20.5px; }
+.ov-chip{ font-weight:800; color:#0d1830; font-size:17.5px; }
+.ov-m2 > em{ font-weight:800; color:#26324f; font-size:14px; }
+.ov-gv small, .ov-cv b small{ font-weight:800; color:#26324f; }
+.ov-rv small{ font-weight:800; color:#26324f; font-size:17px; }
+.ov-prov{ font-weight:700; color:#47536f; }
+.ov-name em{ color:#5f6b88; }
+.sx-card.sx-cover.ov{ gap:14px; }
+.ov-row{ flex:1 1 auto; gap:18px; }
+.ov-col{ gap:18px; }
+.ov-card{ display:flex; flex-direction:column; padding:18px 24px 20px 24px; }
+.ov-col > .ov-card{ flex:1 1 auto; }
+.ov-h{ margin-bottom:14px; }
+.ov-chart{ flex:1 1 auto; }
+.ov-legend{ margin-top:12px; }
+.ov-inds{ flex:1 1 auto; align-content:space-between; gap:14px 26px; }
+.ov-il span{ font-size:18px; }
+.ov-il b{ font-size:24px; }
+.ov-il b small{ font-size:.55em; font-weight:700; }
+.ov-track{ height:11px; margin-top:7px; }
+.ov-pes{ flex:1 1 auto; justify-content:space-evenly; gap:10px; margin-bottom:14px; }
+.ov-pe{ grid-template-columns:150px 1fr 82px; }
+.ov-pe span{ font-size:19px; }
+.ov-pe b{ font-size:29px; }
+.ov-petrack{ height:18px; }
+.ov-badge b{ font-size:28px; }
+.ov-badge span{ font-size:15px; }
+.ov-badge{ padding:11px 6px; }
+.ov-radar .sx-radar{ flex:1 1 auto; margin:6px 0 14px 0; }
+/* build 371 : resserrage */
+.ov-row{ gap:14px; }
+.ov-col{ gap:14px; }
+.ov-card{ padding:15px 22px 17px 22px; }
+.ov-h{ margin-bottom:11px; }
+.ov-pes{ margin-bottom:11px; gap:8px; }
+.sx-card.sx-cover.ov{ gap:12px; }
 </style>
 </head>
 <body>
@@ -15378,7 +15415,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 370;
+const APP_BUILD = 371;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -15910,8 +15947,8 @@ function buildCoverCard(c){
   const dv = idn.politiqueDividende || {};
   const dy = dv.mode === 'verse' ? computeDividendYield(c) : null;
   const divHtml = dv.mode === 'verse' ? `<div class="ov-m2"><em>Dividende</em><div class="ov-dv">${dy === null ? 'Oui' : pct(dy, 2)}</div></div>` : (dv.mode === 'aucun' ? '<div class="ov-m2"><em>Dividende</em><div class="ov-dv">Aucun</div></div>' : '');
-  const R = 66, circ = 2 * Math.PI * R;
-  const ring = `<div class="ov-score"><div class="ov-ring"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="#fff" stroke="#dfe4ee" stroke-width="15"/><circle cx="80" cy="80" r="${R}" fill="none" stroke="${gsColor}" stroke-width="15" stroke-linecap="round" stroke-dasharray="${gs === null ? 0 : (gs / 100 * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 80 80)"/></svg><div class="ov-rv"><b>${gs === null ? '—' : Math.round(gs)}</b><small>sur 100</small></div></div>${sinfo.provisional ? '<div class="ov-prov">Note provisoire</div>' : ''}</div>`;
+  const R = 63, circ = 2 * Math.PI * R;
+  const ring = `<div class="ov-score"><div class="ov-ring"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="rgba(16,27,53,.14)" stroke-width="21"/><circle cx="80" cy="80" r="${R}" fill="none" stroke="${gsColor}" stroke-width="21" stroke-linecap="round" stroke-dasharray="${gs === null ? 0 : (gs / 100 * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 80 80)"/></svg><div class="ov-rv"><b>${gs === null ? '—' : Math.round(gs)}</b><small>sur 100</small></div></div>${sinfo.provisional ? '<div class="ov-prov">Note provisoire</div>' : ''}</div>`;
   const actPlain = sxDecode(richToPlain(idn.activitePrincipale)).replace(/\s+/g, ' ').trim();
   const act = actPlain ? sxCoverThesis(actPlain, 2, 'ov-act', 1012) : '';
 
@@ -15963,36 +16000,32 @@ function buildCoverCard(c){
     const v = scorePartValue(c, key), s = scorePartScore(key, v), t = scorePartTier(key, v, s), color = t ? TOOLTIP_TIER_COLORS[t] : 'rgba(255,255,255,.3)';
     return `<div class="ov-ind"><div class="ov-il"><span>${label}</span><b style="color:${t ? color : '#8fa1c2'}">${v === null ? '—' : text(v)}</b></div><div class="ov-track"><i style="width:${s === null ? 0 : Math.max(3, Math.round(s))}%;background:${color}"></i></div></div>`;
   };
-  const perYear = v => pct(v) + '<small>/an</small>';
-  const inds = ind('croissanceCA', 'CA, 5 ans', perYear)
-    + ind('croissanceBenef', 'Bénéfice, 5 ans', perYear)
+  const perYear = v => pct(v);
+  const inds = ind('croissanceCA', 'CA / an, 5 ans', perYear)
+    + ind('croissanceBenef', 'Bénéf. / an, 5 ans', perYear)
     + ind('margeNette', 'Marge nette', v => pct(v))
-    + ind('margeFcf', 'Marge FCF', v => v < 0 ? 'négative' : pct(v))
     + ind('roic', 'ROIC', v => pct(v))
-    + ind('roe', 'ROE', v => pct(v))
     + ind('detteActif', 'Dette nette / FCF', v => sxFr(fmtDetteActif(v)))
     + ind('conversionFcf', 'Conversion du FCF', v => (v <= CONVERSION_NON_SIGNIFICATIVE || v < 0) ? 'n.s.' : pct(v, 0));
 
   // ----- Valorisation : le PE face à ses repères -----
   const pe = computePeActuel(c), peF = computePeForward(c), peH = computePeHistorique(c), peS = num(val.peSectoriel);
-  const peRows = [['PE actuel', pe, 'now'], ['PE forward', peF, 'fwd'], ['Moyenne 5 ans', peH, 'hist'], ['Secteur', peS, 'sec']].filter(r => r[1] !== null && r[1] > 0);
+  const peRows = [['PE actuel', pe, 'now'], ['PE forward', peF, 'fwd'], ['Secteur', peS, 'sec']].filter(r => r[1] !== null && r[1] > 0);
   const peMax = Math.max(1, ...peRows.map(r => r[1]));
   const peHtml = peRows.length ? peRows.map(r => `<div class="ov-pe ${r[2]}"><span>${r[0]}</span><div class="ov-petrack"><i style="width:${Math.max(4, Math.round(r[1] / peMax * 100))}%"></i></div><b>${dec1(r[1])}</b></div>`).join('') : '<div class="ov-empty dark">PE à renseigner</div>';
   const peg = computePeg(c), rFcf = computeRendementFcf(c), ps = computePriceSales(c);
-  const pills = badge('PEG', sxFr(fmtRatioPos(peg)), sxTier('peg', peg))
-    + badge('Rendement FCF', rFcf === null ? '—' : (rFcf < 0 ? 'négatif' : pct(rFcf)), sxTier('rendementFcf', rFcf))
-    + badge('Price / Sales', ps === null ? '—' : dec1(ps), null);
-
-  // Valeur intrinsèque (calculée par l'application) face au cours actuel : deux barres à la même échelle et l'écart en toutes lettres
+  // Valeur intrinsèque (calculée par l'application) : valeur dans une pastille, écart avec le cours dans le titre de la case
   const ivVal = dcfTarget(c, 'valeurIntrinseque'), ivPrice = parseMoney(val.prixActuel), ivE = computeEcart(c, 'valeurIntrinseque');
   let ivPill = '';
-  const ivHtml = (ivVal !== null && ivPrice !== null && ivPrice > 0) ? (() => {
-    const mx = Math.max(ivVal, ivPrice), txt = ivE === null ? '' : (ivE > 0.05 ? 'Surévaluation de ' + dec1(ivE, 0) + ' %' : (ivE < -0.05 ? 'Sous-évaluation de ' + dec1(Math.abs(ivE), 0) + ' %' : 'Cours proche de la valeur'));
-    const col = ivE === null ? '#c3cee5' : (ivE > 0.05 ? TOOLTIP_TIER_COLORS.mauvais : (ivE < -0.05 ? TOOLTIP_TIER_COLORS.tresbon : '#c3cee5'));
-    const row = (lab, v, cls) => `<div class="ov-pe ${cls}"><span>${lab}</span><div class="ov-petrack"><i style="width:${Math.max(4, Math.round(v / mx * 100))}%"></i></div><b>${fmtMoney(v, cur)}</b></div>`;
-    ivPill = txt ? `<b class="ov-pill" style="color:${col};border-color:${col}">${txt}</b>` : '';
-    return `<div class="ov-iv">${row('Valeur intrinsèque', ivVal, 'iv')}${row('Cours actuel', ivPrice, 'px')}</div>`;
-  })() : '';
+  if(ivVal !== null && ivPrice !== null && ivPrice > 0 && ivE !== null){
+    const txt = ivE > 0.05 ? 'Surévaluation de ' + dec1(ivE, 0) + ' %' : (ivE < -0.05 ? 'Sous-évaluation de ' + dec1(Math.abs(ivE), 0) + ' %' : 'Cours proche de la valeur');
+    const col = ivE > 0.05 ? TOOLTIP_TIER_COLORS.mauvais : (ivE < -0.05 ? TOOLTIP_TIER_COLORS.tresbon : '#c3cee5');
+    ivPill = `<b class="ov-pill" style="color:${col};border-color:${col}">${txt}</b>`;
+  }
+  const ivHtml = '';
+  const pills = badge('PEG', sxFr(fmtRatioPos(peg)), sxTier('peg', peg))
+    + (ivVal !== null ? badge('Valeur intrinsèque', fmtMoney(ivVal, cur), '#e0bb5c') : badge('Rendement FCF', rFcf === null ? '—' : (rFcf < 0 ? 'négatif' : pct(rFcf)), sxTier('rendementFcf', rFcf)))
+    + badge('Price / Sales', ps === null ? '—' : dec1(ps), null);
   // ----- Les analystes : demi-cercle du consensus (5 zones colorées + aiguille) puis les trois objectifs à 1 an -----
   const price = parseMoney(val.prixActuel), ws = computeWallStreetTargets(c), reco = wsRecoValue(c);
   const rIdx = reco === null ? null : wsRecoIndex(reco), rs = rIdx === null ? null : WS_RECO[rIdx];

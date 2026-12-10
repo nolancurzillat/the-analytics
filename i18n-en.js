@@ -2726,5 +2726,7 @@ const I18N_EN = {
   "Objectifs des analystes \u00e0 1 an": "Analyst targets, 1 year",
   "Objectifs non renseign\u00e9s": "Targets not filled in",
   "Cours proche de la valeur": "Price close to the value",
-  "Avis des analystes non renseign\u00e9s": "Analyst views not filled in"
+  "Avis des analystes non renseign\u00e9s": "Analyst views not filled in",
+  "CA / an, 5 ans": "Revenue / yr, 5 yrs",
+  "B\u00e9n\u00e9f. / an, 5 ans": "Earnings / yr, 5 yrs"
 };
