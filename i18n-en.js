@@ -2728,5 +2728,10 @@ const I18N_EN = {
   "Cours proche de la valeur": "Price close to the value",
   "Avis des analystes non renseign\u00e9s": "Analyst views not filled in",
   "CA / an, 5 ans": "Revenue / yr, 5 yrs",
-  "B\u00e9n\u00e9f. / an, 5 ans": "Earnings / yr, 5 yrs"
+  "B\u00e9n\u00e9f. / an, 5 ans": "Earnings / yr, 5 yrs",
+  "Conv. du FCF": "FCF conv.",
+  "par action": "per share",
+  "estimation de l\u0027app": "app estimate",
+  "CA / an (5 ans)": "Revenue / yr (5 yrs)",
+  "B\u00e9n\u00e9f. / an (5 ans)": "Earnings / yr (5 yrs)"
 };
