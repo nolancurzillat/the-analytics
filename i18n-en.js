@@ -2722,5 +2722,9 @@ const I18N_EN = {
   "Chiffres à renseigner dans la fiche": "Figures not filled in yet",
   "PE à renseigner": "PE not filled in yet",
   "Objectifs des analystes non renseignés": "Analyst targets not filled in",
-  "B\u00eata (volatilit\u00e9)": "Beta (volatility)"
+  "B\u00eata (volatilit\u00e9)": "Beta (volatility)",
+  "Objectifs des analystes \u00e0 1 an": "Analyst targets, 1 year",
+  "Objectifs non renseign\u00e9s": "Targets not filled in",
+  "Cours proche de la valeur": "Price close to the value",
+  "Avis des analystes non renseign\u00e9s": "Analyst views not filled in"
 };
