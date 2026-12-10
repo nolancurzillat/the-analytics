@@ -3804,6 +3804,77 @@ body.side-wider .si-ind{ display:inline; }
 .ov-foot{ border:2px solid #0b1733; padding:11px 22px; }
 .ov-cta b{ font-size:21px; }
 .ov-foot small{ font-size:14px; color:#b3c2de; }
+/* ----- Fiche complète : toutes les cases marine, en-tête avec jauge MOAT, analystes compacts, pied allégé (build 369) ----- */
+.ov-card{ background:linear-gradient(160deg,#1b3260 0%,#0f1f42 60%,#0b1733 100%); border:2px solid #0b1733; color:#fff; box-shadow:0 10px 24px rgba(16,27,53,.18); }
+.ov-card .ov-h{ color:#fff; }
+.ov-metas{ display:flex; gap:30px; align-items:flex-end; flex-wrap:nowrap; white-space:nowrap; }
+.ov-m2{ display:flex; flex-direction:column; gap:3px; }
+.ov-m2 > em{ font-style:normal; font-size:14px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:#47536f; }
+.ov-gauge{ position:relative; width:150px; height:84px; }
+.ov-gauge svg{ width:100%; height:100%; display:block; }
+.ov-gv{ position:absolute; left:0; right:0; bottom:0; display:flex; align-items:baseline; justify-content:center; gap:2px; }
+.ov-gv b{ font-size:38px; font-weight:800; line-height:1; letter-spacing:-.02em; }
+.ov-gv small{ font-size:16px; font-weight:700; color:#47536f; }
+.ov-cv{ display:flex; align-items:center; gap:10px; height:84px; padding-top:6px; }
+.ov-cv b{ font-size:28px; font-weight:800; color:#0d1830; }
+.ov-cv b small{ font-size:15px; color:#47536f; font-weight:700; }
+.ov-stars{ gap:3px; }
+.ov-stars .star-slot, .ov-stars .star-empty, .ov-stars .star-fill, .ov-stars .star-empty svg, .ov-stars .star-fill svg{ width:38px; height:38px; }
+.ov-stars .star-fill{ width:auto; }
+.ov-dv{ font-size:38px; font-weight:800; line-height:1; color:#0d1830; height:84px; display:flex; align-items:flex-end; padding-bottom:4px; letter-spacing:-.02em; }
+.ov-id{ gap:8px; }
+/* Résultats sur fond marine */
+.ov-bars{ border-bottom:3px solid rgba(255,255,255,.28); }
+.ov-bcol span{ color:#fff; }
+.ov-bars i.ca, .ov-legend i.ca{ background:#6f9bff; }
+.ov-bars i.net, .ov-legend i.net{ background:#e0bb5c; }
+.ov-bars i.ca.est{ background:repeating-linear-gradient(45deg,#6f9bff 0 5px,#2c4a85 5px 10px); }
+.ov-bars i.net.est{ background:repeating-linear-gradient(45deg,#e0bb5c 0 5px,#7a6330 5px 10px); }
+.ov-year{ color:#fff; }
+.ov-marge{ color:#b3c2de; }
+.ov-legend{ color:#d3def3; }
+.ov-note{ color:#a9b8d4; }
+/* Indicateurs clés sur fond marine */
+.ov-il span{ color:#d3def3; }
+.ov-track{ background:rgba(255,255,255,.16); }
+/* Analystes : compact */
+.ov-cons span{ color:#c3cee5; }
+.ov-up b{ font-size:54px; }
+.ov-up span{ color:#d3def3; }
+.ov-range{ height:40px; margin:6px 6px 0 6px; }
+.ov-rline{ top:16px; background:rgba(255,255,255,.18); }
+.ov-rband{ top:16px; background:linear-gradient(90deg,#f0a39d,#8fe0a7); }
+.ov-mk{ top:20px; }
+.ov-mk i{ border:5px solid #0f1f42; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+.ov-mk.now i{ background:#6f9bff; }
+.ov-mk.avg i{ background:#e0bb5c; }
+.ov-rends{ display:flex; justify-content:space-between; font-size:15px; font-weight:700; color:#b3c2de; margin:0 0 10px 0; }
+.ov-vals{ margin-top:0; gap:14px; }
+.ov-vals span{ color:#c3cee5; display:flex; align-items:center; gap:7px; }
+.ov-vals span i{ width:13px; height:13px; border-radius:50%; display:inline-block; }
+.ov-vals span i.now{ background:#6f9bff; }
+.ov-vals span i.avg{ background:#e0bb5c; }
+.ov-vals b, .ov-vals b.now, .ov-vals b.avg{ color:#fff; font-size:25px; }
+.ov-empty{ color:#a9b8d4; }
+/* Thèse sur fond marine */
+.ov-card.ov-these{ border-left:8px solid #c9a24a; }
+.ov-card.ov-these .ov-h{ color:#e0bb5c; }
+.ov-these q{ color:#fff; }
+/* Pied de page allégé : plus de gros bandeau sombre */
+.ov-foot{ background:none; border:0; border-top:2px solid #c6d0e6; border-radius:0; padding:12px 2px 0 2px; color:#101b35; gap:16px; }
+.ov-foot img{ border-radius:12px; flex:0 0 52px; }
+.ov-cta b{ font-size:19px; color:#26324f; }
+.ov-cta span{ font-size:30px; color:#a9811f; }
+.ov-foot small{ font-size:13.5px; color:#47536f; }
+.ov-pes{ gap:7px; margin-bottom:10px; }
+.ov-pe{ grid-template-columns:150px 1fr 76px; }
+.ov-petrack{ height:15px; }
+.ov-pe b{ font-size:24px; }
+.ov-card.dark .ov-badge, .ov-card .ov-badge{ padding:8px 6px; }
+.ov-ws{ justify-content:space-between; }
+.ov-gauge{ height:78px; width:140px; }
+.ov-cv, .ov-dv{ height:78px; }
+.ov-m2 > em{ font-size:13px; }
 </style>
 </head>
 <body>
@@ -15264,7 +15335,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 368;
+const APP_BUILD = 369;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -15784,13 +15855,18 @@ function buildCoverCard(c){
     + (pays ? chip(flagIcon(pays) + ' ' + escapeHtml(pays)) : '')
     + (idn.cotation && String(sect || '').length <= 16 ? chip(escapeHtml(idn.cotation)) : '');   // un secteur long prend la place de la bourse
   const moat = num(idn.moatNote);
-  const shield = on => `<svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 2l8 3v6c0 5-3.400 9-8 11-4.600-2-8-6-8-11V5z" fill="${on ? '#1f3d7a' : '#cfd6e4'}"/></svg>`;
-  const moatHtml = moat === null ? '' : `<span class="ov-meta"><em>Moat</em>${[0, 1, 2, 3, 4].map(i => shield(i < Math.round(moat / 2))).join('')}<b>${dec1(moat, 0)}/10</b></span>`;
+  // MOAT : demi-cercle coloré selon le palier de la note (comme dans les fiches du résumé), sur fond clair
+  const moatTierName = moat === null ? null : getScaleTier('moatNote', moat), moatCol = moatTierName ? INK[moatTierName] : '#9aa6bd';
+  const moatHtml = moat === null ? '' : (() => {
+    const gr = 64, gcx = 80, gcy = 78, glen = Math.PI * gr, f = Math.max(0, Math.min(1, moat / 10));
+    const gd = `M ${gcx - gr} ${gcy} A ${gr} ${gr} 0 0 1 ${gcx + gr} ${gcy}`;
+    return `<div class="ov-m2"><em>MOAT</em><div class="ov-gauge"><svg viewBox="0 0 160 90" aria-hidden="true"><path d="${gd}" fill="none" stroke="#dfe4ee" stroke-width="16" stroke-linecap="round"/>${f > 0 ? `<path d="${gd}" fill="none" stroke="${moatCol}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(glen * f).toFixed(1)} ${glen.toFixed(1)}"/>` : ''}</svg><div class="ov-gv"><b style="color:${moatCol}">${dec1(moat, moat % 1 ? 1 : 0)}</b><small>/10</small></div></div></div>`;
+  })();
   const conv5 = parseFloat(pers.conviction) || 0;
-  const convHtml = conv5 ? `<span class="ov-meta"><em>Conviction</em>${starsRowHtml(conv5, 'ov-stars')}</span>` : '';
+  const convHtml = conv5 ? `<div class="ov-m2"><em>Conviction</em><div class="ov-cv">${starsRowHtml(conv5, 'ov-stars')}<b>${dec1(conv5, conv5 % 1 ? 1 : 0)}<small>/5</small></b></div></div>` : '';
   const dv = idn.politiqueDividende || {};
   const dy = dv.mode === 'verse' ? computeDividendYield(c) : null;
-  const divHtml = dv.mode === 'verse' ? `<span class="ov-meta"><em>Dividende</em><b>${dy === null ? 'Oui' : pct(dy, 2)}</b></span>` : (dv.mode === 'aucun' ? '<span class="ov-meta"><em>Dividende</em><b>Aucun</b></span>' : '');
+  const divHtml = dv.mode === 'verse' ? `<div class="ov-m2"><em>Dividende</em><div class="ov-dv">${dy === null ? 'Oui' : pct(dy, 2)}</div></div>` : (dv.mode === 'aucun' ? '<div class="ov-m2"><em>Dividende</em><div class="ov-dv">Aucun</div></div>' : '');
   const R = 66, circ = 2 * Math.PI * R;
   const ring = `<div class="ov-score"><div class="ov-ring"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="#fff" stroke="#dfe4ee" stroke-width="15"/><circle cx="80" cy="80" r="${R}" fill="none" stroke="${gsColor}" stroke-width="15" stroke-linecap="round" stroke-dasharray="${gs === null ? 0 : (gs / 100 * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 80 80)"/></svg><div class="ov-rv"><b>${gs === null ? '—' : Math.round(gs)}</b><small>sur 100</small></div></div><div class="ov-tier" style="color:${gsColor}">${t5 === null ? 'À compléter' : SCORE5_NAMES[t5]}</div>${sinfo.provisional ? '<div class="ov-prov">Note provisoire</div>' : ''}</div>`;
   const actPlain = sxDecode(richToPlain(idn.activitePrincipale)).replace(/\s+/g, ' ').trim();
@@ -15815,10 +15891,10 @@ function buildCoverCard(c){
     });
     return `<svg viewBox="0 0 456 410" class="sx-radar" aria-hidden="true">${g}</svg>`;
   })();
-  const buf = computeBuffettScore(c), solv = num(fin.scoreSolvabilite), md = computeTailleCapiMd(c), mc = parseMoney(idn.marketCap) ?? parseMoney(fin.marketCap);
+  const buf = computeBuffettScore(c), betaV = num(val.beta), md = computeTailleCapiMd(c), mc = parseMoney(idn.marketCap) ?? parseMoney(fin.marketCap);
   const badge = (label, value, color) => `<div class="ov-badge"><span>${label}</span><b${color ? ` style="color:${color}"` : ''}>${value}</b></div>`;
   const badges = badge('Checklist Buffett', buf.checked ? buf.checked + '<small>/' + buf.total + '</small>' : '—', buf.checked ? TOOLTIP_TIER_COLORS[scaleTier(buf.checked / buf.total * 100, [80, 60, 40])] : null)
-    + badge('Solvabilité', solv === null ? '—' : dec1(solv, 0) + '<small>/100</small>', sxTier('scoreSolvabilite', solv))
+    + badge('Bêta (volatilité)', betaV === null ? '—' : dec1(betaV, 2), betaV === null ? null : '#fff')
     + badge('Capitalisation', mc === null ? '—' : compactMoney(mc, cur), md === null ? null : '#fff');
 
   // ----- Résultats : trois repères dans le temps, reconstitués à partir des taux saisis -----
@@ -15841,8 +15917,8 @@ function buildCoverCard(c){
 
   // ----- Indicateurs clés : la longueur de la barre est la note sur 100 de l'indicateur -----
   const ind = (key, label, text) => {
-    const v = scorePartValue(c, key), s = scorePartScore(key, v), t = scorePartTier(key, v, s), color = t ? INK[t] : '#c3cbda';
-    return `<div class="ov-ind"><div class="ov-il"><span>${label}</span><b style="color:${t ? color : '#8a94aa'}">${v === null ? '—' : text(v)}</b></div><div class="ov-track"><i style="width:${s === null ? 0 : Math.max(3, Math.round(s))}%;background:${color}"></i></div></div>`;
+    const v = scorePartValue(c, key), s = scorePartScore(key, v), t = scorePartTier(key, v, s), color = t ? TOOLTIP_TIER_COLORS[t] : 'rgba(255,255,255,.3)';
+    return `<div class="ov-ind"><div class="ov-il"><span>${label}</span><b style="color:${t ? color : '#8fa1c2'}">${v === null ? '—' : text(v)}</b></div><div class="ov-track"><i style="width:${s === null ? 0 : Math.max(3, Math.round(s))}%;background:${color}"></i></div></div>`;
   };
   const perYear = v => pct(v) + '<small>/an</small>';
   const inds = ind('croissanceCA', 'CA, 5 ans', perYear)
@@ -15874,13 +15950,14 @@ function buildCoverCard(c){
   if(price !== null && tg && tg.moy !== null && pts.length >= 2){
     const lo = Math.min(...pts), hi = Math.max(...pts), pad = Math.max((hi - lo) * 0.1, hi * 0.02);
     const x = v => ((v - lo + pad) / (hi - lo + 2 * pad) * 100).toFixed(1);
-    const up = ws.pct.moy, upColor = up === null ? '#101b35' : INK[wallStreetTier(up)] || '#101b35';
+    const up = ws.pct.moy, upColor = up === null ? '#fff' : TOOLTIP_TIER_COLORS[wallStreetTier(up)] || '#fff';
     const from = tg.min !== null ? tg.min : tg.moy, to = tg.max !== null ? tg.max : tg.moy;
     wsHtml = `<div class="ov-up" style="color:${upColor}"><b>${up >= 0 ? '+' : '−'}${dec1(Math.abs(up), 0)}&nbsp;%</b><span>vers l'objectif moyen à 1 an</span></div>
       <div class="ov-range"><div class="ov-rline"></div><div class="ov-rband" style="left:${x(from)}%;width:${(x(to) - x(from)).toFixed(1)}%"></div>
         <div class="ov-mk avg" style="left:${x(tg.moy)}%"><i></i></div>
         <div class="ov-mk now" style="left:${x(price)}%"><i></i></div></div>
-      <div class="ov-vals"><div><span>Cours actuel</span><b class="now">${fmtMoney(price, cur)}</b></div><div><span>Objectif moyen</span><b class="avg">${fmtMoney(tg.moy, cur)}</b></div>${tg.min !== null && tg.max !== null ? `<div><span>Fourchette</span><b>${fmtNum(tg.min, 0)} ${LANG === 'en' ? 'to' : 'à'} ${fmtMoney(tg.max, cur)}</b></div>` : ''}</div>`;
+      <div class="ov-rends"><span>${tg.min !== null ? 'Bas ' + fmtMoney(tg.min, cur) : ''}</span><span>${tg.max !== null ? 'Haut ' + fmtMoney(tg.max, cur) : ''}</span></div>
+      <div class="ov-vals"><div><span><i class="now"></i>Cours actuel</span><b>${fmtMoney(price, cur)}</b></div><div><span><i class="avg"></i>Objectif moyen</span><b>${fmtMoney(tg.moy, cur)}</b></div></div>`;
   }else{
     wsHtml = `<div class="ov-up"><b>${price === null ? '—' : fmtMoney(price, cur)}</b><span>cours actuel</span></div><div class="ov-empty">Objectifs des analystes non renseignés</div>`;
   }
@@ -15911,7 +15988,7 @@ function buildCoverCard(c){
       <div class="ov-card ov-ws"><div class="ov-h">Les analystes${consHtml}</div>${wsHtml}</div>
     </div>
     ${theseHtml}
-    <div class="ov-foot"><img src="icon-192.png" alt="" width="62" height="62"><div class="ov-cta"><b>Analysez vos actions comme ça, gratuitement</b><span>the-analytics.fr</span></div><small>Analyse personnelle, pas un conseil en investissement<br>Mise à jour le ${formatDateFr(c.updatedAt || c.createdAt)}</small></div>
+    <div class="ov-foot"><img src="icon-192.png" alt="" width="52" height="52"><div class="ov-cta"><b>Analysez vos actions comme ça, gratuitement</b><span>the-analytics.fr</span></div><small>Analyse personnelle, pas un conseil en investissement<br>Mise à jour le ${formatDateFr(c.updatedAt || c.createdAt)}</small></div>
   </div>`;
 }
 // Retourne les DEUX pages (HTML de deux cartes) : [sections 1, 2, 3] et [sections 4, 5, 6]

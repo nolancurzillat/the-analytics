@@ -2722,4 +2722,5 @@ const I18N_EN = {
   "Chiffres à renseigner dans la fiche": "Figures not filled in yet",
   "PE à renseigner": "PE not filled in yet",
   "Objectifs des analystes non renseignés": "Analyst targets not filled in",
+  "B\u00eata (volatilit\u00e9)": "Beta (volatility)"
 };
