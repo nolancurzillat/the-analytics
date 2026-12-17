@@ -8172,11 +8172,27 @@ function dcfInputs(c){
   const fcfAdj = fcf === null ? null : fcf + capexAdd;
   const have = [fcfAdj, net].filter(v => v !== null);
   const base = have.length ? have.reduce((a, b) => a + b, 0) / have.length : null;
+  // Banques, courtiers, assureurs (2026-12-17, demande de l'auteur, cas d'IBKR) : le FCF et la dette nette n'ont pas de sens (la trésorerie appartient aux clients, le FCF suit les dépôts).
+  // Méthode adaptée : le BÉNÉFICE NET seul est la base (c'est ce qui revient aux actionnaires), la dette nette est ignorée (0).
+  const financial = isFinancialCompany(c);
+  if(financial){
+    const m = [];
+    if(net === null) m.push('Bénéfice net');
+    if(shares === null) m.push("Nombre d'actions (Free Float + Closely Held)");
+    return { financial:true, fcf, fcfAdj:fcf, capexAdd:0, net, base:net, netDebt:0, shares, g1, n1, missing:m };
+  }
   const missing = [];
   if(base === null) missing.push('Free Cash Flow ou Bénéfice net');
   if(netDebt === null) missing.push('Dette nette');
   if(shares === null) missing.push("Nombre d'actions (Free Float + Closely Held)");
   return { fcf, fcfAdj, capexAdd, net, base, netDebt, shares, g1, n1, missing };
+}
+// Reconnaît une banque, un courtier ou un assureur d'après l'industrie (texte libre) : « Finance » seul ne suffit pas (Visa, Mastercard, S&P, BlackRock se calculent bien sur le FCF).
+const FIN_INDUSTRY_RE = /courtier|broker|banque|bancaire|\bbank|assur|insur|reassur|hypoth|mortgage/;
+function isFinancialCompany(c){
+  const s = (c.fields.identite && c.fields.identite.secteur) || {};
+  const t = ((s.industrie || '') + ' ' + (s.secteur || '')).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return FIN_INDUSTRY_RE.test(t);
 }
 // Résultat d'un scénario pour une des trois cases (`key` = valeurIntrinseque, bearCase ou bullCase) : { ok, value (arrondie au centième), params } ou { ok:false, reason }
 function dcfResult(c, key){
@@ -8204,7 +8220,7 @@ function dcfCell(c, key){
   const p = r.params, pct = v => fmtNum(v * 100, 1) + ' %', D = r.D, cm = v => compactMoney(v, c.currency);
   const adj = D.capexAdd > 0;
   const adjTip = adj ? `<div class='tt-desc'>FCF ajusté = FCF (${cm(D.fcf)}) + investissements au-delà de ${DCF_CAPEX_CAP} % du chiffre d'affaires (${cm(D.capexAdd)})</div>` : '';
-  const baseTip = ((D.fcf !== null && D.net !== null) ? `<div class='tt-desc'>Base du calcul : moyenne du FCF${adj ? ' ajusté' : ''} (${cm(D.fcfAdj)}) et du bénéfice net (${cm(D.net)}) = ${cm(D.base)}</div>` : (D.fcf !== null ? `<div class='tt-desc'>Base du calcul : ${adj ? 'FCF ajusté' : 'Free Cash Flow'} (${cm(D.fcfAdj)}), bénéfice net non renseigné</div>` : `<div class='tt-desc'>Base du calcul : bénéfice net (${cm(D.net)}), Free Cash Flow non renseigné</div>`)) + adjTip;
+  const baseTip = D.financial ? `<div class='tt-desc'>Entreprise financière (banque, courtier, assureur) : le Free Cash Flow et la dette nette n'ont pas de sens ici.</div><div class='tt-desc'>Base du calcul : bénéfice net (${cm(D.net)}), dette nette ignorée</div>` : ((D.fcf !== null && D.net !== null) ? `<div class='tt-desc'>Base du calcul : moyenne du FCF${adj ? ' ajusté' : ''} (${cm(D.fcfAdj)}) et du bénéfice net (${cm(D.net)}) = ${cm(D.base)}</div>` : (D.fcf !== null ? `<div class='tt-desc'>Base du calcul : ${adj ? 'FCF ajusté' : 'Free Cash Flow'} (${cm(D.fcfAdj)}), bénéfice net non renseigné</div>` : `<div class='tt-desc'>Base du calcul : bénéfice net (${cm(D.net)}), Free Cash Flow non renseigné</div>`)) + adjTip;
   const tip = baseTip + `<div class='tt-desc'>Croissance de la base, années 1 à ${p.n1 || 5} : ${pct(p.g1)}</div><div class='tt-desc'>Croissance de la base, années ${(p.n1 || 5) + 1} à 10 : ${pct(p.g2)}</div><div class='tt-desc'>Taux d'actualisation : ${pct(p.rate)}</div><div class='tt-desc'>Croissance perpétuelle : ${pct(p.perp)}</div>${tipRes('= ' + fmtMoney(r.value, c.currency))}`;
   return { text:fmtMoney(r.value, c.currency), slot:ecartMarkup(computeEcart(c, key)), tip, slotTip:tipEcart(c, key, DCF_LABELS[key]) };
 }
@@ -15449,7 +15465,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 375;
+const APP_BUILD = 376;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.

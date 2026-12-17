@@ -2733,5 +2733,7 @@ const I18N_EN = {
   "par action": "per share",
   "estimation de l\u0027app": "app estimate",
   "CA / an (5 ans)": "Revenue / yr (5 yrs)",
-  "B\u00e9n\u00e9f. / an (5 ans)": "Earnings / yr (5 yrs)"
+  "B\u00e9n\u00e9f. / an (5 ans)": "Earnings / yr (5 yrs)",
+  "Entreprise financi\u00e8re (banque, courtier, assureur) : le Free Cash Flow et la dette nette n\u0027ont pas de sens ici.": "Financial company (bank, broker, insurer): Free Cash Flow and net debt are not meaningful here.",
+  "Base du calcul : b\u00e9n\u00e9fice net ({0}), dette nette ignor\u00e9e": "Calculation base: net income ({0}), net debt ignored",
 };
