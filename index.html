@@ -455,6 +455,9 @@ main{ display:block; }
 /* Décision « Conserver » : violet (plus l'orange/ambre, réservé à la vigilance) */
 .pill-keep{ background:color-mix(in srgb, #8b5cf6 16%, transparent); color:#7241e0; }
 :root[data-theme="dark"] .pill-keep{ color:#b9a0ff; }
+/* Décision « Renforcer » (action déjà détenue que l'on veut acheter en plus) : vert d'eau, voisin d'Acheter */
+.pill-add{ background:color-mix(in srgb, #14b8a6 17%, transparent); color:#0d8f82; }
+:root[data-theme="dark"] .pill-add{ color:#4fd8c8; }
 .pill-sell{ background:var(--red-soft); color:var(--red); }
 .pill-skip{ background:color-mix(in srgb, #8b97ad 18%, transparent); color:#566178; }
 :root[data-theme="dark"] .pill-skip{ color:#aeb8cc; }
@@ -2968,6 +2971,19 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .tg-id{ flex:1; min-width:0; display:flex; flex-direction:column; }
 .tg-name{ font-weight:500; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .tg-vals{ font-size:13px; color:var(--ink-soft); font-family:var(--font-mono); }
+/* Carte « À acheter » de Mon espace : tuiles mises en valeur (filet vert en haut, léger fond teinté) */
+.buy-card{ border-top:4px solid var(--green); background:linear-gradient(180deg, color-mix(in srgb, var(--green) 7%, var(--card)) 0%, var(--card) 140px); }
+.buy-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:14px; }
+.buy-tile{ display:flex; flex-direction:column; gap:12px; text-align:left; font:inherit; color:inherit; cursor:pointer; padding:15px 16px; border:1px solid var(--border); border-left:4px solid var(--border-strong); border-radius:12px; background:var(--card); transition:transform .15s, box-shadow .15s; }
+.buy-tile:hover{ transform:translateY(-2px); box-shadow:var(--shadow); }
+.buy-tile.reached{ border-left-color:var(--green); background:color-mix(in srgb, var(--green) 9%, var(--card)); }
+.buy-top{ display:flex; align-items:center; gap:12px; min-width:0; }
+.buy-mid{ display:flex; flex-wrap:wrap; gap:8px; }
+.buy-bot{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.buy-bot .ct-stars{ --ks:15px; }
+.buy-none{ font-size:13px; color:var(--ink-soft); }
+.buy-score{ font-size:13px; color:var(--ink-soft); }
+.buy-score b{ font-size:19px; font-family:var(--font-mono); }
 
 .dn-two{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:32px; }
 .dn-title{ font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:12px; }
@@ -3378,6 +3394,8 @@ a.btn{ text-decoration:none; }
 .dp-face{ display:inline-flex; align-items:center; min-width:0; }
 .dp-pill{ font-size:14px; padding:4px 14px; }
 .dp-none{ color:var(--ink-soft); }
+.dp-hint{ margin-top:7px; font-size:13px; line-height:1.4; color:var(--ink-soft); }
+.dp-hint.warn{ color:var(--amber); font-weight:600; }
 .dp-chev{ flex:0 0 auto; color:var(--ink-soft); transition:transform .15s ease; }
 .dp-btn[aria-expanded="true"] .dp-chev{ transform:rotate(180deg); }
 .dp-list{ position:absolute; z-index:30; left:0; right:0; top:calc(100% + 6px); padding:6px; border:1px solid var(--border-strong); border-radius:12px; background:var(--card); box-shadow:0 14px 34px rgba(0,0,0,.28); }
@@ -4701,7 +4719,7 @@ const SECTIONS = [
       {key:'pointsFaibles', label:'Points faibles', type:'textarea', span:6},
       {key:'these', label:"Thèse d'investissement", type:'textarea'},
       {key:'conviction', label:'Conviction', type:'stars', group:'Décision'},
-      {key:'decision', label:'Décision personnelle', type:'select', options:['','Acheter','Surveiller','Conserver','Vendre','Écarter']},
+      {key:'decision', label:'Décision personnelle', type:'select', options:['','Acheter','Surveiller','Renforcer','Conserver','Vendre','Écarter']},   // liste complète : le menu n'en propose que la moitié selon que l'on possède l'action ou non (voir DECISION_BY_OWNERSHIP)
       {key:'prixAchatCible', label:"Prix d'achat cible", type:'text', money:true},
     ]
   }
@@ -9190,9 +9208,21 @@ function decisionPickerFace(v){
   const st = DECISION_STYLE[v];
   return st ? `<span class="pill ${st.cls} dp-pill">${escapeHtml(v)}</span>` : `<span class="dp-none">À définir</span>`;
 }
+// Décisions proposées selon que l'on POSSÈDE l'action ou non (2026-12-17, demande de l'auteur) : possédée (case « J'ai une position » cochée) = Conserver, Renforcer, Vendre ;
+// pas possédée = Acheter, Surveiller, Écarter. Le <select> caché garde la liste complète (il porte les données) ; seul le menu visible est filtré.
+// Une décision déjà enregistrée qui n'est plus dans la liste (ex. « Acheter » alors qu'on possède l'action) reste affichée, avec un rappel, et rien n'est jamais effacé tout seul.
+const DECISION_BY_OWNERSHIP = { held:['Conserver', 'Renforcer', 'Vendre'], notHeld:['Acheter', 'Surveiller', 'Écarter'] };
+function isHeld(c){ return !!(c && c.position && c.position.active); }
 function buildDecisionPicker(sectionKey, field, v){
+  const held = isHeld(getActive());
+  const base = DECISION_BY_OWNERSHIP[held ? 'held' : 'notHeld'];
+  const stale = !!v && base.indexOf(v) < 0;
+  const shown = [''].concat(base, stale ? [v] : []);
+  const hint = held
+    ? (stale ? 'Cette décision ne correspond plus à votre position : vous possédez cette action. Choisissez Conserver, Renforcer ou Vendre.' : 'Vous possédez cette action : Conserver, Renforcer ou Vendre.')
+    : (stale ? 'Cette décision ne correspond plus à votre position : vous ne possédez pas cette action. Choisissez Acheter, Surveiller ou Écarter.' : 'Vous ne possédez pas cette action : Acheter, Surveiller ou Écarter.');
   const native = field.options.map(o => `<option value="${escapeHtml(o)}"${o === v ? ' selected' : ''}>${o || '—'}</option>`).join('');
-  const opts = field.options.map(o => {
+  const opts = shown.map(o => {
     const s = DECISION_STYLE[o];
     return `<button type="button" class="dp-opt${o === v ? ' on' : ''}" role="option" aria-selected="${o === v}" data-dp-value="${escapeHtml(o)}"><span class="dp-dot"${s ? ` style="background:${s.color}"` : ' data-none="1"'}></span><span>${o ? escapeHtml(o) : 'À définir'}</span><span class="dp-check">${o === v ? '&#10003;' : ''}</span></button>`;
   }).join('');
@@ -9200,7 +9230,7 @@ function buildDecisionPicker(sectionKey, field, v){
     <select class="dp-native" tabindex="-1" aria-hidden="true" data-section="${sectionKey}" data-field="${field.key}" data-type="select">${native}</select>
     <button type="button" class="dp-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Décision personnelle"><span class="dp-face">${decisionPickerFace(v)}</span><svg class="dp-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="dp-list hidden" role="listbox">${opts}</div>
-  </div>`;
+  </div><div class="dp-hint${stale ? ' warn' : ''}" data-plain="${held ? 'Vous possédez cette action : Conserver, Renforcer ou Vendre.' : 'Vous ne possédez pas cette action : Acheter, Surveiller ou Écarter.'}">${hint}</div>`;
 }
 function closeDecisionPickers(except){
   document.querySelectorAll('[data-decision-picker]').forEach(p => {
@@ -9225,6 +9255,8 @@ function initDecisionPicker(){
       const v = opt.dataset.dpValue;
       if(sel.value !== v){ sel.value = v; sel.dispatchEvent(new Event('change', { bubbles:true })); }
       picker.querySelector('.dp-face').innerHTML = decisionPickerFace(v);
+      const hintEl = picker.nextElementSibling;
+      if(hintEl && hintEl.classList.contains('dp-hint') && hintEl.classList.contains('warn')){ hintEl.classList.remove('warn'); hintEl.textContent = hintEl.dataset.plain; }   // le choix redevient cohérent avec la position
       picker.querySelectorAll('.dp-opt').forEach(o => { const on = o.dataset.dpValue === v; o.classList.toggle('on', on); o.setAttribute('aria-selected', String(on)); o.querySelector('.dp-check').innerHTML = on ? '&#10003;' : ''; });
       closeDecisionPickers();
       picker.querySelector('.dp-btn').focus();
@@ -9477,8 +9509,9 @@ function initialsOf(name){
 const DECISION_STYLE = {
   'Acheter':    { cls:'pill-buy',   color:'#2f9e6b' },
   'Surveiller': { cls:'pill-watch', color:'#5b8cf7' },
+  'Renforcer':  { cls:'pill-add',   color:'#14b8a6' },   // action déjà détenue : en acheter davantage
   'Conserver':  { cls:'pill-keep',  color:'#8b5cf6' },
-  'Vendre':     { cls:'pill-sell',  color:'#e0574f' },
+  'Vendre':    { cls:'pill-sell',  color:'#e0574f' },
   'Écarter':    { cls:'pill-skip',  color:'#8b97ad' },   // ni acheter, ni surveiller, ni conserver, ni vendre : entreprise étudiée puis mise de côté
 };
 // Étoile en SVG symétrique : une demi-étoile est coupée exactement au centre (les glyphes ★ ont des marges inégales)
@@ -12078,7 +12111,7 @@ function buildDividendsCard(){
 function buildPipeline(){
   const cs = state.companies;
   // « Écarter » et « Sans décision » n'ont de colonne que s'ils contiennent quelque chose, pour laisser de la place aux noms
-  const cols = ['Surveiller', 'Acheter', 'Conserver', 'Vendre', 'Écarter', ''].filter(d => (d && d !== 'Écarter') || cs.some(c => ((c.fields.personnelle || {}).decision || '') === d));
+  const cols = ['Surveiller', 'Acheter', 'Renforcer', 'Conserver', 'Vendre', 'Écarter', ''].filter(d => (d && d !== 'Écarter' && d !== 'Renforcer') || cs.some(c => ((c.fields.personnelle || {}).decision || '') === d));
   const html = `<div class="pipe" style="--n:${cols.length}">` + cols.map(d => {
     const list = cs.filter(c => ((c.fields.personnelle || {}).decision || '') === d);
     const st = DECISION_STYLE[d];
@@ -12135,11 +12168,35 @@ function buildRevisitCard(){
   return spaceCard('s12', 'À revisiter', `Analyses sans passage depuis ${REVISIT_DAYS} jours : votre thèse tient-elle toujours ?`, `<div class="tg-list">${rows}</div>${more}`);
 }
 
+// Carte « À acheter » (2026-12-17, demande de l'auteur : mettre en valeur les entreprises que l'on souhaite acheter) : les analyses en décision Acheter (action pas encore possédée)
+// ou Renforcer (action déjà possédée, on veut en acheter davantage), en tuiles bien visibles, celles dont le prix cible est atteint d'abord. Pleine largeur, juste sous les alertes.
+function buildBuyCard(){
+  const rows = state.companies.map(c => {
+    const p = c.fields.personnelle || {}, dec = p.decision;
+    if(dec !== 'Acheter' && dec !== 'Renforcer') return null;
+    const price = num(c.fields.valorisation.prixActuel), target = num(p.prixAchatCible);
+    const gap = (price !== null && target !== null && target > 0) ? (price - target) / target * 100 : null;
+    return { c, dec, price, target, gap, gs: computeGlobalScore(c), conv: parseFloat(p.conviction) || 0 };
+  }).filter(Boolean).sort((a, b) => ((a.gap === null) - (b.gap === null)) || ((a.gap || 0) - (b.gap || 0)));
+  const sub = rows.length ? `${rows.length} entreprise${rows.length > 1 ? 's' : ''} que vous souhaitez acheter` : 'Vos prochains achats';
+  if(!rows.length) return spaceCard('s12 buy-card', 'À acheter', sub, `<div class="s-empty">Passez une analyse en décision <b>Acheter</b> (action que vous ne possédez pas encore) ou <b>Renforcer</b> (action que vous possédez déjà) : elle apparaîtra ici, avec la distance qui la sépare de votre prix d'achat cible.</div>`);
+  const tiles = rows.map(r => {
+    const reached = r.gap !== null && r.gap <= 0;
+    const state2 = r.gap === null ? `<span class="pill pill-none">Prix cible à fixer</span>` : `<span class="pill ${reached ? 'pill-buy' : 'pill-watch'}">${reached ? 'Objectif atteint' : '+' + fmtNum(r.gap, 1) + ' % au-dessus'}</span>`;
+    const vals = [r.price !== null ? `Cours ${fmtNum(r.price, 2)} ${r.c.currency}` : 'Cours à renseigner', r.target !== null ? `Cible ${fmtNum(r.target, 2)} ${r.c.currency}` : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="buy-tile${reached ? ' reached' : ''}" data-open-company="${r.c.id}">`
+      + `<span class="buy-top">${miniAv(r.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(r.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}</span></span></span>`
+      + `<span class="buy-mid"><span class="pill ${DECISION_STYLE[r.dec].cls}">${r.dec}</span>${state2}</span>`
+      + `<span class="buy-bot">${r.conv ? starsRowHtml(r.conv, 'ct-stars') : '<span class="buy-none">Conviction à noter</span>'}<span class="buy-score">${r.gs === null ? '' : `<small>Score</small> <b style="color:${scoreColor5(r.gs)}">${Math.round(r.gs)}</b>`}</span></span>`
+      + `</button>`;
+  }).join('');
+  return spaceCard('s12 buy-card', 'À acheter', sub, `<div class="buy-grid">${tiles}</div>`);
+}
 function buildTargets(){
-  // Seulement les analyses que l'on pense ACHETER ou SURVEILLER : un prix d'achat cible n'a de sens que pour elles (demande de l'auteur, 2026-10-17)
+  // Seulement les analyses à SURVEILLER (depuis le 2026-12-17) : Acheter et Renforcer ont leur propre carte « À acheter » (un prix d'achat cible n'a de sens que pour elles)
   const rows = state.companies.map(c => {
     const dec = c.fields.personnelle.decision;
-    if(dec !== 'Acheter' && dec !== 'Surveiller') return null;
+    if(dec !== 'Surveiller') return null;
     const price = num(c.fields.valorisation.prixActuel), target = num(c.fields.personnelle.prixAchatCible);
     return (price === null || target === null || target === 0) ? null : { c, price, target, gap: (price - target) / target * 100 };
   }).filter(Boolean).sort((a, b) => a.gap - b.gap);
@@ -12147,8 +12204,8 @@ function buildTargets(){
   const body = rows.length ? `<div class="tg-list">` + shown.map(r => {
     const reached = r.gap <= 0;
     return `<button class="tg-row" data-open-company="${r.c.id}">${miniAv(r.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(r.c.name || 'Sans nom')}</span><span class="tg-vals">Cours ${fmtNum(r.price, 2)} ${r.c.currency} · Cible ${fmtNum(r.target, 2)} ${r.c.currency}</span></span><span class="pill ${reached ? 'pill-buy' : 'pill-watch'}">${reached ? 'Objectif atteint' : '+' + fmtNum(r.gap, 1) + ' %'}</span></button>`;
-  }).join('') + `</div>` + spaceMoreBtn('targets', rows.length) : `<div class="s-empty">Fixez un prix d'achat cible dans la section Analyse personnelle pour une analyse en décision Acheter ou Surveiller : vous verrez ici la distance qui vous en sépare.</div>`;
-  return spaceCard('s5', 'Objectifs d\'achat', 'Analyses à acheter ou à surveiller : distance entre le cours et votre prix cible', body);
+  }).join('') + `</div>` + spaceMoreBtn('targets', rows.length) : `<div class="s-empty">Fixez un prix d'achat cible dans la section Analyse personnelle pour une analyse en décision Surveiller : vous verrez ici la distance qui vous en sépare.</div>`;
+  return spaceCard('s5', 'Objectifs d\'achat', 'Analyses à surveiller : distance entre le cours et votre prix cible', body);
 }
 function buildSectorsCard(){
   const sectors = {};
@@ -12458,7 +12515,7 @@ function renderSpaceView(){
     // « Toutes vos analyses », puis les rappels (à revisiter, recommandations + objectifs d'achat), les idées par décision, les classements
     // (score + cours vs valeur) et enfin dividendes + répartition. Les cartes sont associées par paires 7+5 / 5+7 pour remplir les 12 colonnes.
     html += buildSpaceKpis();
-    html += `<div class="sgrid">${buildReportsCard()}${buildAlertsCard()}${buildCompaniesTable()}${buildRevisitCard()}${buildRecsCard()}${buildTargets()}${buildPipeline()}${buildScoreBars()}${buildValueGap()}${buildSectorsCard()}${buildCountriesCard()}${buildDividendsCard()}</div>`;
+    html += `<div class="sgrid">${buildReportsCard()}${buildAlertsCard()}${buildBuyCard()}${buildCompaniesTable()}${buildRevisitCard()}${buildRecsCard()}${buildTargets()}${buildPipeline()}${buildScoreBars()}${buildValueGap()}${buildSectorsCard()}${buildCountriesCard()}${buildDividendsCard()}</div>`;
     html += buildCapitalCard();
   }
   html += `<div class="sgrid">${buildMilestones()}${buildPrefsCard()}</div></div>`;
@@ -13379,7 +13436,7 @@ const LEARN_CHAPTERS = [
         [`Remplissez les sections dans l'ordre`, `Identité, Financier, Croissance, Valorisation, puis Décision. Vous n'avez pas besoin de tout remplir : chaque section a une barre de progression et l'analyse s'affine au fur et à mesure. Les chiffres se trouvent sur le site web de l'entreprise, sur TradingView, Alpha Spread ou Yahoo Finance : voir le chapitre <button type="button" class="link-btn" data-go-learn="sections">Remplir chaque section</button>.`],
         [`Repérez les couleurs`, `Une pastille verte, jaune ou rouge à côté d'un chiffre vous dit s'il est très bon, moyen ou mauvais. Survolez-la pour voir le barème exact.`],
         [`Lisez la synthèse`, `La section 6 résume tout : score sur 100, radar, points forts, points à surveiller et résumé rédigé. Elle est calculée automatiquement à partir de vos saisies.`],
-        [`Notez votre décision`, `Dans la section 5, donnez votre conviction en étoiles, choisissez Acheter, Surveiller, Conserver, Vendre ou Écarter et fixez un prix d'achat cible.`],
+        [`Notez votre décision`, `Dans la section 5, donnez votre conviction en étoiles, choisissez votre décision (Acheter, Surveiller ou Écarter si vous ne possédez pas l'action ; Conserver, Renforcer ou Vendre si vous la possédez) et fixez un prix d'achat cible.`],
         [`Suivez votre position`, `Si vous détenez l'action, cochez « J'ai une position actuelle » en bas de la fiche : la quantité et le prix d'achat suffisent pour voir votre gain ou votre perte. La page Portefeuille rassemble ensuite toutes vos positions.`],
       ]),
       LH(`Les repères visuels à connaître`),
@@ -13715,7 +13772,7 @@ const LEARN_INDICATORS = {
   pointsFaibles: { how:`Ce qui vous inquiète. Chercher volontairement les arguments contraires protège du biais de confirmation.` },
   these: { how:`Les raisons pour lesquelles vous investissez et ce qui vous ferait changer d'avis. À écrire avant d'acheter.` },
   conviction: { how:`Votre niveau de confiance dans l'idée, de 0 à 5 étoiles. Elle apparaît dans la barre de gauche et dans Mon espace.` },
-  decision: { how:`Acheter, Surveiller, Conserver, Vendre ou Écarter (entreprise qui ne vous intéresse pas) : le résultat de votre réflexion, à tout moment révisable.` },
+  decision: { how:`Si vous ne possédez pas l'action : Acheter, Surveiller ou Écarter (entreprise qui ne vous intéresse pas). Si vous la possédez (case « J'ai une position » cochée) : Conserver, Renforcer (en acheter davantage) ou Vendre. Le résultat de votre réflexion, à tout moment révisable.` },
   prixAchatCible: { how:`Le prix auquel l'entreprise devient attractive pour vous. Mon espace montre la distance entre le cours et cette cible.` },
 };
 
@@ -13724,7 +13781,7 @@ const LEARN_INDICATORS = {
 // Tout est calculé à partir des saisies (quantité, prix d'achat, cours). Totaux séparés par devise, jamais de conversion.
 // ============================================================
 let portfolioCur = null;
-const PF_DECISION_PILL = { Acheter:'pill-buy', Surveiller:'pill-watch', Conserver:'pill-keep', Vendre:'pill-sell', 'Écarter':'pill-skip' };
+const PF_DECISION_PILL = { Acheter:'pill-buy', Surveiller:'pill-watch', Renforcer:'pill-add', Conserver:'pill-keep', Vendre:'pill-sell', 'Écarter':'pill-skip' };
 function goPortfolio(){
   currentView = 'portfolio';
   render();
@@ -15465,7 +15522,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 376;
+const APP_BUILD = 377;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
