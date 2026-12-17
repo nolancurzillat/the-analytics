@@ -2749,4 +2749,13 @@ const I18N_EN = {
   "Cours \u00e0 renseigner": "Price to fill in",
   "+{0} % au-dessus": "+{0}% above",
   "Conviction \u00e0 noter": "Conviction to rate",
+  "Dates des rapports": "Report dates",
+  "Masquer les dates": "Hide the dates",
+  "Aucun rapport attendu dans les {0} prochains jours": "No report expected in the next {0} days",
+  "Par date de rapport": "By report date",
+  "Sans date de rapport ({0:n})": "No report date ({0})",
+  "Pas de date": "No date",
+  "\u00c0 mettre \u00e0 jour": "To update",
+  "demain": "tomorrow",
+  "aujourd\u0027hui": "today",
 };
