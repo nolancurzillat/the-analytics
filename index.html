@@ -2981,6 +2981,25 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .dv-bar{ position:absolute; top:1px; bottom:1px; border-radius:4px; }
 .dv-under{ right:50%; background:var(--green); }
 .dv-over{ left:50%; background:var(--red); }
+.dv-above{ left:50%; background:var(--accent); }
+/* Cartes dépliables de Mon espace (2026-12-20) : l'en-tête est un bouton avec un chevron ; une carte repliée ne garde que son en-tête et ne s'étire pas à la hauteur de sa voisine */
+.fold-card{ align-self:start; }
+.fold-h{ width:100%; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:0; padding:0; background:none; border:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.fold-card.is-open .fold-h{ margin-bottom:16px; }
+.fold-h:focus-visible{ outline:2px solid var(--accent); outline-offset:4px; border-radius:8px; }
+.fold-chev{ flex:0 0 auto; width:9px; height:9px; margin:0 4px 3px 2px; border-right:2.5px solid var(--ink-soft); border-bottom:2.5px solid var(--ink-soft); transform:rotate(-45deg); transition:transform .15s ease; }
+.fold-card.is-open .fold-chev{ transform:rotate(45deg); margin-bottom:5px; }
+.fold-h:hover .fold-chev{ border-color:var(--ink); }
+.fold-h{ justify-content:flex-start; }
+.fold-h .scard-s{ margin-left:auto; }
+/* Graphique « Cours vs prix cible » */
+.tc-group{ margin-top:14px; }
+.tc-group:first-of-type{ margin-top:6px; }
+.tc-head{ display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+.tc-count{ font-size:13px; color:var(--ink-soft); }
+.tc-row .tc-id{ flex:0 0 190px; }
+.tc-legend{ padding-left:248px; padding-right:82px; white-space:nowrap; }
+@media (max-width:640px){ .tc-row .tc-id{ flex-basis:120px; } .tc-legend{ padding-left:0; padding-right:0; } }
 .dv-val{ flex:0 0 70px; text-align:right; font-family:var(--font-mono); font-weight:600; font-size:14px; }
 .tg-list{ display:flex; flex-direction:column; gap:4px; }
 .tg-id{ flex:1; min-width:0; display:flex; flex-direction:column; }
@@ -12059,6 +12078,16 @@ function spaceMoreBtn(key, total){
 function spaceCard(cls, title, sub, body){
   return `<section class="scard ${cls}"><div class="scard-h"><div class="scard-t">${title}</div>${sub ? `<div class="scard-s">${sub}</div>` : ''}</div>${body}</section>`;
 }
+// Cartes dépliables de Mon espace (2026-12-20, demande de l'auteur) : un clic sur l'en-tête replie ou déplie la carte. Le choix est mémorisé dans
+// state.settings.spaceFold (clé de la carte -> true = repliée, false = dépliée) ; sans choix, `defOpen` décide. Le corps n'est construit que si la carte est dépliée.
+function isSpaceOpen(key, defOpen){
+  const f = (state.settings.spaceFold || {})[key];
+  return f === undefined ? !!defOpen : !f;
+}
+function foldCard(key, cls, title, sub, bodyFn, defOpen){
+  const open = isSpaceOpen(key, defOpen);
+  return `<section class="scard fold-card ${cls}${open ? ' is-open' : ' is-closed'}"><button type="button" class="scard-h fold-h" data-sp-fold="${key}" aria-expanded="${open}"><span class="fold-chev" aria-hidden="true"></span><span class="scard-t">${title}</span>${sub ? `<span class="scard-s">${sub}</span>` : ''}</button>${open ? bodyFn() : ''}</section>`;
+}
 function buildDonut(items){
   const total = items.reduce((s, i) => s + i.value, 0);
   if(total <= 0) return '';
@@ -12232,14 +12261,46 @@ function buildPipeline(){
 
 function buildScoreBars(){
   const rows = liveCompanies().map(c => { const si = computeScoreInfo(c); return { c, gs: si.score, prov: si.provisional }; }).filter(r => r.gs !== null).sort((a, b) => b.gs - a.gs);
-  const body = rows.length ? `<div class="hbar-list">` + rows.map(r => {
+  const bodyFn = () => rows.length ? `<div class="hbar-list">` + rows.map(r => {
     return `<button class="hbar" data-open-company="${r.c.id}">${miniAv(r.c)}<span class="hbar-name">${escapeHtml(r.c.name || 'Sans nom')}${r.prov ? ' <span class="hbar-prov">provisoire</span>' : ''}</span><span class="hbar-track"><i style="width:${Math.max(2, r.gs)}%;background:${scoreColor5(r.gs)}"></i></span><span class="hbar-val">${Math.round(r.gs)}</span></button>`;
   }).join('') + `</div>` : `<div class="s-empty">Le score apparaît dès qu'un indicateur de qualité, de rentabilité, de croissance, de solidité ou de valorisation est renseigné (ROIC ou ROE, MOAT, marge nette, dette, PEG...).</div>`;
-  return spaceCard('s5', 'Classement par score', 'Score composite sur 100', body);
+  return foldCard('score', 's5', 'Classement par score', 'Score composite sur 100', bodyFn, false);
+}
+
+// Graphique « Cours vs prix cible » (2026-12-20, demande de l'auteur) : pour chaque analyse en décision Acheter, Renforcer ou Surveiller qui a un cours ET un prix d'achat cible,
+// l'écart entre le cours et la cible, en barres de part et d'autre d'un trait central (= la cible). Barre à gauche (verte) : le cours est sous la cible, objectif atteint ;
+// à droite (bleue) : il reste à baisser. Une seule échelle pour tout le graphique (les groupes sont comparables) ; un groupe par décision.
+const TARGET_GROUPS = ['Acheter', 'Renforcer', 'Surveiller'];
+function buildTargetChart(){
+  const all = liveCompanies().map(c => {
+    const p = c.fields.personnelle || {}, dec = p.decision;
+    if(TARGET_GROUPS.indexOf(dec) < 0) return null;
+    const price = num((c.fields.valorisation || {}).prixActuel), target = num(p.prixAchatCible);
+    return { c, dec, price, target, ok: price !== null && target !== null && target > 0 };
+  }).filter(Boolean);
+  const rows = all.filter(r => r.ok).map(r => Object.assign(r, { gap: (r.price - r.target) / r.target * 100 }));
+  const missing = all.length - rows.length;
+  const bodyFn = () => {
+    if(!rows.length) return `<div class="s-empty">Passez une analyse en décision <b>Acheter</b>, <b>Renforcer</b> ou <b>Surveiller</b> et renseignez son prix d'achat cible (section Analyse personnelle) ainsi que le prix actuel : le graphique compare le cours à votre cible.</div>${missing ? `<div class="s-note">${missing} analyse${missing > 1 ? 's' : ''} sans cours ou sans prix cible.</div>` : ''}`;
+    const maxAbs = Math.max(20, ...rows.map(r => Math.abs(r.gap)));
+    const groups = TARGET_GROUPS.map(d => ({ d, list: rows.filter(r => r.dec === d).sort((a, b) => a.gap - b.gap) })).filter(g => g.list.length);
+    const html = groups.map(g => {
+      const reached = g.list.filter(r => r.gap <= 0).length;
+      const lines = g.list.map(r => {
+        const w = Math.min(50, Math.abs(r.gap) / maxAbs * 50), below = r.gap <= 0;
+        const txt = `${r.gap > 0 ? '+' : ''}${fmtNum(r.gap, 1)}&nbsp;%`;
+        return `<button type="button" class="dv-row tc-row" data-open-company="${escapeHtml(r.c.id)}">${miniAv(r.c)}<span class="tg-id tc-id"><span class="tg-name">${escapeHtml(r.c.name || 'Sans nom')}</span><span class="tg-vals">${fmtNum(r.price, 2)} / ${fmtNum(r.target, 2)} ${r.c.currency}</span></span><span class="dv-track"><i class="dv-mid"></i><b class="dv-bar ${below ? 'dv-under' : 'dv-above'}" style="width:${w}%"></b></span><span class="dv-val" style="color:${below ? 'var(--green)' : 'var(--blue)'}">${txt}</span></button>`;
+      }).join('');
+      return `<div class="tc-group"><div class="tc-head"><span class="pill ${DECISION_STYLE[g.d].cls}">${g.d}</span><span class="tc-count">${g.list.length} entreprise${g.list.length > 1 ? 's' : ''}${reached ? ` · ${reached} objectif${reached > 1 ? 's' : ''} atteint${reached > 1 ? 's' : ''}` : ''}</span></div><div class="hbar-list">${lines}</div></div>`;
+    }).join('');
+    return `<div class="dv-legend tc-legend"><span>&larr; sous la cible</span><span>au-dessus de la cible &rarr;</span></div>${html}<div class="s-note">Sous chaque nom : cours actuel / prix d'achat cible. Le trait central représente votre prix cible.${missing ? ` Non affichées : ${missing} analyse${missing > 1 ? 's' : ''} sans cours ou sans prix cible.` : ''}</div>`;
+  };
+  return foldCard('target', 's12', 'Cours vs prix cible', 'Distance à votre prix d\'achat cible, par décision', bodyFn, true);
 }
 
 function buildValueGap(){
   const rows = liveCompanies().map(c => ({ c, e: computeEcart(c, 'valeurIntrinseque') })).filter(r => r.e !== null).sort((a, b) => a.e - b.e);
+  const bodyFn = () => {
   let body;
   if(rows.length){
     const maxAbs = Math.max(20, ...rows.map(r => Math.abs(r.e)));
@@ -12249,7 +12310,9 @@ function buildValueGap(){
       return `<button class="dv-row" data-open-company="${r.c.id}">${miniAv(r.c)}<span class="hbar-name">${escapeHtml(r.c.name || 'Sans nom')}</span><span class="dv-track"><i class="dv-mid"></i><b class="dv-bar ${under ? 'dv-under' : 'dv-over'}" style="width:${w}%"></b></span><span class="dv-val" style="color:${under ? 'var(--green)' : 'var(--red)'}">${r.e > 0 ? '+' : ''}${fmtNum(r.e, 1)}&nbsp;%</span></button>`;
     }).join('') + `</div>`;
   }else body = `<div class="s-empty">Renseignez le prix actuel et votre valeur intrinsèque pour comparer vos entreprises.</div>`;
-  return spaceCard('s7', 'Cours vs valeur intrinsèque', 'Écart entre le prix et votre estimation', body);
+  return body;
+  };
+  return foldCard('gap', 's7', 'Cours vs valeur intrinsèque', 'Écart entre le prix et votre estimation', bodyFn, false);
 }
 
 // Carte "À revisiter" (2026-10-02, point 5 de la liste de pistes) : analyses sur lesquelles l'utilisateur n'est pas
@@ -12636,7 +12699,7 @@ function renderSpaceView(){
     // « Toutes vos analyses », puis les rappels (à revisiter, recommandations + objectifs d'achat), les idées par décision, les classements
     // (score + cours vs valeur) et enfin dividendes + répartition. Les cartes sont associées par paires 7+5 / 5+7 pour remplir les 12 colonnes.
     html += buildSpaceKpis();
-    html += `<div class="sgrid">${buildReportsCard()}${buildAlertsCard()}${buildBuyCard()}${buildCompaniesTable()}${buildRevisitCard()}${buildRecsCard()}${buildTargets()}${buildPipeline()}${buildScoreBars()}${buildValueGap()}${buildSectorsCard()}${buildCountriesCard()}${buildDividendsCard()}</div>`;
+    html += `<div class="sgrid">${buildReportsCard()}${buildAlertsCard()}${buildBuyCard()}${buildCompaniesTable()}${buildRevisitCard()}${buildRecsCard()}${buildTargets()}${buildPipeline()}${buildTargetChart()}${buildScoreBars()}${buildValueGap()}${buildSectorsCard()}${buildCountriesCard()}${buildDividendsCard()}</div>`;
     html += buildCapitalCard();
   }
   html += buildArchivedCard();
@@ -13366,6 +13429,15 @@ function bindSpace(){
   main.querySelectorAll('[data-new-analysis]').forEach(el => el.addEventListener('click', openNewCompanyModal));
   main.querySelectorAll('[data-open-company]').forEach(el => el.addEventListener('click', () => selectCompany(el.dataset.openCompany)));
   main.querySelectorAll('[data-rename-id]').forEach(el => el.addEventListener('click', e => openRenameModal(el.dataset.renameId, e)));
+  main.querySelectorAll('[data-sp-fold]').forEach(el => el.addEventListener('click', () => {
+    const k = el.dataset.spFold, y = window.scrollY;
+    const f = Object.assign({}, state.settings.spaceFold || {});
+    f[k] = isSpaceOpen(k, k === 'target');   // état actuel : ouvert -> on replie (true) ; replié -> on déplie (false)
+    state.settings.spaceFold = f;
+    saveState();
+    renderSpaceView();
+    window.scrollTo(0, y);
+  }));
   main.querySelectorAll('[data-sp-more]').forEach(el => el.addEventListener('click', () => {
     const k = el.dataset.spMore, y = window.scrollY;
     spaceMore[k] = !spaceMore[k];
@@ -15652,7 +15724,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 380;
+const APP_BUILD = 381;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
