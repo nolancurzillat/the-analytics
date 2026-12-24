@@ -5272,9 +5272,18 @@ function setCloudStatus(s, err){
 }
 function scheduleCloudSync(){
   if(!cloud.session) return;
+  cloud.dirty = true;
   try{ localStorage.setItem(DIRTY_KEY, '1'); }catch(e){}
   clearTimeout(cloud.timer);
   cloud.timer = setTimeout(() => syncNow(), 4000);
+}
+// Version du compte déjà présente dans l'état local (2026-12-24, quota de données de Supabase dépassé : les 4 Mo du compte étaient retéléchargés toutes les
+// 2 minutes et après chaque saisie). On demande d'abord la seule date de modification et on ne télécharge le contenu que si elle a changé.
+// Rangée DANS `state`, jamais dans une clé à part : elle est ainsi enregistrée avec les analyses qu'elle décrit. Avec une clé séparée, un autre onglet
+// resté sur d'anciennes données croirait être à jour et écraserait le compte.
+function syncSeenIs(row){
+  const s = state.syncSeen, t = Date.parse(row.updated_at);
+  return !!(s && t && s.u === cloud.session.user_id && s.t === t && state.companies.length);
 }
 async function syncNow(){
   if(!cloud.session) return;
@@ -5285,21 +5294,39 @@ async function syncNow(){
   setCloudStatus('syncing');
   try{
     const token = await cloudToken();
-    const r = await sbFetch('/rest/v1/user_data?select=data,updated_at', { token });
+    let r = await sbFetch('/rest/v1/user_data?select=updated_at', { token });
     if(!r.ok) throw new Error((r.data && (r.data.message || r.data.hint)) || 'lecture refusée');
-    const row = Array.isArray(r.data) && r.data[0];
+    let row = Array.isArray(r.data) && r.data[0];
+    const upToDate = !!row && syncSeenIs(row);
+    if(row && !upToDate){
+      r = await sbFetch('/rest/v1/user_data?select=data,updated_at', { token });
+      if(!r.ok) throw new Error((r.data && (r.data.message || r.data.hint)) || 'lecture refusée');
+      row = Array.isArray(r.data) && r.data[0];
+    }
+    let seenAt = row ? Date.parse(row.updated_at) : 0;
     let res = { changed:false, push:true };
-    if(row && row.data && Array.isArray(row.data.companies)) res = mergeRemote(row.data);
+    if(upToDate) res = { changed:false, push:false };
+    else if(row && row.data && Array.isArray(row.data.companies)) res = mergeRemote(row.data);
     else if(row && row.data && !Array.isArray(row.data.companies) && Object.keys(row.data).length) res = { changed:false, push:true };
-    const dirty = localStorage.getItem(DIRTY_KEY) === '1';
+    const dirty = cloud.dirty || localStorage.getItem(DIRTY_KEY) === '1';
     const nothingToSend = !state.companies.length && !Object.keys(state.deleted).length;
     if((res.push || dirty || !row) && !(nothingToSend && !row)){
-      const w = await sbFetch('/rest/v1/user_data', { method:'POST', token, headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
-        body:{ user_id:cloud.session.user_id, data:buildBackupPayload(true), updated_at:new Date().toISOString() } });
+      const sentAt = new Date().toISOString();
+      // Repère « à envoyer » retiré AVANT l'envoi : une saisie faite pendant l'envoi le repose, elle partira donc au tour suivant. Remis si l'envoi échoue.
+      cloud.dirty = false;
+      try{ localStorage.setItem(DIRTY_KEY, '0'); }catch(e){}
+      let w = null;
+      try{
+        w = await sbFetch('/rest/v1/user_data', { method:'POST', token, headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
+          body:{ user_id:cloud.session.user_id, data:buildBackupPayload(true), updated_at:sentAt } });
+      }finally{
+        if(!w || !w.ok){ cloud.dirty = true; try{ localStorage.setItem(DIRTY_KEY, '1'); }catch(e){} }
+      }
+      seenAt = Date.parse(sentAt);
       if(!w.ok) throw new Error((w.data && (w.data.message || w.data.hint)) || "écriture refusée");
     }
+    if(seenAt) state.syncSeen = { u:cloud.session.user_id, t:seenAt };
     try{
-      localStorage.setItem(DIRTY_KEY, '0');
       localStorage.setItem(OWNER_KEY, cloud.session.user_id);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }catch(e){}
@@ -5471,7 +5498,8 @@ function initProfileMenu(){
     const a = it.dataset.pm;
     if(a === 'lang-fr' || a === 'lang-en'){ setLang(a === 'lang-en' ? 'en' : 'fr'); return; }   // recharge la page dans la langue choisie
     if(a === 'theme-light' || a === 'theme-dark'){ setTheme(a === 'theme-dark' ? 'dark' : 'light'); paintProfileMenu(); return; }   // le menu reste ouvert pour voir le changement
-    if(a === 'toasts-on' || a === 'toasts-off'){ state.settings.quietToasts = (a === 'toasts-off'); saveState(); paintProfileMenu(); return; }   // le menu reste ouvert    if(a === 'sync'){ syncNow(); return; }
+    if(a === 'toasts-on' || a === 'toasts-off'){ state.settings.quietToasts = (a === 'toasts-off'); saveState(); paintProfileMenu(); return; }   // le menu reste ouvert
+    if(a === 'sync'){ syncNow(); return; }
     if(a === 'logout'){ it.disabled = true; it.querySelector('span').textContent = 'Déconnexion...'; logoutAndWipe().then(done => { if(!done){ it.disabled = false; it.querySelector('span').textContent = 'Se déconnecter'; } }); return; }
     closeProfileMenu();
     if(a === 'account' || a === 'login') openAuth('login');
@@ -15683,7 +15711,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 382;
+const APP_BUILD = 383;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
