@@ -3004,7 +3004,7 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .rd-row .rd-none{ color:var(--ink-soft); font-weight:500; font-family:inherit; }
 .rd-row .pill{ flex:0 0 auto; }
 /* Accueil, tableau de bord (2026-12-24) */
-@media (max-width:1180px){ .home-dash .sgrid > .scard:nth-child(2){ order:-1; } }   /* une seule colonne : « À faire » en premier */
+@media (max-width:1180px){ #dashBody > .sgrid > .scard:nth-child(2){ order:-1; } }   /* une seule colonne : « À faire » en premier */
 .day-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
 .day-chip{ --tc:var(--ink-soft); display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; font-size:13.5px; font-weight:600; background:color-mix(in srgb, var(--tc) 13%, transparent); color:color-mix(in srgb, var(--tc) 62%, var(--ink)); }
 .day-chip:before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--tc); }
@@ -3021,6 +3021,16 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .hp-tot span{ font-size:15px; font-weight:600; }
 .hp-h{ margin:14px 0 6px; font-size:13px; color:var(--ink-soft); }
 .hp-pct{ flex:0 0 auto; font-size:14.5px; font-variant-numeric:tabular-nums; }
+.day-mv{ font-weight:600; font-size:12.5px; white-space:nowrap; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.day-mv.up{ color:var(--green); } .day-mv.down{ color:var(--red); }
+.day-tot{ font-size:13.5px; color:var(--ink-soft); } .day-tot b{ font-weight:600; }
+.mk-ask{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; padding:16px 20px; margin-top:18px; border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:14px; background:var(--card); }
+.mk-ask > div:first-child{ flex:1 1 380px; } .mk-ask p{ margin:4px 0 0; font-size:13.5px; line-height:1.55; color:var(--ink-soft); }
+.mk-ask-b{ display:flex; flex-wrap:wrap; gap:8px; }
+.mk-tape{ margin-top:18px; padding:0 6px; border:1px solid var(--border); border-radius:14px; background:var(--card); overflow:hidden; }
+.tv-frame{ display:block; width:100%; border:0; border-radius:10px; color-scheme:normal; }
+.mk-title{ font-family:var(--font-serif); font-size:26px; margin:44px 0 0; }
+.mk-home{ padding-top:0; padding-bottom:0; }
 .ag-day{ flex:0 0 auto; width:46px; padding:5px 0; display:flex; flex-direction:column; align-items:center; border-radius:10px; background:var(--paper-line); line-height:1.15; }
 .ag-day b{ font-size:16px; } .ag-day small{ font-size:11.5px; color:var(--ink-soft); }
 /* Carte « À acheter » de l'accueil : tuiles mises en valeur (filet vert en haut, léger fond teinté) */
@@ -4872,7 +4882,9 @@ function loadState(){
   return { companies: [], activeId: null };
 }
 let saveFailedAt = 0;
-function saveState(){
+// `auto` = enregistrement fait par l'app seule (cours, note du jour, photo du portefeuille) : gardé tout de suite sur l'appareil, mais envoyé au compte
+// 30 minutes au plus après le dernier envoi, ou avec la prochaine saisie (chaque envoi fait retélécharger tout le compte par les autres appareils ouverts).
+function saveState(auto){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }catch(e){
@@ -4884,7 +4896,7 @@ function saveState(){
     }
   }
   scheduleFileBackup();
-  scheduleCloudSync();
+  if(auto === true) softCloudSync(); else scheduleCloudSync();
 }
 // `auto` = mise à jour faite par l'app seule (prix automatique) : elle compte pour la fusion cloud (updatedTs) mais
 // PAS comme un passage de l'utilisateur sur l'analyse (reviewedTs, utilisé par la carte "À revisiter").
@@ -5161,6 +5173,7 @@ async function logoutAndWipe(){
   const wait = async () => { for(let i = 0; i < 50 && cloud.busy; i++) await new Promise(r => setTimeout(r, 150)); };
   if(cloud.session){
     await wait();
+    if(localStorage.getItem(SOFT_KEY) === '1') localStorage.setItem(DIRTY_KEY, '1');   // cours et historiques pas encore envoyés
     await syncNow();
     await wait();
     const unsent = localStorage.getItem(DIRTY_KEY) === '1' && (state.companies.length || Object.keys(state.deleted || {}).length);
@@ -5170,7 +5183,7 @@ async function logoutAndWipe(){
   const keep = { tourDone:true, defaultCurrency:(state.settings && state.settings.defaultCurrency) === '€' ? '€' : '$' };
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ companies:[], activeId:null, deleted:{}, history:{}, settings:keep }));
-    localStorage.removeItem(OWNER_KEY); localStorage.removeItem(DIRTY_KEY);
+    localStorage.removeItem(OWNER_KEY); localStorage.removeItem(DIRTY_KEY); localStorage.removeItem(SOFT_KEY); localStorage.removeItem(PUSH_AT_KEY);
   }catch(e){}
   location.replace(location.pathname + location.search);
   return true;
@@ -5290,6 +5303,13 @@ function setCloudStatus(s, err){
   paintBackupPanel();
   if(authMode === 'account' && !document.getElementById('authModal').classList.contains('hidden')) paintAuthModal();
 }
+const SOFT_KEY = 'analytics-cloud-soft', PUSH_AT_KEY = 'analytics-cloud-pushed-at', SOFT_PUSH_MS = 30 * 60 * 1000;
+function cloudSoftDue(){ try{ return localStorage.getItem(SOFT_KEY) === '1' && Date.now() - (Number(localStorage.getItem(PUSH_AT_KEY)) || 0) > SOFT_PUSH_MS; }catch(e){ return false; } }
+function softCloudSync(){
+  if(!cloud.session) return;
+  try{ localStorage.setItem(SOFT_KEY, '1'); }catch(e){}
+  if(cloudSoftDue() && !cloud.timer) cloud.timer = setTimeout(() => syncNow(), 4000);
+}
 function scheduleCloudSync(){
   if(!cloud.session) return;
   cloud.dirty = true;
@@ -5328,7 +5348,7 @@ async function syncNow(){
     if(upToDate) res = { changed:false, push:false };
     else if(row && row.data && Array.isArray(row.data.companies)) res = mergeRemote(row.data);
     else if(row && row.data && !Array.isArray(row.data.companies) && Object.keys(row.data).length) res = { changed:false, push:true };
-    const dirty = cloud.dirty || localStorage.getItem(DIRTY_KEY) === '1';
+    const dirty = cloud.dirty || localStorage.getItem(DIRTY_KEY) === '1' || cloudSoftDue();
     const nothingToSend = !state.companies.length && !Object.keys(state.deleted).length;
     if((res.push || dirty || !row) && !(nothingToSend && !row)){
       const sentAt = new Date().toISOString();
@@ -5342,6 +5362,7 @@ async function syncNow(){
       }finally{
         if(!w || !w.ok){ cloud.dirty = true; try{ localStorage.setItem(DIRTY_KEY, '1'); }catch(e){} }
       }
+      if(w.ok){ try{ localStorage.removeItem(SOFT_KEY); localStorage.setItem(PUSH_AT_KEY, String(Date.now())); }catch(e){} }
       seenAt = Date.parse(sentAt);
       if(!w.ok) throw new Error((w.data && (w.data.message || w.data.hint)) || "écriture refusée");
     }
@@ -5461,7 +5482,11 @@ function profileMenuHtml(){
   const toastSec = '<div class="pm-sec">Messages automatiques</div><div class="pm-theme" role="group" aria-label="Messages automatiques">'
     + '<button type="button" data-pm="toasts-on" class="' + (quiet ? '' : 'on') + '" aria-pressed="' + (!quiet) + '">Affichés</button>'
     + '<button type="button" data-pm="toasts-off" class="' + (quiet ? 'on' : '') + '" aria-pressed="' + quiet + '">Masqués</button></div>';
-  return head + nameSec + langSec + theme + toastSec + '<div class="pm-sep"></div><div class="pm-list">' + items + '</div>'
+  const mkOn = marketsPref() === 'on';
+  const marketSec = '<div class="pm-sec">Marchés (TradingView)</div><div class="pm-theme" role="group" aria-label="Marchés (TradingView)">'
+    + '<button type="button" data-pm="markets-on" class="' + (mkOn ? 'on' : '') + '" aria-pressed="' + mkOn + '">Affichés</button>'
+    + '<button type="button" data-pm="markets-off" class="' + (mkOn ? '' : 'on') + '" aria-pressed="' + (!mkOn) + '">Masqués</button></div>';
+  return head + nameSec + langSec + theme + marketSec + toastSec + '<div class="pm-sep"></div><div class="pm-list">' + items + '</div>'
     + (s ? '<div class="pm-sep"></div><div class="pm-list">' + item('logout', 'logout', 'Se déconnecter', 'pm-danger') + '</div>' : '');
 }
 // Prénom (rétabli le 2026-10-04, demande de l'auteur, modifiable uniquement ici) : enregistré à chaque frappe, affiché dans « Bonjour, Prénom » de Mon espace, l'initiale du rond et l'en-tête du menu
@@ -5519,6 +5544,7 @@ function initProfileMenu(){
     const a = it.dataset.pm;
     if(a === 'lang-fr' || a === 'lang-en'){ setLang(a === 'lang-en' ? 'en' : 'fr'); return; }   // recharge la page dans la langue choisie
     if(a === 'theme-light' || a === 'theme-dark'){ setTheme(a === 'theme-dark' ? 'dark' : 'light'); paintProfileMenu(); return; }   // le menu reste ouvert pour voir le changement
+    if(a === 'markets-on' || a === 'markets-off'){ setMarkets(a === 'markets-on' ? 'on' : 'off'); paintProfileMenu(); return; }
     if(a === 'toasts-on' || a === 'toasts-off'){ state.settings.quietToasts = (a === 'toasts-off'); saveState(); paintProfileMenu(); return; }   // le menu reste ouvert
     if(a === 'sync'){ syncNow(); return; }
     if(a === 'logout'){ it.disabled = true; it.querySelector('span').textContent = 'Déconnexion...'; logoutAndWipe().then(done => { if(!done){ it.disabled = false; it.querySelector('span').textContent = 'Se déconnecter'; } }); return; }
@@ -7826,7 +7852,7 @@ function initCustomTooltips(){
 
 function refreshDerived(){
   checkActiveAlerts();
-  if(recordScoreToday(getActive())) saveState();
+  if(recordScoreToday(getActive())) saveState(true);
   refreshAllBadges();
   refreshAllComputed();
   refreshValuationSummary();
@@ -9877,6 +9903,7 @@ const CURRENCY_TO_TWELVE_DATA_CODE = { '$':'USD', '€':'EUR' };
 // pour trouver la cotation qui correspond réellement à la devise de l'analyse (mic_code de la bonne bourse),
 // plutôt que de laisser Twelve Data choisir seul et risquer de tomber sur un homonyme dans une autre devise.
 async function resolveTwelveDataMicCode(ticker, currencyCode, apiKey){
+  tdCalls.push(Date.now());
   const url = `https://api.twelvedata.com/symbol_search?symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url);
   const data = await res.json();
@@ -9889,7 +9916,9 @@ async function resolveTwelveDataMicCode(ticker, currencyCode, apiKey){
   return match ? match.mic_code : null;
 }
 
+const tdCalls = [];   // heures des derniers appels Twelve Data (8 par minute en version gratuite, voir runPriceQueue)
 async function twelveDataQuoteRequest(ticker, apiKey, micCode){
+  tdCalls.push(Date.now());
   let url = `https://api.twelvedata.com/quote?symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(apiKey)}`;
   if(micCode) url += `&mic_code=${encodeURIComponent(micCode)}`;
   const res = await fetch(url);
@@ -9913,7 +9942,7 @@ async function fetchTwelveDataQuote(ticker, apiKey, currencyCode, knownMicCode){
   }
   const price = num(data && data.close);
   if(price === null) throw new Error('Réponse inattendue du service de cours de bourse.');
-  return { price, currency: String((data && data.currency) || '').toUpperCase(), micCode };
+  return { price, currency: String((data && data.currency) || '').toUpperCase(), micCode, pct:num(data.percent_change), day:String(data.datetime || '').slice(0, 10) };
 }
 
 // ---- Cours DIFFÉRÉ des actions en euros (Alpha Vantage, 2026-10-03, demande de l'auteur) ----
@@ -9959,7 +9988,7 @@ async function fetchAlphaVantageQuote(ticker, exchange, key, knownSymbol){
   const price = num(q['05. price']);
   if(price === null || price <= 0) throw new Error('AV_NOSYMBOL');
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(q['07. latest trading day'] || '')) ? q['07. latest trading day'] : '';
-  return { price, currency:'EUR', micCode:null, av:{ symbol, day } };
+  return { price, currency:'EUR', micCode:null, av:{ symbol, day }, pct:num(String(q['10. change percent'] || '').replace('%', '')), day };
 }
 function avErrorText(e, ticker){
   const m = String((e && e.message) || '');
@@ -10024,6 +10053,37 @@ function paintPriceStatus(id){
   }
 }
 
+// Variation de la dernière séance (2026-12-24) : `c.dayChange = { p: %, d: jour de la séance, v: cours reçu, k: ticker|devise }`, écrite seulement par la mise à jour
+// automatique. Elle n'est plus montrée si le cours a été modifié à la main, si le ticker ou la devise a changé, ou si la séance a plus de 5 jours.
+function dayMove(c){
+  const x = c.dayChange;
+  if(!x || !Number.isFinite(x.p)) return null;
+  const tk = String((c.fields.identite && c.fields.identite.ticker) || '').trim().toUpperCase();
+  if(x.k !== tk + '|' + (CURRENCY_TO_TWELVE_DATA_CODE[c.currency] || 'USD') || String(x.v) !== String(c.fields.valorisation.prixActuel)) return null;
+  const age = (Date.now() - Date.parse(x.d + 'T00:00:00')) / 86400000;
+  return (age < 6 && age > -2) ? { p:x.p, d:x.d } : null;
+}
+function dayPctHtml(p){ return `<span class="day-mv ${p > 0 ? 'up' : (p < 0 ? 'down' : '')}">${p > 0 ? '+' : ''}${fmtNum(p, 2)} %</span>`; }
+function dayMoveHtml(c){ const m = dayMove(c); return m ? ' ' + dayPctHtml(m.p) : ''; }
+// Total d'une devise : somme des variations en montant des positions dont la séance est connue
+function dayTotals(rows){
+  let amt = 0, base = 0, n = 0, today = true;
+  const now = new Date().toLocaleDateString('sv-SE');
+  rows.forEach(({ c, m }) => {
+    const x = dayMove(c);
+    if(!x || m.value === null) return;
+    const prev = m.value / (1 + x.p / 100);
+    amt += m.value - prev; base += prev; n++;
+    if(x.d !== now) today = false;
+  });
+  return n && base > 0 ? { amt, pct:amt / base * 100, n, total:rows.length, today } : null;
+}
+function dayTotalHtml(rows, dev){
+  const x = dayTotals(rows);
+  if(!x) return '';
+  const col = x.amt >= 0 ? 'var(--green)' : 'var(--red)', s = x.amt >= 0 ? '+' : '';
+  return `<div class="day-tot"><span>${x.today ? "Aujourd'hui" : 'Dernière séance'}</span> <b style="color:${col}">${s}${fmtMoney(x.amt, dev)} (${s}${fmtNum(x.pct, 2)} %)</b>${x.n < x.total ? ` <small>${x.n} position${x.n > 1 ? 's' : ''} sur ${x.total}</small>` : ''}</div>`;
+}
 async function refreshCurrentPrice(id, force){
   const c0 = state.companies.find(x => x.id === id);
   if(!c0) return;
@@ -10090,6 +10150,7 @@ async function refreshCurrentPrice(id, force){
       c.priceError = `Twelve Data ne semble pas proposer de cotation en ${c.currency === '€' ? 'euros' : 'dollars'} pour le ticker "${ticker}". Vérifiez le ticker${c.currency === '€' ? ', ou ajoutez une clé gratuite Alpha Vantage dans Préférences (Mon espace) pour un cours différé des actions en euros' : ''}.`;
     }else{
       c.fields.valorisation.prixActuel = String(Math.round(result.price * 10) / 10);
+      c.dayChange = (Number.isFinite(result.pct) && result.pct > -100 && /^\d{4}-\d{2}-\d{2}$/.test(result.day)) ? { p:Math.round(result.pct * 100) / 100, d:result.day, v:c.fields.valorisation.prixActuel, k:micCacheKey } : null;
       c.priceError = null;
       c.priceSource = result.av ? 'av' : 'td';
       c.priceDay = result.av ? result.av.day : '';
@@ -10104,7 +10165,7 @@ async function refreshCurrentPrice(id, force){
   // Le prix vient de changer : les alertes de cette analyse sont réévaluées (même si elle n'est pas ouverte)
   const altEv = evalAlerts(c);
   if(altEv.changed){ touchUpdated(c, true); alertToast(c, altEv.fresh); }
-  saveState();
+  saveState(!altEv.changed);
   scheduleSnapshot(3000);
   refreshDerived();
   paintPriceStatus(id);
@@ -10129,12 +10190,43 @@ function companyNeedsLivePrice(c){
   if(c.position && c.position.active) return true;
   return (c.alerts || []).some(a => a && a.on && (a.type === 'priceBelow' || a.type === 'priceAbove' || a.type === 'target' || a.type === 'safety'));
 }
-function ensurePrices(){
-  state.companies.forEach((c, i) => {
-    if(companyNeedsLivePrice(c)) setTimeout(() => refreshCurrentPrice(c.id), 600 + i * 600);
-  });
+// File d'attente (2026-12-24) : un cours après l'autre, positions et alertes d'abord, puis les analyses suivies (Acheter, Renforcer, Surveiller), pour rester sous
+// la limite gratuite de Twelve Data (8 appels par minute). Une analyse seulement suivie est actualisée moins souvent : 1 h en dollars, 8 h en euros (quota Alpha
+// Vantage d'environ 25 appels par jour, gardé pour les positions).
+const WATCH_REFRESH_USD_MS = 60 * 60 * 1000, WATCH_REFRESH_EUR_MS = 8 * 60 * 60 * 1000;
+const priceQueue = [], watchTriedAt = {};
+let priceQueueBusy = false;
+function watchPriceDue(c){
+  if(c.archived || !['Acheter', 'Renforcer', 'Surveiller'].includes((c.fields.personnelle || {}).decision) || !priceCanRefresh(c)) return false;
+  const last = Math.max(Date.parse(c.priceUpdatedAt || '') || 0, watchTriedAt[c.id] || 0);
+  return Date.now() - last > (c.currency === '€' ? WATCH_REFRESH_EUR_MS : WATCH_REFRESH_USD_MS);
 }
-// Application laissée ouverte : même actualisation toutes les 15 minutes (onglet visible) et au retour sur l'onglet après plus de 5 minutes ;
+async function runPriceQueue(){
+  if(priceQueueBusy) return;
+  priceQueueBusy = true;
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  try{
+    while(priceQueue.length){
+      const id = priceQueue.shift(), c = state.companies.find(x => x.id === id);
+      if(!c || !priceCanRefresh(c)) continue;
+      if(!(c.currency === '€' && avKeyOf())){
+        for(;;){
+          while(tdCalls.length && Date.now() - tdCalls[0] > 61000) tdCalls.shift();
+          if(tdCalls.length <= 6) break;   // une place gardée pour la recherche de bourse, une pour un clic sur « Actualiser »
+          await pause(2000);
+        }
+      }
+      watchTriedAt[c.id] = Date.now();
+      try{ await refreshCurrentPrice(c.id); }catch(e){}
+      await pause(250);
+    }
+  }finally{ priceQueueBusy = false; }
+}
+function ensurePrices(){
+  const live = state.companies.filter(companyNeedsLivePrice);
+  live.concat(state.companies.filter(c => !companyNeedsLivePrice(c) && watchPriceDue(c))).forEach(c => { if(!priceQueue.includes(c.id)) priceQueue.push(c.id); });
+  setTimeout(runPriceQueue, 600);
+}// Application laissée ouverte : même actualisation toutes les 15 minutes (onglet visible) et au retour sur l'onglet après plus de 5 minutes ;
 // refreshCurrentPrice garde ses propres délais minimaux (5 min Twelve Data, 1 h Alpha Vantage), donc aucun surcoût inutile. Fermée, l'application ne surveille rien.
 let priceWatchAt = Date.now();
 setInterval(() => { if(document.visibilityState === 'visible'){ priceWatchAt = Date.now(); ensurePrices(); } }, 15 * 60 * 1000);
@@ -11009,7 +11101,7 @@ function recordScoreToday(c){
 function recordScoresToday(){
   let changed = false;
   state.companies.forEach(c => { if(recordScoreToday(c)) changed = true; });
-  if(changed) saveState();
+  if(changed) saveState(true);
 }
 // Réunion de deux historiques (synchronisation entre appareils) : une note par jour, la première liste l'emporte en cas d'égalité
 function mergeScoreHist(a, b){
@@ -12408,7 +12500,7 @@ function buildBuyCard(){
     const state2 = r.gap === null ? `<span class="pill pill-none">Prix cible à fixer</span>` : `<span class="pill ${reached ? 'pill-buy' : 'pill-watch'}">${reached ? 'Objectif atteint' : '+' + fmtNum(r.gap, 1) + ' % au-dessus'}</span>`;
     const vals = [r.price !== null ? `Cours ${fmtNum(r.price, 2)} ${r.c.currency}` : 'Cours à renseigner', r.target !== null ? `Cible ${fmtNum(r.target, 2)} ${r.c.currency}` : ''].filter(Boolean).join(' · ');
     return `<button type="button" class="buy-tile${reached ? ' reached' : ''}" data-open-company="${r.c.id}">`
-      + `<span class="buy-top">${miniAv(r.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(r.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}</span></span></span>`
+      + `<span class="buy-top">${miniAv(r.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(r.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}${dayMoveHtml(r.c)}</span></span></span>`
       + `<span class="buy-mid"><span class="pill ${DECISION_STYLE[r.dec].cls}">${r.dec}</span>${state2}</span>`
       + `<span class="buy-bot">${r.conv ? starsRowHtml(r.conv, 'ct-stars') : '<span class="buy-none">Conviction à noter</span>'}<span class="buy-score">${r.gs === null ? '' : `<small>Score</small> <b style="color:${scoreColor5(r.gs)}">${Math.round(r.gs)}</b>`}</span></span>`
       + `</button>`;
@@ -12577,6 +12669,8 @@ function cleanImportedCompany(raw){
   c.id = c.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
   if(!c.id) return null;
   c.name = String(c.name || 'Sans nom').slice(0, 120);
+  const dc = c.dayChange;
+  c.dayChange = (dc && Number.isFinite(dc.p) && /^\d{4}-\d{2}-\d{2}$/.test(String(dc.d))) ? { p:dc.p, d:dc.d, v:String(dc.v).slice(0, 30), k:String(dc.k).slice(0, 40) } : null;
   const today = new Date().toISOString().slice(0, 10);
   const isoRe = /^\d{4}-\d{2}-\d{2}$/;
   c.createdAt = isoRe.test(String(c.createdAt)) ? c.createdAt : today;
@@ -13683,7 +13777,7 @@ const LEARN_CHAPTERS = [
       { t:'btn', x:`Ouvrir le guide du prix automatique`, a:'data-open-price-guide' },
       LH(`Les pages de l'application`),
       LDEFS([
-        [`Accueil`, `Ce qui se passe et ce qu'il y a à faire : portefeuille, alertes, rapports publiés, prix cibles atteints, liste de suivi et agenda.`],
+        [`Accueil`, `Ce qui se passe et ce qu'il y a à faire : portefeuille, alertes, rapports publiés, prix cibles atteints, liste de suivi et agenda, puis les marchés (indices, carte, actualités, agenda économique) si vous les affichez.`],
       [`Mon espace`, `La vue d'ensemble de toutes vos analyses : tableau, recommandations, classements, filtre par secteur. Le journal de bord et le bilan annuel s'ouvrent depuis la carte « Votre capital ».`],
         [`Portefeuille`, `Vos positions réelles : capital investi, résultat, dividendes attendus et ordres clôturés.`],
         [`Comparateur`, `Jusqu'à 3 entreprises côte à côte, sur les mêmes indicateurs.`],
@@ -14076,7 +14170,7 @@ function pfKpis(pf){
   const nm = r => escapeHtml(r.c.name || 'Sans nom');
   return `<div class="space-kpis">
     ${tile('Capital investi', `<span class="dkpi-sm">${inv || '—'}</span>`, `${pf.rows.length} position${pf.rows.length > 1 ? 's' : ''} suivie${pf.rows.length > 1 ? 's' : ''}`)}
-    ${tile('Valeur actuelle', `<span class="dkpi-sm">${val || '—'}</span>`, val ? 'quantité × cours actuel' : 'cours et quantité requis')}
+    ${tile('Valeur actuelle', `<span class="dkpi-sm">${val || '—'}</span>`, val ? (devs.map(d => dayTotalHtml(pf.rows.filter(r => r.m.devise === d), d)).join('') || 'quantité × cours actuel') : 'cours et quantité requis')}
     ${tile('Résultat latent', `<span class="dkpi-sm">${gain || '—'}</span>`, gain ? 'valeur moins capital investi' : 'prix d\'achat requis')}
     ${tile('Performance', `<span class="dkpi-sm">${perf || '—'}</span>`, perf ? 'résultat ÷ capital investi' : 'données incomplètes')}
     ${tile('Positions', String(pf.rows.length), withPct.length ? `${up} en hausse · ${down} en baisse` : 'cours à renseigner')}
@@ -14160,7 +14254,7 @@ function pfTableForDev(pf, d){
       <td class="pf-c-co"><div class="pf-co-in">${miniAv(c)}<div class="pf-co-t"><span class="pf-co-name">${escapeHtml(c.name || 'Sans nom')}${reportFlagHtml(c)}${alertFlagHtml(c)}</span>${info.ticker ? `<span class="pf-co-tk">${escapeHtml(info.ticker)}</span>` : ''}</div></div></td>
       <td class="pf-num pf-c-qty"><small class="tc-l">Quantité</small>${m.qty === null ? '—' : fmtNum(m.qty, 4)}</td>
       <td class="pf-num pf-c-buy"><small class="tc-l">Prix d'achat</small>${m.buy === null ? '—' : fmtMoney(m.buy, m.devise)}</td>
-      <td class="pf-num pf-c-cur"><small class="tc-l">Cours</small>${m.cur === null ? '—' : fmtMoney(m.cur, m.devise)}</td>
+      <td class="pf-num pf-c-cur"><small class="tc-l">Cours</small>${m.cur === null ? '—' : fmtMoney(m.cur, m.devise)}${dayMoveHtml(c) ? '<br>' + dayMoveHtml(c) : ''}</td>
       <td class="pf-num pf-c-inv"><small class="tc-l">Investi</small>${m.invested === null ? '—' : fmtMoney(m.invested, m.devise)}</td>
       <td class="pf-num pf-c-val"><small class="tc-l">Valeur</small>${m.value === null ? '—' : fmtMoney(m.value, m.devise)}</td>
       <td class="pf-num pf-c-res"><small class="tc-l">Résultat</small>${res}</td>
@@ -14276,7 +14370,7 @@ function recordPortfolioSnapshot(){
   state.history[day] = { t:Date.now(), c:cur };
   const keys = Object.keys(state.history).sort();
   keys.slice(0, Math.max(0, keys.length - HISTORY_MAX_DAYS)).forEach(k => delete state.history[k]);
-  saveState();
+  saveState(true);
 }
 let snapshotTimer = null;
 function scheduleSnapshot(delay){
@@ -14410,7 +14504,7 @@ function pfIdeas(){
     const reached = x.gap !== null && x.gap <= 0;
     const vals = x.target === null ? 'Prix cible à définir' : `Cours ${x.price === null ? '?' : fmtNum(x.price, 2)} ${x.c.currency} · Cible ${fmtNum(x.target, 2)} ${x.c.currency}`;
     const pill = x.gap === null ? '' : `<span class="pill ${reached ? 'pill-buy' : 'pill-watch'}">${reached ? 'Objectif atteint' : '+' + fmtNum(x.gap, 1) + ' %'}</span>`;
-    return `<button class="tg-row" data-open-company="${x.c.id}">${miniAv(x.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(x.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}</span></span>${pill}</button>`;
+    return `<button class="tg-row" data-open-company="${x.c.id}">${miniAv(x.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(x.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}${dayMoveHtml(x.c)}</span></span>${pill}</button>`;
   }).join('') + `</div>`;
 }
 
@@ -14718,8 +14812,8 @@ const CONTACT_FORM_HTML = `<form id="contactForm" class="contact-form" novalidat
 
 // ---------- Informations légales : confidentialité, conditions, mentions légales ----------
 // Textes rédigés comme base de travail, à faire relire avant une ouverture large au public. Pas de `${` ni de guillemet oblique dans les textes.
-const LEGAL_VERSION = '2026-11-02';
-const LEGAL_DATE_TXT = '2 novembre 2026';
+const LEGAL_VERSION = '2026-12-24';
+const LEGAL_DATE_TXT = '24 décembre 2026';
 // Le nom de l'éditeur n'apparaît plus dans les textes (demande de l'auteur, 2026-10-04) : éditeur anonyme, voir « Éditeur du site » des mentions légales.
 const LEGAL_CONTACT = `<a href="mailto:the.analytics.app@gmail.com">the.analytics.app@gmail.com</a>`;
 const LEGAL_TABS = [
@@ -14751,6 +14845,7 @@ const LEGAL_CONTENT = {
       `<strong>GitHub Pages</strong> (hébergement du site) : comme tout site web, reçoit votre adresse IP quand vous ouvrez l'application. Les polices d'écriture sont hébergées sur le site lui-même : aucune n'est chargée depuis un service tiers.`,
       `<strong>Wikidata, Wikimedia et le service d'icônes de Google</strong> (recherche d'entreprises et logos) : Wikidata reçoit le texte que vous tapez dans la barre de recherche (nom ou ticker) pour proposer des entreprises, et le nom de l'entreprise analysée pour retrouver son logo. Les logos sont ensuite chargés directement depuis Wikimedia ou Google à chaque affichage : ces services reçoivent alors votre adresse IP et l'adresse du logo demandé.`,
       `<strong>Twelve Data</strong> (prix actuels en dollars) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
+      `<strong>TradingView</strong> (indices, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
       `<strong>Resend</strong> (Resend, Inc., États-Unis, envoi depuis des serveurs situés en Europe) : sert à envoyer les e-mails de l'application (confirmation de compte, réinitialisation du mot de passe). Reçoit votre adresse e-mail et le contenu du message.`,
       `<strong>Web3Forms</strong> (formulaire « Nous contacter ») : reçoit votre nom (si indiqué), votre adresse e-mail et le contenu de votre message, uniquement si vous utilisez ce formulaire, pour nous transmettre votre message par e-mail.`,
     ]),
@@ -15219,6 +15314,47 @@ function watchRows(decisions){
     return { c, dec: p.decision, price, target, gap };
   }).filter(Boolean).sort((a, b) => ((a.gap === null) - (b.gap === null)) || ((a.gap || 0) - (b.gap || 0)));
 }
+// ---------- Les marchés (modules TradingView, 2026-12-24) ----------
+// Chargés SEULEMENT après accord (choix propre à l'appareil, modifiable dans le menu du profil), car TradingView reçoit alors l'adresse IP.
+// Le script de TradingView n'est jamais exécuté dans la page (elle contient la session et les clés) : chaque module est un cadre isolé qui pointe vers son site.
+const MARKETS_KEY = 'analytics-markets';
+function marketsPref(){ try{ const v = localStorage.getItem(MARKETS_KEY); return v === 'on' || v === 'off' ? v : ''; }catch(e){ return ''; } }
+function setMarkets(v){ try{ localStorage.setItem(MARKETS_KEY, v); }catch(e){} if(currentView === 'home') renderHomeView(); }
+let heatSource = 'SPX500';
+const HEAT_SOURCES = [['SPX500', 'S&P 500'], ['NASDAQ100', 'Nasdaq 100']];   // pas de CAC 40 : un nom inconnu affiche le S&P 500 sans prévenir (15 noms essayés)
+function tvFrame(name, cfg, title, h){
+  const full = Object.assign({ colorTheme:document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light', isTransparent:true, width:'100%', height:'100%', locale:LANG }, cfg);
+  const src = `https://www.tradingview-widget.com/embed-widget/${name}/?locale=${full.locale}#${encodeURIComponent(JSON.stringify(full))}`;
+  return `<iframe class="tv-frame" src="${escapeHtml(src)}" title="${title}" style="height:${h}px" loading="lazy" referrerpolicy="origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>`;
+}
+function marketTapeHtml(){
+  const pref = marketsPref();
+  if(pref === 'off') return '';
+  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, carte du marché, actualités et agenda économique sont fournis par TradingView, qui reçoit alors votre adresse IP. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
+  if(navigator.onLine === false) return `<div class="mk-ask"><p>Hors connexion : les marchés s'afficheront dès le retour du réseau.</p></div>`;
+  const symbols = [['FOREXCOM:SPXUSD', 'S&P 500'], ['FOREXCOM:NSXUSD', 'Nasdaq 100'], ['EURONEXT:PX1', 'CAC 40'], ['FX_IDC:EURUSD', 'EUR/USD'], ['OANDA:XAUUSD', LANG === 'en' ? 'Gold' : 'Or'], ['BITSTAMP:BTCUSD', 'Bitcoin']].map(s => ({ proName:s[0], title:s[1] }));
+  return `<div class="mk-tape">${tvFrame('ticker-tape', { symbols, showSymbolLogo:true, displayMode:'compact' }, 'Indices et devises', 74)}</div>`;
+}
+function marketMoreHtml(){
+  if(marketsPref() !== 'on' || navigator.onLine === false) return '';
+  const chips = `<div class="pf-chips">${HEAT_SOURCES.map(s => `<button type="button" class="lr-chip${s[0] === heatSource ? ' on' : ''}" data-heat="${s[0]}">${escapeHtml(s[1])}</button>`).join('')}</div>`;
+  return `<h2 class="mk-title">Les marchés</h2><div class="sgrid">
+    ${spaceCard('s12', 'Carte du marché', chips, `<div id="heatBox">${heatHtml()}</div><div class="s-note">Taille du carré : poids de l'entreprise. Couleur : variation de la dernière séance.</div>`)}
+    ${spaceCard('s6', 'Actualités', 'En anglais', tvFrame('timeline', { feedMode:'all_symbols', displayMode:'compact', locale:'en' }, 'Actualités des marchés', 460))}
+    ${spaceCard('s6', 'Agenda économique', 'États-Unis, zone euro, France', tvFrame('events', { importanceFilter:'0,1', countryFilter:'us,eu,fr' }, 'Agenda économique', 460))}
+  </div><div class="s-note mk-src">Données de marché fournies par <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>. Les cours des bourses sont différés. À titre indicatif.</div>`;
+}
+function heatHtml(){ return tvFrame('stock-heatmap', { dataSource:heatSource, grouping:'sector', blockSize:'market_cap_basic', blockColor:'change', hasTopBar:false, isZoomEnabled:false, hasSymbolTooltip:true, isMonoSize:false }, 'Carte du marché', window.innerWidth < 760 ? 360 : 460); }
+document.addEventListener('click', e => {
+  const m = e.target.closest && e.target.closest('[data-markets]');
+  if(m){ setMarkets(m.dataset.markets); return; }
+  const h = e.target.closest && e.target.closest('[data-heat]');
+  if(!h || h.dataset.heat === heatSource) return;
+  heatSource = h.dataset.heat;
+  document.querySelectorAll('[data-heat]').forEach(b => b.classList.toggle('on', b.dataset.heat === heatSource));
+  const box = document.getElementById('heatBox'); if(box) box.innerHTML = heatHtml();
+});
+['online', 'offline'].forEach(ev => window.addEventListener(ev, () => { if(currentView === 'home' && marketsPref() === 'on') renderHomeView(); }));
 // « À faire » : alertes, rapports publiés, objectifs de prix atteints, thèses à relire. Dans cet ordre (le plus pressé d'abord).
 function todoItems(){
   const items = [];
@@ -15254,12 +15390,15 @@ function buildHomePortfolioCard(){
     const x = pf.byDev[d];
     if(!x.nGain) return '';
     const base = x.value - x.gain, pct = base > 0 ? x.gain / base * 100 : null, up = x.gain >= 0;
-    return `<div class="hp-tot"><b>${fmtMoney(x.value, d)}</b><span style="color:${up ? 'var(--green)' : 'var(--red)'}">${up ? '+' : ''}${fmtMoney(x.gain, d)}${pct === null ? '' : ` (${Math.abs(pct) < 0.05 ? '0' : (up ? '+' : '') + fmtNum(pct, 1)} %)`}</span></div>`;
+    return `<div class="hp-tot"><b>${fmtMoney(x.value, d)}</b><span style="color:${up ? 'var(--green)' : 'var(--red)'}">${up ? '+' : ''}${fmtMoney(x.gain, d)}${pct === null ? '' : ` (${Math.abs(pct) < 0.05 ? '0' : (up ? '+' : '') + fmtNum(pct, 1)} %)`}</span></div>${dayTotalHtml(pf.rows.filter(r => r.m.devise === d), d)}`;
   }).join('');
-  const ranked = pf.rows.filter(r => r.m.gainPct !== null).sort((a, b) => b.m.gainPct - a.m.gainPct);
+  // Avec la variation de la dernière séance : les mouvements du jour ; sinon le résultat depuis l'achat
+  const byDay = pf.rows.some(r => dayMove(r.c));
+  const valOf = r => byDay ? (dayMove(r.c) ? dayMove(r.c).p : null) : r.m.gainPct;
+  const ranked = pf.rows.filter(r => valOf(r) !== null).sort((a, b) => valOf(b) - valOf(a));
   const pick = ranked.length <= 4 ? ranked : ranked.slice(0, 2).concat(ranked.slice(-2));
-  const rows = pick.map(({ c, m }) => `<button type="button" class="tg-row" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="position-card">${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span></span><b class="hp-pct" style="color:${m.gainPct >= 0 ? 'var(--green)' : 'var(--red)'}">${m.gainPct >= 0 ? '+' : ''}${fmtNum(m.gainPct, 1)} %</b></button>`).join('');
-  return spaceCard('s5', 'Mon portefeuille', link, `${totals || `<div class="s-empty">Renseignez la quantité, le prix d'achat et le cours de vos positions pour voir leur valeur.</div>`}${rows ? `<div class="hp-h">${ranked.length > 4 ? 'Vos plus fortes et plus faibles positions depuis l\'achat' : 'Vos positions depuis l\'achat'}</div><div class="tg-list">${rows}</div>` : ''}`);
+  const rows = pick.map(({ c, m }) => ({ c, v:valOf({ c, m }) })).map(({ c, v }) => `<button type="button" class="tg-row" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="position-card">${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span></span><b class="hp-pct" style="color:${v >= 0 ? 'var(--green)' : 'var(--red)'}">${v > 0 ? '+' : ''}${fmtNum(v, byDay ? 2 : 1)} %</b></button>`).join('');
+  return spaceCard('s5', 'Mon portefeuille', link, `${totals || `<div class="s-empty">Renseignez la quantité, le prix d'achat et le cours de vos positions pour voir leur valeur.</div>`}${rows ? `<div class="hp-h">${byDay ? 'Les mouvements de la dernière séance' : (ranked.length > 4 ? 'Vos plus fortes et plus faibles positions depuis l\'achat' : 'Vos positions depuis l\'achat')}</div><div class="tg-list">${rows}</div>` : ''}`);
 }
 function buildWatchCard(){
   const list = watchRows(['Surveiller']);
@@ -15268,7 +15407,7 @@ function buildWatchCard(){
     const reached = x.gap !== null && x.gap <= 0;
     const vals = `<span>${x.price !== null ? `Cours ${fmtNum(x.price, 2)} ${x.c.currency}` : 'Cours à renseigner'}</span>${x.target !== null ? ` · <span>Cible ${fmtNum(x.target, 2)} ${x.c.currency}</span>` : ''}`;
     const pill = x.gap === null ? `<span class="pill pill-none">${x.target === null ? 'Prix cible à fixer' : 'Cours à renseigner'}</span>` : `<span class="pill ${reached ? 'pill-buy' : 'pill-watch'}">${reached ? 'Objectif atteint' : '+' + fmtNum(x.gap, 1) + ' % au-dessus'}</span>`;
-    return `<button type="button" class="tg-row" data-rec-open="${escapeHtml(x.c.id)}" data-rec-jump="sec-personnelle">${miniAv(x.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(x.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}</span></span>${pill}</button>`;
+    return `<button type="button" class="tg-row" data-rec-open="${escapeHtml(x.c.id)}" data-rec-jump="sec-personnelle">${miniAv(x.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(x.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}${dayMoveHtml(x.c)}</span></span>${pill}</button>`;
   }).join('');
   return spaceCard('s7', 'Ma liste de suivi', `${list.length} entreprise${list.length > 1 ? 's' : ''} à surveiller`, `<div class="tg-list">${rows}</div>${spaceMoreBtn('watch', list.length)}`);
 }
@@ -15302,23 +15441,39 @@ function renderHomeDash(){
     : `<section class="scard onboard"><div class="scard-t">Commencez par une première entreprise</div>
         <p class="s-note">Votre portefeuille, votre liste de suivi, vos alertes et vos dates de rapport se rempliront à partir de vos analyses.</p>
         <div class="space-actions"><button class="btn btn-primary" data-new-analysis>Créer ma première analyse</button><button class="btn btn-outline" data-example>Voir une analyse d'exemple</button><button class="btn btn-outline" data-go-learn>Ouvrir la section Apprentissage</button></div></section>`;
-  main.innerHTML = `<div class="wrap page space home-dash">
-    <div class="space-head">
+  const head = `<div class="space-head">
       <div>
         <div class="kicker">Accueil · ${todayFr()}</div>
         <h1 class="space-title"><span id="spaceHello">${greetingWord()}${name ? ', ' + escapeHtml(name) : ''}</span></h1>
         <div class="day-chips">${chips || (cs.length ? '<span class="day-chip td-ok">Rien ne demande votre attention aujourd\'hui</span>' : '')}</div>
       </div>
       <div class="space-actions"><button class="btn btn-primary" data-new-analysis>+ Nouvelle analyse</button></div>
-    </div>${buildBackupReminder()}
-    ${body}
-    ${isInstalledApp() ? '' : `<div class="home-install" data-install-wrap><span><strong>Installez The Analytics</strong> sur votre ordinateur ou votre téléphone : sa propre fenêtre, son icône, et toujours la dernière version, automatiquement.</span><button class="btn btn-primary btn-sm" data-install-open>Installer l'application</button></div>`}
+    </div>${buildBackupReminder()}`;
+  const install = isInstalledApp() ? '' : `<div class="home-install" data-install-wrap><span><strong>Installez The Analytics</strong> sur votre ordinateur ou votre téléphone : sa propre fenêtre, son icône, et toujours la dernière version, automatiquement.</span><button class="btn btn-primary btn-sm" data-install-open>Installer l'application</button></div>`;
+  const mkKey = [LANG, document.documentElement.getAttribute('data-theme'), marketsPref(), navigator.onLine !== false].join('|');
+  const old = main.querySelector('.home-dash');
+  if(old && old.dataset.mk === mkKey){
+    // Seules les cartes personnelles sont redessinées : les modules de marché, eux, se rechargeraient à chaque nouveau cours
+    document.getElementById('dashHead').innerHTML = head;
+    document.getElementById('dashBody').innerHTML = body;
+    document.getElementById('dashFoot').innerHTML = install;
+    bindHomeDash(main);
+    return;
+  }
+  main.innerHTML = `<div class="wrap page space home-dash" data-mk="${escapeHtml(mkKey)}">
+    <div id="dashHead">${head}</div>
+    ${marketTapeHtml()}
+    <div id="dashBody">${body}</div>
+    ${marketMoreHtml()}    <div id="dashFoot">${install}</div>
     <div class="legal">The Analytics est un outil d'aide à l'analyse fondamentale, à but pédagogique et informatif. Il ne constitue ni un conseil en investissement, ni une recommandation d'achat ou de vente. Investir comporte un risque de perte en capital.</div>
     <div class="home-legal-links"><button type="button" data-home-intro>Découvrir l'application</button><button type="button" data-legal="confidentialite">Confidentialité</button><button type="button" data-legal="conditions">Conditions</button><button type="button" data-legal="mentions">Mentions légales</button><button type="button" data-legal="contact">Nous contacter</button></div>
   </div>`;
+  main.querySelectorAll('[data-home-intro]').forEach(b => b.addEventListener('click', () => { homeIntro = true; renderHomeView(); window.scrollTo(0, 0); }));
+  bindHomeDash(main);
+}
+function bindHomeDash(main){
   bindSpace();
   main.querySelectorAll('[data-go-portfolio]').forEach(b => b.addEventListener('click', goPortfolio));
-  main.querySelectorAll('[data-home-intro]').forEach(b => b.addEventListener('click', () => { homeIntro = true; renderHomeView(); window.scrollTo(0, 0); }));
 }
 function renderHomeView(){
   if(isHomeDash()){ renderHomeDash(); return; }
@@ -15414,6 +15569,7 @@ function renderHomeView(){
     </section>
 
     <div class="stats"><div class="stats-grid">${stats}</div></div>
+    ${marketTapeHtml() ? `<div class="hsec mk-home">${marketTapeHtml()}</div>` : ''}
 
     <section class="hsec" id="sheet">
       <div class="hsec-head">
@@ -15526,7 +15682,7 @@ let shareUi = { id:'', link:'', busy:false, msg:'', cls:'', links:null };
 // décision et prix cible sont aussi vidés.
 function sanitizeSharedCompany(c, withNotes){
   c.position = { active:false, quantite:'', prixAchat:'', montantInvesti:'' };
-  c.decisionLog = []; c.closedTrades = []; c.alerts = []; c.thesisHistory = []; delete c.tags; delete c.fromShare; delete c.archived; delete c.fTs; delete c.scoreHist;
+  c.decisionLog = []; c.closedTrades = []; c.alerts = []; c.thesisHistory = []; delete c.tags; delete c.fromShare; delete c.archived; delete c.fTs; delete c.scoreHist; delete c.dayChange;
   ['reviewedTs', 'priceError', 'priceUpdatedAt', 'priceMicCode', 'priceMicCodeFor', 'priceSource', 'priceDay', 'avSymbol', 'avSymbolFor'].forEach(k => { delete c[k]; });
   if(c.fields.identite) c.fields.identite.prochainRapport = '';
   const p = c.fields.personnelle || (c.fields.personnelle = {});
@@ -15873,7 +16029,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 385;
+const APP_BUILD = 386;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -17385,7 +17541,7 @@ function renderInner(){
   }
   if(applyLegacyWallStreet(c)) saveState();   // convertit d'anciennes prévisions en % dès que le prix actuel est connu
   if(!roCompany && syncGrowthCalc(c)) saveState();   // croissances calculées à partir des montants
-  if(recordScoreToday(c)) saveState();   // une note par jour où l'analyse est ouverte (graphique de la section 6)
+  if(recordScoreToday(c)) saveState(true);   // une note par jour où l'analyse est ouverte (graphique de la section 6)
 
   let html = `
     <div class="wrap page">
