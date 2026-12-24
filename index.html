@@ -3052,10 +3052,7 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .mood-parts{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 28px; margin:18px 0 14px; }
 .mood-parts > div{ display:grid; grid-template-columns:108px minmax(0,1fr) 28px; align-items:center; gap:10px; font-size:13.5px; } .mood-parts b{ text-align:right; font-variant-numeric:tabular-nums; }
 .mood-bar{ height:8px; border-radius:99px; background:var(--border); overflow:hidden; } .mood-bar i{ display:block; height:100%; border-radius:99px; }
-.mk-refs{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:28px; }
-.mk-read{ margin:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 24px; align-content:start; } .mk-read dt{ font-weight:600; font-size:14px; } .mk-read dd{ margin:2px 0 0; font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
-@media (max-width:1100px){ .mk-refs{ grid-template-columns:minmax(0,1fr); } }
-@media (max-width:640px){ .mk-read{ grid-template-columns:1fr; } .mood-parts{ grid-template-columns:1fr; } }
+@media (max-width:640px){ .mood-parts{ grid-template-columns:1fr; } }
 .mk-title{ font-family:var(--font-serif); font-size:26px; margin:44px 0 0; }
 .mk-home{ padding-top:0; padding-bottom:0; }
 .ag-day{ flex:0 0 auto; width:46px; padding:5px 0; display:flex; flex-direction:column; align-items:center; border-radius:10px; background:var(--paper-line); line-height:1.15; }
@@ -14887,7 +14884,7 @@ const LEGAL_CONTENT = {
       `<strong>GitHub Pages</strong> (hébergement du site) : comme tout site web, reçoit votre adresse IP quand vous ouvrez l'application. Les polices d'écriture sont hébergées sur le site lui-même : aucune n'est chargée depuis un service tiers.`,
       `<strong>Wikidata, Wikimedia et le service d'icônes de Google</strong> (recherche d'entreprises et logos) : Wikidata reçoit le texte que vous tapez dans la barre de recherche (nom ou ticker) pour proposer des entreprises, et le nom de l'entreprise analysée pour retrouver son logo. Les logos sont ensuite chargés directement depuis Wikimedia ou Google à chaque affichage : ces services reçoivent alors votre adresse IP et l'adresse du logo demandé.`,
       `<strong>Twelve Data</strong> (prix actuels en dollars) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
-      `<strong>TradingView</strong> (indices, repères économiques, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
+      `<strong>TradingView</strong> (indices, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
       `<strong>Alternative.me</strong> (indice de peur et d'avidité des cryptomonnaies, sur l'accueil) : seulement si vous affichez les marchés. Reçoit alors votre adresse IP, jamais vos analyses.`,
       `<strong>Resend</strong> (Resend, Inc., États-Unis, envoi depuis des serveurs situés en Europe) : sert à envoyer les e-mails de l'application (confirmation de compte, réinitialisation du mot de passe). Reçoit votre adresse e-mail et le contenu du message.`,
       `<strong>Web3Forms</strong> (formulaire « Nous contacter ») : reçoit votre nom (si indiqué), votre adresse e-mail et le contenu de votre message, uniquement si vous utilisez ce formulaire, pour nous transmettre votre message par e-mail.`,
@@ -15374,7 +15371,7 @@ function tvFrame(name, cfg, title, h){
 function marketTapeHtml(){
   const pref = marketsPref();
   if(pref === 'off') return '';
-  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, humeur des investisseurs, taux, actualités et agenda économique viennent de TradingView et d'Alternative.me, qui reçoivent alors votre adresse IP. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
+  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, humeur des investisseurs, actualités et agenda économique viennent de TradingView et d'Alternative.me, qui reçoivent alors votre adresse IP. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
   if(navigator.onLine === false) return `<div class="mk-ask"><p>Hors connexion : les marchés s'afficheront dès le retour du réseau.</p></div>`;
   const symbols = [['FOREXCOM:SPXUSD', 'S&P 500'], ['FOREXCOM:NSXUSD', 'Nasdaq 100'], ['EURONEXT:PX1', 'CAC 40'], ['FX_IDC:EURUSD', 'EUR/USD'], ['OANDA:XAUUSD', LANG === 'en' ? 'Gold' : 'Or'], ['BITSTAMP:BTCUSD', 'Bitcoin']].map(s => ({ proName:s[0], title:s[1] }));
   return `<div class="mk-tape">${tvFrame('ticker-tape', { symbols, showSymbolLogo:true, displayMode:'compact' }, 'Indices et devises', 74)}</div>`;
@@ -15385,23 +15382,11 @@ function marketMoreHtml(){
   return `<h2 class="mk-title">Les marchés</h2><div class="sgrid">
     ${spaceCard('s7', 'Peur et avidité : actions américaines', "Calculé par l'application", `<div id="moodStock"></div>`)}
     ${spaceCard('s5', 'Peur et avidité : crypto', 'Indice Alternative.me', `<div id="moodCrypto"></div>`)}
-    ${spaceCard('s12', 'Repères économiques', 'États-Unis, dollar, pétrole', `<div class="mk-refs">${tvFrame('market-quotes', { showSymbolLogo:false, symbolsGroups:[{ name:LANG === 'en' ? 'Benchmarks' : 'Repères', symbols:MK_REFS.map(r => ({ name:r[0], displayName:r[LANG === 'en' ? 2 : 1] })) }] }, 'Repères économiques', 350)}<dl class="mk-read">${MK_REFS.map(r => `<div><dt>${r[1]}</dt><dd>${r[3]}</dd></div>`).join('')}</dl>`)}
     ${spaceCard('s12', 'Carte du marché', chips, `<div id="heatBox">${heatHtml()}</div><div class="s-note">Taille du carré : poids de l'entreprise. Couleur : variation de la dernière séance.</div>`)}
     ${spaceCard('s6', 'Actualités', 'En anglais', tvFrame('timeline', { feedMode:'all_symbols', displayMode:'compact', locale:'en' }, 'Actualités des marchés', 460))}
     ${spaceCard('s6', 'Agenda économique', 'États-Unis, zone euro, France', tvFrame('events', { importanceFilter:'0,1', countryFilter:'us,eu,fr' }, 'Agenda économique', 460))}
   </div><div class="s-note mk-src">Données de marché fournies par <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>. Les cours des bourses sont différés. À titre indicatif.</div>`;
 }
-// Repères économiques : symbole TradingView (vérifiés le 2026-12-24 ; CBOE:VIX, TVC:US10Y et TVC:DXY sont refusés dans les modules), nom français, nom anglais, lecture
-const MK_REFS = [
-  ['FRED:VIXCLS', 'VIX (nervosité)', 'VIX (nervousness)', 'Les secousses attendues sur le S&P 500. Sous 15 : calme. De 15 à 25 : normal. Au-dessus de 25 : tension.'],
-  ['FRED:DGS10', 'Taux américain à 10 ans', 'US 10-year rate', "Plus il monte, plus les actions chères et de croissance sont sous pression."],
-  ['FRED:T10Y2Y', 'Écart de taux 10 ans, 2 ans', '10-year minus 2-year', "Négatif, il a souvent précédé une récession."],
-  ['FRED:BAMLH0A0HYM2', 'Risque de crédit', 'Credit risk', "Le surcoût payé par les entreprises fragiles pour emprunter. Une forte hausse montre de l'inquiétude."],
-  ['FRED:FEDFUNDS', 'Taux de la Fed', 'Fed rate', "Le coût de l'argent aux États-Unis. Une baisse soutient en général les actions."],
-  ['FRED:T10YIE', 'Inflation attendue', 'Expected inflation', "Celle que les marchés prévoient aux États-Unis, par an sur 10 ans. L'objectif de la Fed est de 2 %."],   // ECONOMICS:USIRYY écarté : valeurs différentes selon le module
-  ['CAPITALCOM:DXY', 'Dollar (indice DXY)', 'Dollar (DXY index)', "Un dollar fort réduit les bénéfices faits à l'étranger par les groupes américains."],
-  ['TVC:UKOIL', 'Pétrole (Brent)', 'Oil (Brent)', "Une forte hausse pèse sur les coûts des entreprises et l'inflation."]
-];
 // ---------- Peur et avidité (2026-12-24) ----------
 // Actions : l'indice de CNN n'est pas réutilisable (accès refusé), l'application calcule donc LE SIEN avec 5 fonds cotés (Twelve Data, 5 crédits, au plus toutes
 // les 4 h). Chaque signal est noté de 0 à 100 selon son rang parmi ses 250 dernières séances ; l'indice est leur moyenne. Crypto : indice public d'Alternative.me,
@@ -16186,7 +16171,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 389;
+const APP_BUILD = 390;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
