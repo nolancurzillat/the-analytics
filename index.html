@@ -5334,6 +5334,7 @@ async function syncNow(){
     cloud.lastSync = Date.now();
     setCloudStatus('ok');
     if(res.changed){
+      setTimeout(compressStoredCharts, 1500);   // une capture PNG reçue d'un autre appareil
       const ae = document.activeElement;
       const editing = ae && (ae.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
       if(editing) showToast("Des modifications faites sur un autre appareil ont été reçues. Elles s'afficheront à votre prochaine action.", true);
@@ -7866,6 +7867,53 @@ function reorderClient(from, to){
   render();
 }
 
+// Captures de graphiques allégées (2026-12-24, accord de l'auteur) : en PNG elles faisaient plus de 90 % du poids du compte. WebP, ou JPEG si le navigateur
+// ne sait pas écrire du WebP (Safari) ; le PNG n'est gardé que s'il est plus léger.
+const CHART_QUALITY = 0.88;
+function chartDataUrl(canvas){
+  const png = canvas.toDataURL('image/png');
+  let out = canvas.toDataURL('image/webp', CHART_QUALITY);
+  if(out.indexOf('data:image/webp') !== 0){
+    const k = document.createElement('canvas');
+    k.width = canvas.width; k.height = canvas.height;
+    const x = k.getContext('2d');
+    x.fillStyle = '#ffffff';   // le JPEG n'a pas de transparence
+    x.fillRect(0, 0, k.width, k.height);
+    x.drawImage(canvas, 0, 0);
+    out = k.toDataURL('image/jpeg', CHART_QUALITY);
+  }
+  return out.length < png.length ? out : png;
+}
+// Captures PNG déjà enregistrées : converties une fois, à la même taille en pixels. Aucune date de modification n'est touchée (traitement automatique, voir
+// touchUpdated) : une copie ancienne ne doit pas passer pour plus récente. Une image illisible ou remplacée entre-temps est laissée telle quelle.
+const chartTried = new Set();
+let chartsBusy = false;
+async function compressStoredCharts(){
+  if(chartsBusy) return;
+  chartsBusy = true;
+  let n = 0;
+  try{
+    const list = state.companies.concat((state.received || []).map(x => x && x.company));
+    for(const c of list){
+      const v = c && c.fields && c.fields.valorisation, src = v && v.graphique;
+      if(typeof src !== 'string' || src.indexOf('data:image/png') !== 0 || src.length < 20000 || chartTried.has(c.id + src.length)) continue;
+      chartTried.add(c.id + src.length);
+      try{
+        const img = new Image();
+        await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = src; });
+        if(!img.naturalWidth) continue;
+        const k = document.createElement('canvas');
+        k.width = img.naturalWidth; k.height = img.naturalHeight;
+        k.getContext('2d').drawImage(img, 0, 0);
+        const out = chartDataUrl(k);
+        if(/^data:image\/(webp|jpeg);base64,/.test(out) && out.length < src.length && v.graphique === src){ v.graphique = out; n++; }
+      }catch(e){}
+      await new Promise(r => setTimeout(r, 30));
+    }
+  }finally{ chartsBusy = false; }
+  if(n) saveState();
+}
+setTimeout(compressStoredCharts, 5000);
 function handleImageFile(file, sectionKey, fieldKey){
   if(!file || !file.type || file.type.indexOf('image') !== 0) return;
   const reader = new FileReader();
@@ -7881,7 +7929,7 @@ function handleImageFile(file, sectionKey, fieldKey){
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL('image/png');
+      const dataUrl = chartDataUrl(canvas);
       const c = getActive();
       if(!c) return;
       c.fields[sectionKey][fieldKey] = dataUrl;
@@ -15711,7 +15759,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 383;
+const APP_BUILD = 384;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
