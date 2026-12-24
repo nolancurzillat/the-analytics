@@ -3003,7 +3003,27 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .rd-row .rd-date{ flex:0 0 auto; min-width:92px; font-family:var(--font-mono); font-size:13.5px; font-weight:600; }
 .rd-row .rd-none{ color:var(--ink-soft); font-weight:500; font-family:inherit; }
 .rd-row .pill{ flex:0 0 auto; }
-/* Carte « À acheter » de Mon espace : tuiles mises en valeur (filet vert en haut, léger fond teinté) */
+/* Accueil, tableau de bord (2026-12-24) */
+@media (max-width:1180px){ .home-dash .sgrid > .scard:nth-child(2){ order:-1; } }   /* une seule colonne : « À faire » en premier */
+.day-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.day-chip{ --tc:var(--ink-soft); display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; font-size:13.5px; font-weight:600; background:color-mix(in srgb, var(--tc) 13%, transparent); color:color-mix(in srgb, var(--tc) 62%, var(--ink)); }
+.day-chip:before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--tc); }
+.td-alert{ --tc:var(--blue); } .td-report, .td-week{ --tc:#f2994a; } .td-target, .td-ok{ --tc:var(--green); } .td-revisit{ --tc:#8b5cf6; }
+.td-row{ padding:4px 0; }
+.td-row + .td-row{ border-top:1px solid var(--border); }
+.td-tag{ flex:0 0 auto; padding:3px 9px; border-radius:7px; font-size:12px; font-weight:600; white-space:nowrap; background:color-mix(in srgb, var(--tc) 14%, transparent); color:color-mix(in srgb, var(--tc) 62%, var(--ink)); }
+.td-btns{ display:flex; flex-wrap:wrap; gap:8px; }
+.home-dash .tg-vals{ font-family:var(--font-ui); line-height:1.45; }
+.home-dash .tg-row .pill{ flex:0 0 auto; }
+.home-dash .scard-h{ align-items:center; }
+.hp-tot{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-bottom:6px; }
+.hp-tot b{ font-family:var(--font-serif); font-size:30px; line-height:1.2; }
+.hp-tot span{ font-size:15px; font-weight:600; }
+.hp-h{ margin:14px 0 6px; font-size:13px; color:var(--ink-soft); }
+.hp-pct{ flex:0 0 auto; font-size:14.5px; font-variant-numeric:tabular-nums; }
+.ag-day{ flex:0 0 auto; width:46px; padding:5px 0; display:flex; flex-direction:column; align-items:center; border-radius:10px; background:var(--paper-line); line-height:1.15; }
+.ag-day b{ font-size:16px; } .ag-day small{ font-size:11.5px; color:var(--ink-soft); }
+/* Carte « À acheter » de l'accueil : tuiles mises en valeur (filet vert en haut, léger fond teinté) */
 .buy-card{ border-top:4px solid var(--green); background:linear-gradient(180deg, color-mix(in srgb, var(--green) 7%, var(--card)) 0%, var(--card) 140px); }
 .buy-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:14px; }
 .buy-tile{ display:flex; flex-direction:column; gap:12px; text-align:left; font:inherit; color:inherit; cursor:pointer; padding:15px 16px; border:1px solid var(--border); border-left:4px solid var(--border-strong); border-radius:12px; background:var(--card); transition:transform .15s, box-shadow .15s; }
@@ -5777,6 +5797,7 @@ if(state.settings.tableSortDir !== 'desc') state.settings.tableSortDir = 'asc';
 if(!state.settings.tableSortScoreDefault){ state.settings.tableSortKey = 'score'; state.settings.tableSortDir = 'desc'; state.settings.tableSortScoreDefault = true; }
 if(state.settings.defaultCurrency !== '€') state.settings.defaultCurrency = '$';
 let currentView = 'home';
+let homeIntro = false;   // présentation de l'application demandée depuis le bas du tableau de bord
 
 function newCompany(name, currency){
   const id = 'c' + Date.now() + Math.random().toString(36).slice(2,7);
@@ -6545,6 +6566,7 @@ function selectCompany(id){
 }
 
 function goHome(){
+  homeIntro = false;
   currentView = 'home';
   render();
   window.scrollTo(0, 0);
@@ -10086,11 +10108,11 @@ async function refreshCurrentPrice(id, force){
   scheduleSnapshot(3000);
   refreshDerived();
   paintPriceStatus(id);
-  if(currentView === 'space' || currentView === 'portfolio'){
+  if(currentView === 'space' || currentView === 'portfolio' || (currentView === 'home' && isHomeDash())){
     const main = document.getElementById('main');
     const ae = document.activeElement;
     if(!(ae && main.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName))){
-      if(currentView === 'space') renderSpaceView(); else renderPortfolioView();
+      if(currentView === 'portfolio') renderPortfolioView(); else repaintDash();
     }
   }
 }
@@ -11157,16 +11179,6 @@ function reportDatesPanelHtml(){
     + (undated.length ? `<div class="rd-h">Sans date de rapport (${undated.length})</div>${undated.map(row).join('')}` : '')
     + `</div>`;
 }
-function buildReportsCard(){
-  if(!liveCompanies().length) return '';
-  const list = reportList();
-  const btn = `<button type="button" class="btn btn-outline btn-sm rd-btn${spaceMore.dates ? ' on' : ''}" data-sp-more="dates" aria-expanded="${!!spaceMore.dates}">${spaceMore.dates ? 'Masquer les dates' : 'Dates des rapports'}</button>`;
-  const panel = spaceMore.dates ? reportDatesPanelHtml() : '';
-  if(!list.length) return spaceCard('s12', 'Rapports', `<span class="rd-sub">Aucun rapport attendu dans les ${REPORT_SOON_DAYS} prochains jours</span>${btn}`, panel);
-  const rows =(spaceMore.reports ? list : list.slice(0, SPACE_LIST_MAX)).map(({ c, r }) => `<div class="rv-row"><button type="button" class="tg-row rv-open" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="${r.due ? '' : 'sec-identite'}">${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}${r.due ? ` <span class="rpt-flag rpt-flag-in">${REPORT_BELL}</span>` : ''}</span><span class="tg-vals">${r.due ? `Rapport du ${escapeHtml(formatDateFr(r.iso))} (${reportWhen(r)}) : données à mettre à jour` : `Prochain rapport le ${escapeHtml(formatDateFr(r.iso))} (${reportWhen(r)})`}${c.position && c.position.active ? ' · position ouverte' : ''}</span></span></button>${r.due ? `<button type="button" class="btn btn-primary btn-sm" data-rec-open="${escapeHtml(c.id)}">Mettre à jour</button><button type="button" class="btn btn-outline btn-sm" data-rpt-skip="${escapeHtml(c.id)}" data-tooltip="<div class='tt-desc'>Vous renoncez à mettre à jour les données de ce rapport : le rappel et les points orange disparaissent.</div>">Ne pas mettre à jour</button>` : ''}</div>`).join('');
-  const nDue = list.filter(x => x.r.due).length;
-  return spaceCard('s12', 'Rapports', `<span class="rd-sub">${nDue ? `${nDue} analyse${nDue > 1 ? 's' : ''} à mettre à jour, puis les rapports des ${REPORT_SOON_DAYS} prochains jours` : `Rapports attendus dans les ${REPORT_SOON_DAYS} prochains jours`}</span>${btn}`, `${panel}<div class="tg-list">${rows}</div>${spaceMoreBtn('reports', list.length)}`);
-}
 // Rappel à l'ouverture de l'app, une seule fois par jour
 function notifyDueReports(){
   const n = liveCompanies().filter(c => { const r = reportInfo(c); return r && r.due; }).length;
@@ -11336,16 +11348,6 @@ function bindAlertsBlock(){
   root.querySelectorAll('[data-alt-toggle]').forEach(b => b.addEventListener('click', () => { const a = find(b.dataset.altToggle); if(a){ a.on = !a.on; evalAlerts(c); commit(); } }));
   root.querySelectorAll('[data-alt-del]').forEach(b => b.addEventListener('click', () => { const i = (c.alerts || []).findIndex(x => x.id === b.dataset.altDel); if(i >= 0){ c.alerts.splice(i, 1); commit(); } }));
 }
-// Carte « Alertes » de Mon espace : seulement les alertes déclenchées et pas encore vues
-function buildAlertsCard(){
-  const rows = [];
-  liveCompanies().forEach(c => activeAlerts(c).forEach(a => rows.push({ c, a })));
-  if(!rows.length) return '';
-  rows.sort((x, y) => String(y.a.firedAt).localeCompare(String(x.a.firedAt)));
-  const html = rows.map(({ c, a }) => `<div class="rv-row"><button type="button" class="tg-row rv-open" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="alertsBlock">${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')} <span class="alt-flag alt-flag-in">${ALERT_ZAP}</span></span><span class="tg-vals">${escapeHtml(alertText(c, a))} · ${escapeHtml(alertNow(c, a))}</span></span></button><button type="button" class="btn btn-outline btn-sm" data-alt-ack-home="${escapeHtml(c.id)}|${escapeHtml(a.id)}">Compris</button></div>`).join('');
-  return spaceCard('s12', 'Alertes', `${rows.length} alerte${rows.length > 1 ? 's' : ''} déclenchée${rows.length > 1 ? 's' : ''}`, `<div class="tg-list">${html}</div><div class="s-note">Une alerte se réarme toute seule quand sa condition redevient fausse. Ce sont des rappels fondés sur vos propres chiffres, jamais un conseil d'achat ou de vente.</div>`);
-}
-
 // ============================================================
 // CENTRE DE NOTIFICATIONS (2026-10-03, demande de l'auteur) : cloche dans la barre du haut, à côté de la recherche.
 // « À traiter » = ce qui demande une action MAINTENANT (alertes déclenchées non vues, rapports publiés), calculé en direct ;
@@ -11423,7 +11425,7 @@ function paintNotifPanel(){
     const c = state.companies.find(x => x.id === cid), a = c && (c.alerts || []).find(x => x.id === aid);
     if(!a) return;
     ackAlert(c, a); renderTabs(); refreshNotifBadge(); paintNotifPanel();
-    if(currentView === 'space') renderSpaceView();
+    if(currentView === 'space' || (currentView === 'home' && isHomeDash())) repaintDash();
     if(currentView === 'company') refreshAlertsBlock();
   }));
   p.querySelectorAll('[data-nf-rptdone]').forEach(b => b.addEventListener('click', () => { markReportDone(b.dataset.nfRptdone); paintNotifPanel(); }));
@@ -12136,7 +12138,7 @@ function miniAv(c){
 // « Voir plus » des cartes de Mon espace qui peuvent devenir très longues (2026-10-17, demande de l'auteur) : 5 lignes par défaut, un bouton pour tout voir, un autre pour replier.
 // L'état est gardé en mémoire le temps de la session (non sauvegardé) ; un clic repeint Mon espace en gardant la position de défilement (voir bindSpace).
 const SPACE_LIST_MAX = 5;
-const spaceMore = { reports:false, score:false, gap:false, target:false, dates:false, archived:false, recs:false };
+const spaceMore = { todo:false, watch:false, agenda:false, score:false, gap:false, target:false, dates:false, archived:false, recs:false };
 function spaceMoreBtn(key, total){
   if(total <= SPACE_LIST_MAX) return '';
   return `<div class="sp-more"><button type="button" class="btn btn-outline btn-sm" data-sp-more="${key}">${spaceMore[key] ? 'Voir moins' : `Voir plus (${total - SPACE_LIST_MAX} de plus)`}</button></div>`;
@@ -12379,25 +12381,16 @@ function buildValueGap(){
 // "Marquer comme revue" quand il a juste relu sa thèse) ; le prix automatique ne compte pas (touchUpdated(c, true)),
 // sinon une analyse avec un ticker ne serait jamais "ancienne". Repli pour les analyses d'avant ce changement :
 // updatedTs puis updatedAt. Positions ouvertes en premier (ce sont elles qui comptent le plus), puis les plus anciennes.
-const REVISIT_DAYS = 90, REVISIT_MAX = 5;
+const REVISIT_DAYS = 90;
 function reviewedDaysAgo(c){
   const ts = c.reviewedTs || c.updatedTs || Date.parse(c.updatedAt || c.createdAt || '') || Date.now();
   return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
 }
-function buildRevisitCard(){
-  const list = liveCompanies().map(c => ({ c, days: reviewedDaysAgo(c), pos: !!(c.position && c.position.active) }))
+function revisitList(){
+  return liveCompanies().map(c => ({ c, days: reviewedDaysAgo(c), pos: isHeld(c) }))
     .filter(x => x.days >= REVISIT_DAYS && (x.pos || (x.c.fields.personnelle || {}).decision !== 'Écarter'))
     .sort((a, b) => (b.pos - a.pos) || (b.days - a.days));
-  if(!list.length) return '';
-  const rows = list.slice(0, REVISIT_MAX).map(({ c, days, pos }) => {
-    const months = Math.floor(days / 30.44);
-    const since = months < 12 ? `${months} mois` : `${fmtNum(Math.round(days / 36.525) / 10, 1)} an${days >= 730 ? 's' : ''}`;
-    return `<div class="rv-row"><button type="button" class="tg-row rv-open" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="sec-personnelle">${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span><span class="tg-vals">Pas revue depuis ${since}${pos ? ' · position ouverte' : ''}</span></span></button><button type="button" class="btn btn-outline btn-sm" data-rv-done="${escapeHtml(c.id)}" title="Vous avez relu votre thèse et elle tient toujours : l'analyse repart pour ${REVISIT_DAYS} jours">Marquer comme revue</button></div>`;
-  }).join('');
-  const more = list.length > REVISIT_MAX ? `<div class="s-note">Et ${list.length - REVISIT_MAX} autre${list.length - REVISIT_MAX > 1 ? 's' : ''} analyse${list.length - REVISIT_MAX > 1 ? 's' : ''} à revisiter.</div>` : '';
-  return spaceCard('s12', 'À revisiter', `Analyses sans passage depuis ${REVISIT_DAYS} jours : votre thèse tient-elle toujours ?`, `<div class="tg-list">${rows}</div>${more}`);
 }
-
 // Carte « À acheter » (2026-12-17, demande de l'auteur : mettre en valeur les entreprises que l'on souhaite acheter) : les analyses en décision Acheter (action pas encore possédée)
 // ou Renforcer (action déjà possédée, on veut en acheter davantage), en tuiles bien visibles, celles dont le prix cible est atteint d'abord. Pleine largeur, juste sous les alertes.
 function buildBuyCard(){
@@ -12743,7 +12736,7 @@ function renderSpaceView(){
     // « Toutes vos analyses », puis les rappels (à revisiter, recommandations + objectifs d'achat), les idées par décision, les classements
     // (score + cours vs valeur) et enfin dividendes + répartition. Les cartes sont associées par paires 7+5 / 5+7 pour remplir les 12 colonnes.
     html += buildSpaceKpis();
-    html += `<div class="sgrid">${buildReportsCard()}${buildAlertsCard()}${buildBuyCard()}${buildCompaniesTable()}${buildRevisitCard()}${buildRecsCard()}${buildPipeline()}${buildTargetChart()}${buildScoreBars()}${buildValueGap()}${buildSectorsCard()}${buildCountriesCard()}${buildDividendsCard()}</div>`;
+    html += `<div class="sgrid">${buildCompaniesTable()}${buildRecsCard()}${buildPipeline()}${buildTargetChart()}${buildScoreBars()}${buildValueGap()}${buildSectorsCard()}${buildCountriesCard()}${buildDividendsCard()}</div>`;
     html += buildCapitalCard();
   }
   html += buildArchivedCard();
@@ -13435,6 +13428,8 @@ function bindCompareFold(root){
   });
 }
 
+// Mon espace et l'accueil (tableau de bord) partagent leurs cartes et leurs écouteurs : on redessine la page affichée
+function repaintDash(){ if(currentView === 'home') renderHomeView(); else renderSpaceView(); }
 function bindSpace(){
   const main = document.getElementById('main');
   bindTableSortMenu();
@@ -13446,16 +13441,16 @@ function bindSpace(){
     if(!a) return;
     ackAlert(c, a);
     renderTabs();
-    renderSpaceView();
+    repaintDash();
   }));
-  main.querySelectorAll('[data-sector-select]').forEach(b => b.addEventListener('change', () => { sectorFilter = b.value; renderSpaceView(); }));
+  main.querySelectorAll('[data-sector-select]').forEach(b => b.addEventListener('change', () => { sectorFilter = b.value; repaintDash(); }));
   main.querySelectorAll('[data-badge-filter]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.badgeFilter;
     if(v === ''){ receivedOnly = false; decisionFilter = ''; }
     // « Reçues » et un badge de décision sont EXCLUSIFS (demande de l'auteur, 2026-10-04) : activer l'un désactive l'autre
     else if(v === 'received'){ receivedOnly = !receivedOnly; if(receivedOnly) decisionFilter = ''; }
     else if(v.indexOf('decision:') === 0){ const d = v.slice(9); decisionFilter = decisionFilter === d ? '' : d; if(decisionFilter) receivedOnly = false; }
-    renderSpaceView();
+    repaintDash();
   }));
   main.querySelectorAll('[data-sector-compare]').forEach(b => b.addEventListener('click', () => {
     const ids = topBySector(sectorFilter).map(c => c.id);
@@ -13468,7 +13463,7 @@ function bindSpace(){
     if(!c) return;
     touchUpdated(c);
     saveState();
-    renderSpaceView();
+    repaintDash();
   }));
   main.querySelectorAll('[data-new-analysis]').forEach(el => el.addEventListener('click', openNewCompanyModal));
   main.querySelectorAll('[data-open-company]').forEach(el => el.addEventListener('click', () => selectCompany(el.dataset.openCompany)));
@@ -13476,7 +13471,7 @@ function bindSpace(){
   main.querySelectorAll('[data-sp-more]').forEach(el => el.addEventListener('click', () => {
     const k = el.dataset.spMore, y = window.scrollY;
     spaceMore[k] = !spaceMore[k];
-    renderSpaceView();
+    repaintDash();
     window.scrollTo(0, y);
   }));
   main.querySelectorAll('[data-rec-open]').forEach(el => el.addEventListener('click', () => {
@@ -13688,7 +13683,8 @@ const LEARN_CHAPTERS = [
       { t:'btn', x:`Ouvrir le guide du prix automatique`, a:'data-open-price-guide' },
       LH(`Les pages de l'application`),
       LDEFS([
-        [`Mon espace`, `La vue d'ensemble de toutes vos analyses : tableau, classements, rappels, filtre par secteur. Le journal de bord et le bilan annuel s'ouvrent depuis la carte « Votre capital ».`],
+        [`Accueil`, `Ce qui se passe et ce qu'il y a à faire : portefeuille, alertes, rapports publiés, prix cibles atteints, liste de suivi et agenda.`],
+      [`Mon espace`, `La vue d'ensemble de toutes vos analyses : tableau, recommandations, classements, filtre par secteur. Le journal de bord et le bilan annuel s'ouvrent depuis la carte « Votre capital ».`],
         [`Portefeuille`, `Vos positions réelles : capital investi, résultat, dividendes attendus et ordres clôturés.`],
         [`Comparateur`, `Jusqu'à 3 entreprises côte à côte, sur les mêmes indicateurs.`],
         [`Notifications (la cloche)`, `Ce qui demande votre attention : alertes de cours déclenchées et rapports publiés dont il faut mettre à jour les données.`],
@@ -14863,7 +14859,7 @@ function renderLegalView(){
 const TOUR_STEPS = [
   { sel:null, title:'Bienvenue sur The Analytics', text:"Une visite rapide, 30 secondes : voici où trouver l'essentiel. Vous pouvez la passer et la relancer plus tard depuis Mon espace, Préférences." },
   { sel:'#globalSearchBtn', title:'Créez votre première analyse', text:"Commencez ici : tapez le nom d'une entreprise ou son ticker, puis remplissez sa fiche, section par section. Les ratios se calculent et se colorent tout seuls." },
-  { sel:'#navSpace', title:'Mon espace et Portefeuille', text:"Mon espace résume vos analyses et vous suggère quoi faire ensuite. Le Portefeuille, juste en dessous, suit vos vrais investissements : résultat, dividendes et évolution dans le temps." },
+  { sel:'#navSpace', title:'Mon espace et Portefeuille', text:"L'accueil vous montre ce qu'il y a à faire aujourd'hui, Mon espace rassemble toutes vos analyses. Le Portefeuille, juste à côté, suit vos vrais investissements : résultat, dividendes et évolution dans le temps." },
   { sel:'#navLearn', title:'Apprentissage', text:"Débutant ? Cette section explique chaque indicateur avec des exemples et un quiz. Vous n'avez rien à savoir avant de commencer." },
   // #accountBtn vit désormais dans la barre du haut, toujours visible (2026-09-29) : pas besoin d'ouvrir le tiroir mobile pour cette étape.
   { sel:'#accountBtn', title:'Un compte, si vous le souhaitez', text:"Sans compte, tout reste sur cet appareil. Avec un compte gratuit, vos analyses vous suivent sur tous vos appareils." },
@@ -15206,9 +15202,127 @@ function renderLearnView(){
   }
 }
 
-function renderHomeView(){
+// ============================================================
+// ACCUEIL = TABLEAU DE BORD (2026-12-24, demande de l'auteur : faire de l'application le centre névralgique d'un investisseur particulier)
+// Deux accueils : un visiteur (ni compte ni analyse) voit la présentation de l'application, toute autre personne voit ce tableau de bord.
+// Rôles : l'accueil répond à « que se passe-t-il et que dois-je faire ? », Mon espace à « où en sont toutes mes analyses ? ». Une carte ne doit
+// figurer que dans l'un des deux. Tout est calculé à partir des saisies, rien n'est stocké.
+// ============================================================
+function isHomeDash(){ return !homeIntro && !!(cloud.session || state.companies.length); }
+// Analyses suivies (Acheter, Renforcer, Surveiller) : cours, cible et distance entre les deux
+function watchRows(decisions){
+  return liveCompanies().map(c => {
+    const p = c.fields.personnelle || {};
+    if(!decisions.includes(p.decision)) return null;
+    const price = num(c.fields.valorisation.prixActuel), target = num(p.prixAchatCible);
+    const gap = (price !== null && target !== null && target > 0) ? (price - target) / target * 100 : null;
+    return { c, dec: p.decision, price, target, gap };
+  }).filter(Boolean).sort((a, b) => ((a.gap === null) - (b.gap === null)) || ((a.gap || 0) - (b.gap || 0)));
+}
+// « À faire » : alertes, rapports publiés, objectifs de prix atteints, thèses à relire. Dans cet ordre (le plus pressé d'abord).
+function todoItems(){
+  const items = [];
+  const idn = (c, txt) => `${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span><span class="tg-vals">${txt}</span></span>`;
+  const row = (kind, c, jump, tag, txt, btns) => items.push({ kind, html:`<div class="rv-row td-row td-${kind}"><button type="button" class="tg-row rv-open" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="${jump}">${idn(c, txt)}</button><span class="td-tag">${tag}</span>${btns ? `<span class="td-btns">${btns}</span>` : ''}</div>` });
+  const targetAlert = new Set();
+  liveCompanies().forEach(c => activeAlerts(c).forEach(a => {
+    if(a.type === 'target') targetAlert.add(c.id);
+    row('alert', c, 'alertsBlock', 'Alerte', `<span>${escapeHtml(alertText(c, a))}</span> · <span>${escapeHtml(alertNow(c, a))}</span>`, `<button type="button" class="btn btn-outline btn-sm" data-alt-ack-home="${escapeHtml(c.id)}|${escapeHtml(a.id)}">Compris</button>`);
+  }));
+  liveCompanies().map(c => ({ c, r: reportInfo(c) })).filter(x => x.r && x.r.due).sort((a, b) => a.r.days - b.r.days).forEach(({ c, r }) =>
+    row('report', c, '', 'Rapport publié', `Rapport du ${escapeHtml(formatDateFr(r.iso))} (${reportWhen(r)}) : données à mettre à jour`, `<button type="button" class="btn btn-primary btn-sm" data-rec-open="${escapeHtml(c.id)}">Mettre à jour</button><button type="button" class="btn btn-outline btn-sm" data-rpt-skip="${escapeHtml(c.id)}">Ne pas mettre à jour</button>`));
+  watchRows(['Acheter', 'Renforcer', 'Surveiller']).filter(x => x.gap !== null && x.gap <= 0 && !targetAlert.has(x.c.id)).forEach(x =>
+    row('target', x.c, 'sec-personnelle', 'Objectif atteint', `<span>Cours ${fmtNum(x.price, 2)} ${x.c.currency}</span> · <span>Cible ${fmtNum(x.target, 2)} ${x.c.currency}</span>`, ''));
+  revisitList().forEach(({ c, days, pos }) => {
+    const months = Math.floor(days / 30.44);
+    const since = months < 12 ? `${months} mois` : `${fmtNum(Math.round(days / 36.525) / 10, 1)} an${days >= 730 ? 's' : ''}`;
+    row('revisit', c, 'sec-personnelle', 'Thèse à relire', `<span>Pas revue depuis ${since}</span>${pos ? ' · <span>position ouverte</span>' : ''}`, `<button type="button" class="btn btn-outline btn-sm" data-rv-done="${escapeHtml(c.id)}" title="Vous avez relu votre thèse et elle tient toujours : l'analyse repart pour ${REVISIT_DAYS} jours">Marquer comme revue</button>`);
+  });
+  return items;
+}
+function buildTodoCard(items){
+  if(!items.length) return spaceCard('s7', 'À faire', '', `<div class="s-empty s-empty-ok"><strong>Tout est à jour.</strong> <span>Vos alertes, vos rapports à mettre à jour, vos objectifs de prix atteints et vos thèses à relire s'afficheront ici.</span></div>`);
+  const shown = spaceMore.todo ? items : items.slice(0, SPACE_LIST_MAX);
+  return spaceCard('s7', 'À faire', `${items.length} point${items.length > 1 ? 's' : ''}`, `<div class="tg-list">${shown.map(x => x.html).join('')}</div>${spaceMoreBtn('todo', items.length)}`);
+}
+function buildHomePortfolioCard(){
+  const pf = portfolioSummary();
+  const link = `<button type="button" class="btn btn-outline btn-sm" data-go-portfolio>Ouvrir le portefeuille</button>`;
+  if(!pf.rows.length) return spaceCard('s5', 'Mon portefeuille', link, `<div class="s-empty">Cochez <b>J'ai une position</b> dans une analyse, puis indiquez la quantité et le prix d'achat : la valeur de votre portefeuille s'affichera ici.</div>`);
+  const devs = Object.keys(pf.byDev).sort((a, b) => (b === pf.main) - (a === pf.main));
+  const totals = devs.map(d => {
+    const x = pf.byDev[d];
+    if(!x.nGain) return '';
+    const base = x.value - x.gain, pct = base > 0 ? x.gain / base * 100 : null, up = x.gain >= 0;
+    return `<div class="hp-tot"><b>${fmtMoney(x.value, d)}</b><span style="color:${up ? 'var(--green)' : 'var(--red)'}">${up ? '+' : ''}${fmtMoney(x.gain, d)}${pct === null ? '' : ` (${Math.abs(pct) < 0.05 ? '0' : (up ? '+' : '') + fmtNum(pct, 1)} %)`}</span></div>`;
+  }).join('');
+  const ranked = pf.rows.filter(r => r.m.gainPct !== null).sort((a, b) => b.m.gainPct - a.m.gainPct);
+  const pick = ranked.length <= 4 ? ranked : ranked.slice(0, 2).concat(ranked.slice(-2));
+  const rows = pick.map(({ c, m }) => `<button type="button" class="tg-row" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="position-card">${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span></span><b class="hp-pct" style="color:${m.gainPct >= 0 ? 'var(--green)' : 'var(--red)'}">${m.gainPct >= 0 ? '+' : ''}${fmtNum(m.gainPct, 1)} %</b></button>`).join('');
+  return spaceCard('s5', 'Mon portefeuille', link, `${totals || `<div class="s-empty">Renseignez la quantité, le prix d'achat et le cours de vos positions pour voir leur valeur.</div>`}${rows ? `<div class="hp-h">${ranked.length > 4 ? 'Vos plus fortes et plus faibles positions depuis l\'achat' : 'Vos positions depuis l\'achat'}</div><div class="tg-list">${rows}</div>` : ''}`);
+}
+function buildWatchCard(){
+  const list = watchRows(['Surveiller']);
+  if(!list.length) return spaceCard('s7', 'Ma liste de suivi', '', `<div class="s-empty">Passez une analyse en décision <b>Surveiller</b> et fixez son prix d'achat cible : elle apparaîtra ici avec la distance qui la sépare de votre prix.</div>`);
+  const rows = (spaceMore.watch ? list : list.slice(0, SPACE_LIST_MAX)).map(x => {
+    const reached = x.gap !== null && x.gap <= 0;
+    const vals = `<span>${x.price !== null ? `Cours ${fmtNum(x.price, 2)} ${x.c.currency}` : 'Cours à renseigner'}</span>${x.target !== null ? ` · <span>Cible ${fmtNum(x.target, 2)} ${x.c.currency}</span>` : ''}`;
+    const pill = x.gap === null ? `<span class="pill pill-none">${x.target === null ? 'Prix cible à fixer' : 'Cours à renseigner'}</span>` : `<span class="pill ${reached ? 'pill-buy' : 'pill-watch'}">${reached ? 'Objectif atteint' : '+' + fmtNum(x.gap, 1) + ' % au-dessus'}</span>`;
+    return `<button type="button" class="tg-row" data-rec-open="${escapeHtml(x.c.id)}" data-rec-jump="sec-personnelle">${miniAv(x.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(x.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}</span></span>${pill}</button>`;
+  }).join('');
+  return spaceCard('s7', 'Ma liste de suivi', `${list.length} entreprise${list.length > 1 ? 's' : ''} à surveiller`, `<div class="tg-list">${rows}</div>${spaceMoreBtn('watch', list.length)}`);
+}
+// Agenda : prochains rapports (ceux déjà publiés sont dans « À faire »), et le panneau de toutes les dates
+function buildAgendaCard(){
+  const list = reportList().filter(x => !x.r.due);
+  const btn = `<button type="button" class="btn btn-outline btn-sm rd-btn${spaceMore.dates ? ' on' : ''}" data-sp-more="dates" aria-expanded="${!!spaceMore.dates}">${spaceMore.dates ? 'Masquer les dates' : 'Dates des rapports'}</button>`;
+  const rows = (spaceMore.agenda ? list : list.slice(0, SPACE_LIST_MAX)).map(({ c, r }) => {
+    const [y, m, d] = r.iso.split('-').map(Number), dt = new Date(y, m - 1, d);
+    return `<button type="button" class="tg-row" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="sec-identite"><span class="ag-day" data-i18n="off"><b>${d}</b><small>${dt.toLocaleDateString(LOCALE, { month:'short' })}</small></span><span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span><span class="tg-vals">Publication des résultats</span></span><span class="pill ${r.days <= 7 ? 'pill-hold' : 'pill-none'}">${reportWhen(r)}</span></button>`;
+  }).join('');
+  return spaceCard('s5', 'Agenda', btn, `${spaceMore.dates ? reportDatesPanelHtml() : ''}${rows ? `<div class="tg-list">${rows}</div>${spaceMoreBtn('agenda', list.length)}` : `<div class="s-empty">Aucun rapport attendu dans les ${REPORT_SOON_DAYS} prochains jours</div>`}`);
+}
+function renderHomeDash(){
   const main = document.getElementById('main');
-  const nFields = SECTIONS.reduce((n, s) => n + s.fields.length, 0);
+  const cs = liveCompanies();
+  const name = String(state.settings.firstName || '').trim();
+  const todo = todoItems();
+  const count = k => todo.filter(x => x.kind === k).length;
+  const week = reportList().filter(x => !x.r.due && x.r.days <= 7).length;
+  const nT = count('target'), nA = count('alert'), nR = count('report'), nV = count('revisit');
+  const chips = [
+    nA ? ['alert', `${nA} alerte${nA > 1 ? 's' : ''} déclenchée${nA > 1 ? 's' : ''}`] : null,
+    nR ? ['report', `${nR} rapport${nR > 1 ? 's' : ''} à mettre à jour`] : null,
+    nT ? ['target', `${nT} prix cible${nT > 1 ? 's' : ''} atteint${nT > 1 ? 's' : ''}`] : null,
+    week ? ['week', `${week} rapport${week > 1 ? 's' : ''} dans les 7 jours`] : null,
+    nV ? ['revisit', `${nV} thèse${nV > 1 ? 's' : ''} à relire`] : null,
+  ].filter(Boolean).map(x => `<span class="day-chip td-${x[0]}">${x[1]}</span>`).join('');
+  const body = cs.length
+    ? `<div class="sgrid">${buildHomePortfolioCard()}${buildTodoCard(todo)}${buildBuyCard()}${buildWatchCard()}${buildAgendaCard()}</div>`
+    : `<section class="scard onboard"><div class="scard-t">Commencez par une première entreprise</div>
+        <p class="s-note">Votre portefeuille, votre liste de suivi, vos alertes et vos dates de rapport se rempliront à partir de vos analyses.</p>
+        <div class="space-actions"><button class="btn btn-primary" data-new-analysis>Créer ma première analyse</button><button class="btn btn-outline" data-example>Voir une analyse d'exemple</button><button class="btn btn-outline" data-go-learn>Ouvrir la section Apprentissage</button></div></section>`;
+  main.innerHTML = `<div class="wrap page space home-dash">
+    <div class="space-head">
+      <div>
+        <div class="kicker">Accueil · ${todayFr()}</div>
+        <h1 class="space-title"><span id="spaceHello">${greetingWord()}${name ? ', ' + escapeHtml(name) : ''}</span></h1>
+        <div class="day-chips">${chips || (cs.length ? '<span class="day-chip td-ok">Rien ne demande votre attention aujourd\'hui</span>' : '')}</div>
+      </div>
+      <div class="space-actions"><button class="btn btn-primary" data-new-analysis>+ Nouvelle analyse</button></div>
+    </div>${buildBackupReminder()}
+    ${body}
+    ${isInstalledApp() ? '' : `<div class="home-install" data-install-wrap><span><strong>Installez The Analytics</strong> sur votre ordinateur ou votre téléphone : sa propre fenêtre, son icône, et toujours la dernière version, automatiquement.</span><button class="btn btn-primary btn-sm" data-install-open>Installer l'application</button></div>`}
+    <div class="legal">The Analytics est un outil d'aide à l'analyse fondamentale, à but pédagogique et informatif. Il ne constitue ni un conseil en investissement, ni une recommandation d'achat ou de vente. Investir comporte un risque de perte en capital.</div>
+    <div class="home-legal-links"><button type="button" data-home-intro>Découvrir l'application</button><button type="button" data-legal="confidentialite">Confidentialité</button><button type="button" data-legal="conditions">Conditions</button><button type="button" data-legal="mentions">Mentions légales</button><button type="button" data-legal="contact">Nous contacter</button></div>
+  </div>`;
+  bindSpace();
+  main.querySelectorAll('[data-go-portfolio]').forEach(b => b.addEventListener('click', goPortfolio));
+  main.querySelectorAll('[data-home-intro]').forEach(b => b.addEventListener('click', () => { homeIntro = true; renderHomeView(); window.scrollTo(0, 0); }));
+}
+function renderHomeView(){
+  if(isHomeDash()){ renderHomeDash(); return; }
+  const main = document.getElementById('main');  const nFields = SECTIONS.reduce((n, s) => n + s.fields.length, 0);
   const nScale = Object.keys(SCALE_CONFIG).length;
   const stats = [
     [String(nFields), "champs d'analyse répartis en 5 sections"],
@@ -15759,7 +15873,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 384;
+const APP_BUILD = 385;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -17223,6 +17337,7 @@ function render(){
 }
 function renderInner(){
   if(currentView !== 'received') roCompany = null;
+  if(currentView !== 'home') homeIntro = false;
   renderTabs();
   if(currentView === 'home'){
     renderHomeView();
