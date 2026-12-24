@@ -3029,22 +3029,20 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .mk-ask-b{ display:flex; flex-wrap:wrap; gap:8px; }
 .mk-tape{ margin-top:18px; padding:0 6px; border:1px solid var(--border); border-radius:14px; background:var(--card); overflow:hidden; }
 .tv-frame{ display:block; width:100%; border:0; border-radius:10px; color-scheme:normal; }
-.pft-tiles{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px; margin-bottom:16px; }
-.pft-tile{ padding:14px 16px; border:1px solid var(--border); border-radius:12px; background:var(--paper); min-width:0; }
-.pft-tile.main{ border-color:var(--accent); }
-.pft-l{ font-size:13px; font-weight:600; color:var(--ink-soft); } .pft-l small{ font-weight:400; }
-.pft-v{ font-size:22px; font-weight:700; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+.pft-sum{ display:flex; flex-wrap:wrap; align-items:center; gap:14px 28px; margin:16px 0; padding:16px 20px; border:1px solid var(--border); border-radius:12px; background:var(--paper); }
+.pft-l{ font-size:13px; font-weight:600; color:var(--ink-soft); }
+.pft-v{ font-size:22px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; } .pft-v.big{ font-size:30px; }
+.pft-arrow{ font-size:22px; color:var(--ink-soft); }
+.pft-diff{ display:flex; flex-direction:column; gap:1px; } .pft-diff b{ font-size:17px; }
 .pft-m{ font-size:12.5px; color:var(--ink-soft); }
-.pft-row{ display:grid; grid-template-columns:minmax(0,1.6fr) repeat(5, minmax(0,1fr)); gap:12px; align-items:center; width:100%; padding:10px 8px; border:0; border-top:1px solid var(--border); background:none; color:var(--ink); font:inherit; font-size:14px; text-align:left; cursor:pointer; }
+.pft-row{ display:grid; grid-template-columns:minmax(0,2fr) repeat(3, minmax(0,1fr)); gap:12px; align-items:center; width:100%; padding:10px 8px; border:0; border-top:1px solid var(--border); background:none; color:var(--ink); font:inherit; font-size:14.5px; text-align:left; cursor:pointer; }
 .pft-row:not(.pft-h):hover{ background:var(--paper); }
 .pft-h{ border-top:0; font-size:12.5px; font-weight:600; color:var(--ink-soft); cursor:default; }
 .pft-co{ display:flex; align-items:center; gap:10px; min-width:0; } .pft-co b{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.pft-c{ display:flex; flex-direction:column; font-variant-numeric:tabular-nums; } .pft-c small{ display:none; font-size:12px; color:var(--ink-soft); }
-@media (max-width:900px){
-  .pft-tiles{ grid-template-columns:repeat(2, minmax(0,1fr)); } .pft-tile.now{ grid-column:1 / -1; }
+.pft-c{ display:flex; flex-direction:column; font-variant-numeric:tabular-nums; } .pft-c small{ display:none; font-size:12px; color:var(--ink-soft); } .pft-c b{ font-weight:600; } .pft-c .day-mv{ font-size:14px; }
+@media (max-width:760px){
   .pft-h{ display:none; } .pft-c small{ display:block; }
   .pft-row{ grid-template-columns:repeat(3, minmax(0,1fr)); align-items:start; padding:14px 0; } .pft-co{ grid-column:1 / -1; }
-  .pft-row .pft-c:nth-child(2){ grid-column:1 / 2; } .pft-row .pft-c:nth-child(6){ grid-column:2 / 4; grid-row:2; }
 }
 .mk-title{ font-family:var(--font-serif); font-size:26px; margin:44px 0 0; }
 .mk-home{ padding-top:0; padding-bottom:0; }
@@ -14113,7 +14111,7 @@ const LEARN_INDICATORS = {
 };
 
 // ============================================================
-// PORTEFEUILLE (page dédiée) : positions suivies, performance, répartition, points d'attention, idées à suivre.
+// PORTEFEUILLE (page dédiée) : positions suivies, performance, répartition, points d'attention.
 // Tout est calculé à partir des saisies (quantité, prix d'achat, cours). Totaux séparés par devise, jamais de conversion.
 // ============================================================
 let portfolioCur = null;
@@ -14327,33 +14325,32 @@ function pfDiversification(rowsCur, total){
 // Dividendes attendus : dividende annuel par action × quantité, uniquement pour les positions dont l'analyse indique un dividende
 // Portefeuille théorique (2026-12-24) : ce que vaudraient les positions si le cours rejoignait l'objectif bas, moyen ou haut des analystes (1 an), ou le cours
 // théorique dans 5 ans à PE constant (computeLongTerm). Une position sans estimation est comptée à son cours actuel, sinon les totaux ne seraient pas comparables.
-const PF_SCEN = [['min', 'Objectif bas', 'à 1 an'], ['moy', 'Objectif moyen', 'à 1 an'], ['max', 'Objectif haut', 'à 1 an'], ['y5', 'À PE constant', 'dans 5 ans']];
+// Un seul scénario affiché à la fois, choisi par les pastilles (`pfScen`, non sauvegardé).
+const PF_SCEN = [['min', 'Objectif bas'], ['moy', 'Objectif moyen'], ['max', 'Objectif haut'], ['y5', 'Dans 5 ans']];
+let pfScen = 'moy';
 function pfTheoretical(pf){
-  const devs = Object.keys(pf.byDev).sort((a, b) => (a === pf.main ? -1 : 0) - (b === pf.main ? -1 : 0));
-  const pctHtml = (p, extra) => `<span class="day-mv ${p > 0 ? 'up' : (p < 0 ? 'down' : '')}">${p > 0 ? '+' : ''}${fmtNum(p, 1)} %${extra || ''}</span>`;
+  const k = pfScen, devs = Object.keys(pf.byDev).sort((a, b) => (a === pf.main ? -1 : 0) - (b === pf.main ? -1 : 0));
+  const label = PF_SCEN.find(s => s[0] === k)[1];
+  const pctHtml = p => `<span class="day-mv ${p > 0 ? 'up' : (p < 0 ? 'down' : '')}">${p > 0 ? '+' : ''}${fmtNum(p, 1)} %</span>`;
+  const chips = `<div class="pf-chips" style="margin-bottom:16px" role="group" aria-label="Choisir une estimation">${PF_SCEN.map(s => `<button type="button" class="lr-chip${s[0] === k ? ' on' : ''}" data-pf-scen="${s[0]}" aria-pressed="${s[0] === k}">${s[1]}</button>`).join('')}</div>`;
+  let missing = false;
   const blocks = devs.map(d => {
     const rows = pf.rows.filter(r => r.m.devise === d && r.m.value !== null && r.m.value > 0).map(({ c, m }) => {
-      const ws = computeWallStreetTargets(c), lt = computeLongTerm(c), v = {};
-      ['min', 'moy', 'max'].forEach(k => { v[k] = ws && ws.target[k] > 0 ? m.qty * ws.target[k] : null; });
-      v.y5 = lt.cours5 !== null ? m.qty * lt.cours5 : null;
-      return { c, now:m.value, v };
+      const ws = k === 'y5' ? null : computeWallStreetTargets(c), px = k === 'y5' ? computeLongTerm(c).cours5 : (ws ? ws.target[k] : null);
+      return { c, now:m.value, v:px !== null && px > 0 ? m.qty * px : null };
     }).sort((a, b) => b.now - a.now);
-    if(!rows.some(r => PF_SCEN.some(s => r.v[s[0]] !== null))) return '';
-    const now = rows.reduce((s, r) => s + r.now, 0);
-    const tiles = PF_SCEN.map(([k, label, when]) => {
-      const n = rows.filter(r => r.v[k] !== null).length;
-      const head = `<div class="pft-l">${label} <small>${when}</small></div>`;
-      if(!n) return `<div class="pft-tile">${head}<div class="pft-v">—</div></div>`;
-      const tot = rows.reduce((s, r) => s + (r.v[k] !== null ? r.v[k] : r.now), 0), miss = rows.length - n;
-      const p = (tot / now - 1) * 100;
-      return `<div class="pft-tile${k === 'moy' ? ' main' : ''}">${head}<div class="pft-v">${fmtMoney(tot, d)}</div><div>${pctHtml(p)}</div>${k === 'y5' ? `<div class="pft-m">soit ${fmtNum((Math.pow(tot / now, 1 / 5) - 1) * 100, 1)} % par an</div>` : ''}${miss ? `<div class="pft-m">${miss} sans estimation</div>` : ''}</div>`;
-    }).join('');
-    const list = rows.map(r => `<button type="button" class="pft-row" data-open-company="${r.c.id}" data-jump="sec-valorisation"><span class="pft-co">${miniAv(r.c)}<b data-i18n="off">${escapeHtml(r.c.name || 'Sans nom')}</b></span><span class="pft-c"><small>Aujourd'hui</small>${fmtMoney(r.now, d)}</span>${PF_SCEN.map(([k, label]) => `<span class="pft-c"><small>${k === 'y5' ? 'Dans 5 ans' : label}</small>${r.v[k] === null ? '—' : fmtMoney(r.v[k], d) + pctHtml((r.v[k] / r.now - 1) * 100)}</span>`).join('')}</button>`).join('');
-    return `${devs.length > 1 ? `<div class="pf-table-dev-title">Positions en ${d === '$' ? 'dollars' : 'euros'}</div>` : ''}<div class="pft-tiles"><div class="pft-tile now"><div class="pft-l">Aujourd'hui</div><div class="pft-v">${fmtMoney(now, d)}</div><div class="pft-m">valeur actuelle</div></div>${tiles}</div>
-      <div class="pft-list"><div class="pft-row pft-h" aria-hidden="true"><span>Entreprise</span><span>Aujourd'hui</span>${PF_SCEN.map(([k, label]) => `<span>${k === 'y5' ? 'Dans 5 ans' : label}</span>`).join('')}</div>${list}</div>`;
+    if(!rows.length) return '';
+    const title = devs.length > 1 ? `<div class="pf-table-dev-title">Positions en ${d === '$' ? 'dollars' : 'euros'}</div>` : '';
+    const miss = rows.filter(r => r.v === null).length;
+    if(miss === rows.length) return title + `<div class="s-empty">Aucune estimation saisie pour ce choix. Renseignez-la dans la section Valorisation de vos positions, bloc Wall Street.</div>`;
+    if(miss) missing = true;
+    const now = rows.reduce((s, r) => s + r.now, 0), tot = rows.reduce((s, r) => s + (r.v !== null ? r.v : r.now), 0), diff = tot - now;
+    const list = rows.map(r => `<button type="button" class="pft-row" data-open-company="${r.c.id}" data-jump="sec-valorisation"><span class="pft-co">${miniAv(r.c)}<b data-i18n="off">${escapeHtml(r.c.name || 'Sans nom')}</b></span><span class="pft-c"><small>Aujourd'hui</small>${fmtMoney(r.now, d)}</span><span class="pft-c"><small>${label}</small><b>${r.v === null ? '—' : fmtMoney(r.v, d)}</b></span><span class="pft-c"><small>Écart</small>${r.v === null ? '—' : pctHtml((r.v / r.now - 1) * 100)}</span></button>`).join('');
+    return title + `<div class="pft-sum"><div><div class="pft-l">Aujourd'hui</div><div class="pft-v">${fmtMoney(now, d)}</div></div><span class="pft-arrow" aria-hidden="true">→</span><div><div class="pft-l">${label}</div><div class="pft-v big">${fmtMoney(tot, d)}</div></div><div class="pft-diff"><b style="color:${diff >= 0 ? 'var(--green)' : 'var(--red)'}">${diff >= 0 ? '+' : ''}${fmtMoney(diff, d)}</b>${pctHtml((tot / now - 1) * 100)}${k === 'y5' ? `<span class="pft-m">soit ${fmtNum((Math.pow(tot / now, 1 / 5) - 1) * 100, 1)} % par an</span>` : ''}</div></div>
+      <div class="pft-list"><div class="pft-row pft-h" aria-hidden="true"><span>Entreprise</span><span>Aujourd'hui</span><span>${label}</span><span>Écart</span></div>${list}</div>`;
   }).join('');
-  if(!blocks) return `<div class="s-empty">Renseignez les prix cibles des analystes (section Valorisation) de vos positions : la valeur théorique de votre portefeuille apparaît ici.</div>`;
-  return blocks + `<div class="s-note">Une position sans estimation est comptée à son cours actuel. Le calcul à 5 ans suppose que le PE ne change pas et repose sur le bénéfice que vous avez estimé : si le bénéfice actuel est très faible, le résultat peut être exagéré. Ce sont des hypothèses, pas des prévisions ni un conseil en investissement.</div>`;
+  if(!blocks) return `<div class="s-empty">Renseignez le prix actuel et la quantité de vos positions pour voir leur valeur théorique.</div>`;
+  return chips + blocks + `<div class="s-note">${k === 'y5' ? `Suppose que le PE ne change pas et que l'entreprise atteint le bénéfice à 5 ans que vous avez estimé. Si le bénéfice actuel est très faible, le résultat peut être exagéré.` : `Valeur si les cours rejoignaient l'objectif des analystes à 1 an.`}${missing ? ' Une position sans estimation est comptée à son cours actuel.' : ''} Ce sont des hypothèses, pas des prévisions ni un conseil en investissement.</div>`;
 }
 function pfDividends(pf){
   const devs = Object.keys(pf.byDev).filter(d => pf.byDev[d].nDiv).sort((a, b) => (a === pf.main ? -1 : 0) - (b === pf.main ? -1 : 0));
@@ -14538,21 +14535,6 @@ function bindHistoryHover(){
   plot.addEventListener('pointermove', show);
   plot.addEventListener('pointerleave', hide);
   plot.addEventListener('pointercancel', hide);
-}
-
-function pfIdeas(){
-  const ideas = liveCompanies().filter(c => !(c.position && c.position.active)).map(c => {
-    const info = pfInfo(c), price = num(c.fields.valorisation.prixActuel), target = num(c.fields.personnelle.prixAchatCible);
-    return { c, info, price, target, gap: (price !== null && target !== null && target !== 0) ? (price - target) / target * 100 : null };
-  }).filter(x => x.info.decision === 'Acheter' || x.info.decision === 'Surveiller')
-    .sort((a, b) => (a.gap === null ? 1e9 : a.gap) - (b.gap === null ? 1e9 : b.gap));
-  if(!ideas.length) return `<div class="s-empty">Aucune idée en suivi. Passez une analyse en « Surveiller » ou « Acheter » (section Décision) pour la retrouver ici, avec sa distance à votre prix d'achat cible.</div>`;
-  return `<div class="tg-list">` + ideas.map(x => {
-    const reached = x.gap !== null && x.gap <= 0;
-    const vals = x.target === null ? 'Prix cible à définir' : `Cours ${x.price === null ? '?' : fmtNum(x.price, 2)} ${x.c.currency} · Cible ${fmtNum(x.target, 2)} ${x.c.currency}`;
-    const pill = x.gap === null ? '' : `<span class="pill ${reached ? 'pill-buy' : 'pill-watch'}">${reached ? 'Objectif atteint' : '+' + fmtNum(x.gap, 1) + ' %'}</span>`;
-    return `<button class="tg-row" data-open-company="${x.c.id}">${miniAv(x.c)}<span class="tg-id"><span class="tg-name">${escapeHtml(x.c.name || 'Sans nom')}</span><span class="tg-vals">${vals}${dayMoveHtml(x.c)}</span></span>${pill}</button>`;
-  }).join('') + `</div>`;
 }
 
 // ============================================================
@@ -14770,7 +14752,7 @@ function renderPortfolioView(){
       </div>
       ${cs.length ? `<div class="s-note" style="margin-bottom:10px">Ouvrir une analyse :</div><div class="pf-chips">${cs.map(c => `<button class="btn btn-outline btn-sm" data-open-company="${c.id}" data-jump="position-card">${escapeHtml(c.name || 'Sans nom')}</button>`).join('')}</div>` : `<button class="btn btn-primary" data-new-analysis>Créer ma première analyse</button>`}
     </section>
-    <div class="sgrid">${closedTradesCard()}<section class="scard s12"><div class="scard-h"><div class="scard-t">Idées à suivre</div><div class="scard-s">Analyses sans position, en « Surveiller » ou « Acheter »</div></div>${pfIdeas()}</section></div></div>`;
+    <div class="sgrid">${closedTradesCard()}</div></div>`;
     main.innerHTML = html;
     bindPortfolio();
     return;
@@ -14794,8 +14776,7 @@ function renderPortfolioView(){
     ${spaceCard('s5', 'Allocation du capital investi' + (cur ? ` (${cur})` : ''), 'Poids de chaque position', chips + pfAllocation(rowsCur, cur) + pfDiversification(rowsCur, total))}
     ${spaceCard('s6', 'Répartition par secteur', 'Capital investi' + (cur ? ` en ${cur}` : ''), pfBreakdown(rowsCur, i => i.sector, null, `Renseignez le secteur dans la section Identité.`))}
     ${spaceCard('s6', 'Répartition par pays', 'Pays du siège, capital investi' + (cur ? ` en ${cur}` : ''), pfBreakdown(rowsCur, i => i.country, k => `${flagIcon(k)} ${escapeHtml(k)}`, `Renseignez le pays dans la section Identité.`))}
-    ${spaceCard('s7', 'Points d\'attention', alerts.length ? `${alerts.length} point${alerts.length > 1 ? 's' : ''}` : '', alertsBody + `<div class="s-note">Rappels et pistes de réflexion calculés uniquement à partir de vos propres saisies. Ils ne constituent pas un conseil en investissement.</div>`)}
-    ${spaceCard('s5', 'Idées à suivre', 'Analyses sans position en « Surveiller » ou « Acheter »', pfIdeas())}
+    ${spaceCard('s12', 'Points d\'attention', alerts.length ? `${alerts.length} point${alerts.length > 1 ? 's' : ''}` : '', alertsBody + `<div class="s-note">Rappels et pistes de réflexion calculés uniquement à partir de vos propres saisies. Ils ne constituent pas un conseil en investissement.</div>`)}
     ${closedTradesCard()}
   </div></div>`;
   main.innerHTML = html;
@@ -14811,6 +14792,7 @@ function bindPortfolio(){
   }));
   main.querySelectorAll('[data-pf-cur]').forEach(el => el.addEventListener('click', () => { portfolioCur = el.dataset.pfCur; renderPortfolioView(); }));
   main.querySelectorAll('[data-pf-sort]').forEach(el => el.addEventListener('click', () => sortPortfolioBy(el.dataset.pfSort)));
+  main.querySelectorAll('[data-pf-scen]').forEach(el => el.addEventListener('click', () => { pfScen = el.dataset.pfScen; renderPortfolioView(); const b = document.querySelector('[data-pf-scen="' + pfScen + '"]'); if(b) b.focus({ preventScroll:true }); }));
   main.querySelectorAll('[data-pf-range]').forEach(el => el.addEventListener('click', () => { portfolioRange = el.dataset.pfRange; renderPortfolioView(); }));
   bindClosedTradesCard(main);
   bindHistoryHover();
@@ -16077,7 +16059,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 387;
+const APP_BUILD = 388;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
