@@ -3044,6 +3044,18 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
   .pft-h{ display:none; } .pft-c small{ display:block; }
   .pft-row{ grid-template-columns:repeat(3, minmax(0,1fr)); align-items:start; padding:14px 0; } .pft-co{ grid-column:1 / -1; }
 }
+.mood{ display:flex; flex-wrap:wrap; align-items:center; gap:18px 34px; }
+.mood-g{ position:relative; width:230px; max-width:100%; text-align:center; color:var(--ink); } .mood-g svg{ display:block; width:100%; }
+.mood-n{ font-size:36px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; } .mood-n small{ font-size:15px; font-weight:500; color:var(--ink-soft); }
+.mood-l{ font-weight:600; font-size:16px; } .mood i{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:7px; }
+.mood-past{ display:grid; gap:12px; } .mood-past div{ display:grid; } .mood-past span, .mood-past small{ font-size:13px; color:var(--ink-soft); } .mood-past b{ font-size:19px; }
+.mood-parts{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 28px; margin:18px 0 14px; }
+.mood-parts > div{ display:grid; grid-template-columns:108px minmax(0,1fr) 28px; align-items:center; gap:10px; font-size:13.5px; } .mood-parts b{ text-align:right; font-variant-numeric:tabular-nums; }
+.mood-bar{ height:8px; border-radius:99px; background:var(--border); overflow:hidden; } .mood-bar i{ display:block; height:100%; border-radius:99px; }
+.mk-refs{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:28px; }
+.mk-read{ margin:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 24px; align-content:start; } .mk-read dt{ font-weight:600; font-size:14px; } .mk-read dd{ margin:2px 0 0; font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
+@media (max-width:1100px){ .mk-refs{ grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px){ .mk-read{ grid-template-columns:1fr; } .mood-parts{ grid-template-columns:1fr; } }
 .mk-title{ font-family:var(--font-serif); font-size:26px; margin:44px 0 0; }
 .mk-home{ padding-top:0; padding-bottom:0; }
 .ag-day{ flex:0 0 auto; width:46px; padding:5px 0; display:flex; flex-direction:column; align-items:center; border-radius:10px; background:var(--paper-line); line-height:1.15; }
@@ -14875,7 +14887,8 @@ const LEGAL_CONTENT = {
       `<strong>GitHub Pages</strong> (hébergement du site) : comme tout site web, reçoit votre adresse IP quand vous ouvrez l'application. Les polices d'écriture sont hébergées sur le site lui-même : aucune n'est chargée depuis un service tiers.`,
       `<strong>Wikidata, Wikimedia et le service d'icônes de Google</strong> (recherche d'entreprises et logos) : Wikidata reçoit le texte que vous tapez dans la barre de recherche (nom ou ticker) pour proposer des entreprises, et le nom de l'entreprise analysée pour retrouver son logo. Les logos sont ensuite chargés directement depuis Wikimedia ou Google à chaque affichage : ces services reçoivent alors votre adresse IP et l'adresse du logo demandé.`,
       `<strong>Twelve Data</strong> (prix actuels en dollars) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
-      `<strong>TradingView</strong> (indices, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
+      `<strong>TradingView</strong> (indices, repères économiques, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
+      `<strong>Alternative.me</strong> (indice de peur et d'avidité des cryptomonnaies, sur l'accueil) : seulement si vous affichez les marchés. Reçoit alors votre adresse IP, jamais vos analyses.`,
       `<strong>Resend</strong> (Resend, Inc., États-Unis, envoi depuis des serveurs situés en Europe) : sert à envoyer les e-mails de l'application (confirmation de compte, réinitialisation du mot de passe). Reçoit votre adresse e-mail et le contenu du message.`,
       `<strong>Web3Forms</strong> (formulaire « Nous contacter ») : reçoit votre nom (si indiqué), votre adresse e-mail et le contenu de votre message, uniquement si vous utilisez ce formulaire, pour nous transmettre votre message par e-mail.`,
     ]),
@@ -15347,8 +15360,9 @@ function watchRows(decisions){
 // ---------- Les marchés (modules TradingView, 2026-12-24) ----------
 // Chargés SEULEMENT après accord (choix propre à l'appareil, modifiable dans le menu du profil), car TradingView reçoit alors l'adresse IP.
 // Le script de TradingView n'est jamais exécuté dans la page (elle contient la session et les clés) : chaque module est un cadre isolé qui pointe vers son site.
-const MARKETS_KEY = 'analytics-markets';
-function marketsPref(){ try{ const v = localStorage.getItem(MARKETS_KEY); return v === 'on' || v === 'off' ? v : ''; }catch(e){ return ''; } }
+// Clé « -2 » : l'accord couvre aussi Alternative.me (build 389), donc un ancien « oui » est redemandé une fois ; un ancien refus reste un refus.
+const MARKETS_KEY = 'analytics-markets-2';
+function marketsPref(){ try{ const v = localStorage.getItem(MARKETS_KEY) || (localStorage.getItem('analytics-markets') === 'off' ? 'off' : ''); return v === 'on' || v === 'off' ? v : ''; }catch(e){ return ''; } }
 function setMarkets(v){ try{ localStorage.setItem(MARKETS_KEY, v); }catch(e){} if(currentView === 'home') renderHomeView(); }
 let heatSource = 'SPX500';
 const HEAT_SOURCES = [['SPX500', 'S&P 500'], ['NASDAQ100', 'Nasdaq 100']];   // pas de CAC 40 : un nom inconnu affiche le S&P 500 sans prévenir (15 noms essayés)
@@ -15360,7 +15374,7 @@ function tvFrame(name, cfg, title, h){
 function marketTapeHtml(){
   const pref = marketsPref();
   if(pref === 'off') return '';
-  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, carte du marché, actualités et agenda économique sont fournis par TradingView, qui reçoit alors votre adresse IP. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
+  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, humeur des investisseurs, taux, actualités et agenda économique viennent de TradingView et d'Alternative.me, qui reçoivent alors votre adresse IP. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
   if(navigator.onLine === false) return `<div class="mk-ask"><p>Hors connexion : les marchés s'afficheront dès le retour du réseau.</p></div>`;
   const symbols = [['FOREXCOM:SPXUSD', 'S&P 500'], ['FOREXCOM:NSXUSD', 'Nasdaq 100'], ['EURONEXT:PX1', 'CAC 40'], ['FX_IDC:EURUSD', 'EUR/USD'], ['OANDA:XAUUSD', LANG === 'en' ? 'Gold' : 'Or'], ['BITSTAMP:BTCUSD', 'Bitcoin']].map(s => ({ proName:s[0], title:s[1] }));
   return `<div class="mk-tape">${tvFrame('ticker-tape', { symbols, showSymbolLogo:true, displayMode:'compact' }, 'Indices et devises', 74)}</div>`;
@@ -15369,10 +15383,121 @@ function marketMoreHtml(){
   if(marketsPref() !== 'on' || navigator.onLine === false) return '';
   const chips = `<div class="pf-chips">${HEAT_SOURCES.map(s => `<button type="button" class="lr-chip${s[0] === heatSource ? ' on' : ''}" data-heat="${s[0]}">${escapeHtml(s[1])}</button>`).join('')}</div>`;
   return `<h2 class="mk-title">Les marchés</h2><div class="sgrid">
+    ${spaceCard('s7', 'Peur et avidité : actions américaines', "Calculé par l'application", `<div id="moodStock"></div>`)}
+    ${spaceCard('s5', 'Peur et avidité : crypto', 'Indice Alternative.me', `<div id="moodCrypto"></div>`)}
+    ${spaceCard('s12', 'Repères économiques', 'États-Unis, dollar, pétrole', `<div class="mk-refs">${tvFrame('market-quotes', { showSymbolLogo:false, symbolsGroups:[{ name:LANG === 'en' ? 'Benchmarks' : 'Repères', symbols:MK_REFS.map(r => ({ name:r[0], displayName:r[LANG === 'en' ? 2 : 1] })) }] }, 'Repères économiques', 350)}<dl class="mk-read">${MK_REFS.map(r => `<div><dt>${r[1]}</dt><dd>${r[3]}</dd></div>`).join('')}</dl>`)}
     ${spaceCard('s12', 'Carte du marché', chips, `<div id="heatBox">${heatHtml()}</div><div class="s-note">Taille du carré : poids de l'entreprise. Couleur : variation de la dernière séance.</div>`)}
     ${spaceCard('s6', 'Actualités', 'En anglais', tvFrame('timeline', { feedMode:'all_symbols', displayMode:'compact', locale:'en' }, 'Actualités des marchés', 460))}
     ${spaceCard('s6', 'Agenda économique', 'États-Unis, zone euro, France', tvFrame('events', { importanceFilter:'0,1', countryFilter:'us,eu,fr' }, 'Agenda économique', 460))}
   </div><div class="s-note mk-src">Données de marché fournies par <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>. Les cours des bourses sont différés. À titre indicatif.</div>`;
+}
+// Repères économiques : symbole TradingView (vérifiés le 2026-12-24 ; CBOE:VIX, TVC:US10Y et TVC:DXY sont refusés dans les modules), nom français, nom anglais, lecture
+const MK_REFS = [
+  ['FRED:VIXCLS', 'VIX (nervosité)', 'VIX (nervousness)', 'Les secousses attendues sur le S&P 500. Sous 15 : calme. De 15 à 25 : normal. Au-dessus de 25 : tension.'],
+  ['FRED:DGS10', 'Taux américain à 10 ans', 'US 10-year rate', "Plus il monte, plus les actions chères et de croissance sont sous pression."],
+  ['FRED:T10Y2Y', 'Écart de taux 10 ans, 2 ans', '10-year minus 2-year', "Négatif, il a souvent précédé une récession."],
+  ['FRED:BAMLH0A0HYM2', 'Risque de crédit', 'Credit risk', "Le surcoût payé par les entreprises fragiles pour emprunter. Une forte hausse montre de l'inquiétude."],
+  ['FRED:FEDFUNDS', 'Taux de la Fed', 'Fed rate', "Le coût de l'argent aux États-Unis. Une baisse soutient en général les actions."],
+  ['FRED:T10YIE', 'Inflation attendue', 'Expected inflation', "Celle que les marchés prévoient aux États-Unis, par an sur 10 ans. L'objectif de la Fed est de 2 %."],   // ECONOMICS:USIRYY écarté : valeurs différentes selon le module
+  ['CAPITALCOM:DXY', 'Dollar (indice DXY)', 'Dollar (DXY index)', "Un dollar fort réduit les bénéfices faits à l'étranger par les groupes américains."],
+  ['TVC:UKOIL', 'Pétrole (Brent)', 'Oil (Brent)', "Une forte hausse pèse sur les coûts des entreprises et l'inflation."]
+];
+// ---------- Peur et avidité (2026-12-24) ----------
+// Actions : l'indice de CNN n'est pas réutilisable (accès refusé), l'application calcule donc LE SIEN avec 5 fonds cotés (Twelve Data, 5 crédits, au plus toutes
+// les 4 h). Chaque signal est noté de 0 à 100 selon son rang parmi ses 250 dernières séances ; l'indice est leur moyenne. Crypto : indice public d'Alternative.me,
+// source à citer à côté du chiffre (leur condition). Cache propre à l'appareil, jamais synchronisé.
+const MOOD_KEY = 'analytics-mood', MOOD_TTL = 4 * 60 * 60 * 1000, MOOD_RETRY = 20 * 60 * 1000;
+const MOOD_ETF = ['SPY', 'RSP', 'TLT', 'HYG', 'LQD'];
+const MOOD_SIGNALS = [
+  ['Élan', 'S&P 500 face à sa moyenne des 125 dernières séances'],
+  ['Force', 'Place du S&P 500 entre son plus bas et son plus haut sur un an'],
+  ['Calme', 'Ampleur des variations du S&P 500 sur 20 séances (calme = avidité)'],
+  ['Goût du risque', 'Actions face aux obligations d\'État sur 20 séances'],
+  ['Crédit', 'Obligations risquées face aux obligations solides sur 20 séances'],
+  ['Participation', 'Toutes les entreprises du S&P 500 à parts égales, face aux plus grosses']
+];
+let moodCache = null, moodBusy = {};
+function moodGet(){ if(!moodCache){ try{ moodCache = JSON.parse(localStorage.getItem(MOOD_KEY)) || {}; }catch(e){ moodCache = {}; } } return moodCache; }
+function moodSave(k, v){ moodGet()[k] = v; try{ localStorage.setItem(MOOD_KEY, JSON.stringify(moodCache)); }catch(e){} }
+function moodLabel(s){ return s < 25 ? 'Peur extrême' : s < 45 ? 'Peur' : s <= 55 ? 'Neutre' : s <= 75 ? 'Avidité' : 'Avidité extrême'; }
+const MOOD_COLORS = ['#dc4c4c', '#f2994a', '#94a3b8', '#7cc48a', '#2f9e58'];
+function moodColor(s){ return MOOD_COLORS[s < 25 ? 0 : s < 45 ? 1 : s <= 55 ? 2 : s <= 75 ? 3 : 4]; }
+// `series` : { SPY:[{d, c}...], ... } ; renvoie { now, week, month, parts:[6 notes], day } ou null s'il manque de l'historique
+function moodCompute(series){
+  const maps = MOOD_ETF.map(k => new Map((series[k] || []).map(x => [x.d, x.c])));
+  const days = [...maps[0].keys()].filter(d => maps.every(m => m.get(d) > 0)).sort();
+  if(days.length < 420) return null;
+  const [S, R, T, H, L] = maps.map(m => days.map(d => m.get(d)));
+  const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const ret = (a, i) => a[i] / a[i - 20] - 1;
+  const logs = S.map((x, i) => i ? Math.log(x / S[i - 1]) : 0);
+  const sigs = [
+    i => S[i] / avg(S.slice(i - 124, i + 1)) - 1,
+    i => { const w = S.slice(Math.max(0, i - 251), i + 1), lo = Math.min(...w), hi = Math.max(...w); return hi > lo ? (S[i] - lo) / (hi - lo) : 0.5; },
+    i => { const w = logs.slice(i - 19, i + 1), m = avg(w); return -Math.sqrt(avg(w.map(x => (x - m) * (x - m)))); },
+    i => ret(S, i) - ret(T, i),
+    i => ret(H, i) - ret(L, i),
+    i => ret(R, i) - ret(S, i)
+  ];
+  const end = days.length - 1, from = Math.max(125, end - 21 - 249);
+  const vals = sigs.map(f => { const o = []; for(let i = from; i <= end; i++) o[i] = f(i); return o; });
+  const at = e => vals.map((v, k) => {
+    if(k === 1) return v[e] * 100;   // déjà une position entre le plus bas et le plus haut
+    const w = v.slice(Math.max(from, e - 249), e + 1);
+    return (w.filter(x => x < v[e]).length + w.filter(x => x === v[e]).length / 2) / w.length * 100;
+  });
+  const parts = at(end);
+  return { now:avg(parts), week:avg(at(end - 5)), month:avg(at(end - 21)), parts, day:days[end] };
+}
+async function moodFetchStock(){
+  const key = state.settings.twelveDataApiKey;
+  for(;;){   // 5 places libres sur les 8 appels par minute (partagés avec les cours)
+    while(tdCalls.length && Date.now() - tdCalls[0] > 61000) tdCalls.shift();
+    if(tdCalls.length <= 3) break;
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  MOOD_ETF.forEach(() => tdCalls.push(Date.now()));
+  const r = await fetch(`https://api.twelvedata.com/time_series?symbol=${MOOD_ETF.join(',')}&interval=1day&outputsize=520&apikey=${encodeURIComponent(key)}`);
+  const j = await r.json(), series = {};
+  MOOD_ETF.forEach(k => { const v = j && j[k] && j[k].values; if(Array.isArray(v)) series[k] = v.map(x => ({ d:String(x.datetime).slice(0, 10), c:Number(x.close) })); });
+  const out = moodCompute(series);
+  if(!out) throw new Error('mood');
+  return out;
+}
+async function moodFetchCrypto(){
+  const j = await (await fetch('https://api.alternative.me/fng/?limit=31')).json(), v = i => { const n = Number(j.data[i] && j.data[i].value); return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
+  if(v(0) === null) throw new Error('mood');
+  return { now:v(0), week:v(7), month:v(30), day:new Date(Number(j.data[0].timestamp) * 1000).toLocaleDateString('sv-SE') };
+}
+function moodGauge(x){
+  const pt = (s, r) => { const a = Math.PI * (1 - s / 100); return [100 + r * Math.cos(a), 100 - r * Math.sin(a)]; };
+  const arcs = [[0, 25], [25, 45], [45, 55], [55, 75], [75, 100]].map(([a, b], i) => { const p = pt(a + 0.7, 82), q = pt(b - 0.7, 82); return `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} A82 82 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}" fill="none" stroke="${MOOD_COLORS[i]}" stroke-width="15" opacity="${moodColor(x.now) === MOOD_COLORS[i] ? 1 : .35}"/>`; }).join('');
+  const n = pt(x.now, 66), past = (l, s) => s === null ? '' : `<div><span>${l}</span><b><i style="background:${moodColor(s)}"></i>${Math.round(s)}</b><small>${moodLabel(s)}</small></div>`;
+  return `<div class="mood"><div class="mood-g"><svg viewBox="0 0 200 110" aria-hidden="true">${arcs}<line x1="100" y1="100" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="currentColor"/></svg><div class="mood-n">${Math.round(x.now)}<small>/100</small></div><div class="mood-l"><i style="background:${moodColor(x.now)}"></i>${moodLabel(x.now)}</div></div><div class="mood-past">${past('Il y a une semaine', x.week)}${past('Il y a un mois', x.month)}</div></div>`;
+}
+function paintMood(){
+  const a = document.getElementById('moodStock'), b = document.getElementById('moodCrypto'), m = moodGet();
+  const wait = k => `<div class="s-empty">${m[k + 'Err'] ? 'Indice momentanément indisponible. Nouvel essai automatique un peu plus tard.' : 'Calcul en cours…'}</div>`;
+  if(a){
+    const x = m.stock;
+    a.innerHTML = x ? moodGauge(x) + `<div class="mood-parts">${MOOD_SIGNALS.map((s, i) => `<div data-tooltip="${escapeHtml(s[1])}"><span>${s[0]}</span><div class="mood-bar"><i style="width:${Math.round(x.parts[i])}%;background:${moodColor(x.parts[i])}"></i></div><b>${Math.round(x.parts[i])}</b></div>`).join('')}</div><div class="s-note">Moyenne de six signaux comparés à l'année écoulée (séance du ${formatDateFr(x.day)}). Ce n'est pas l'indice de CNN. Une peur extrême n'annonce pas un rebond : c'est un repère d'ambiance, pas un signal d'achat.</div>`
+      : (state.settings.twelveDataApiKey ? wait('stock') : `<div class="s-empty">Cet indice se calcule avec votre clé Twelve Data gratuite, la même que pour les cours automatiques.<br><button type="button" class="btn btn-outline btn-sm" style="margin-top:12px" data-open-price-guide="usd">Ajouter ma clé</button></div>`);
+  }
+  if(b) b.innerHTML = m.crypto ? moodGauge(m.crypto) + `<div class="s-note">Source : <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a>, surtout fondé sur le Bitcoin. Mis à jour une fois par jour.</div>` : wait('crypto');
+}
+async function ensureMood(){
+  if(marketsPref() !== 'on' || !document.getElementById('moodStock')) return;
+  paintMood();
+  const run = async (k, fn) => {
+    const m = moodGet(), last = m[k + 'Err'] || (m[k] && m[k].t) || 0;
+    if(moodBusy[k] || navigator.onLine === false || Date.now() - last < (m[k + 'Err'] ? MOOD_RETRY : MOOD_TTL)) return;
+    moodBusy[k] = true;
+    try{ moodSave(k, Object.assign(await fn(), { t:Date.now() })); moodSave(k + 'Err', 0); }catch(e){ moodSave(k + 'Err', Date.now()); }
+    moodBusy[k] = false;
+    paintMood();
+  };
+  run('crypto', moodFetchCrypto);
+  if(state.settings.twelveDataApiKey) run('stock', moodFetchStock);
 }
 function heatHtml(){ return tvFrame('stock-heatmap', { dataSource:heatSource, grouping:'sector', blockSize:'market_cap_basic', blockColor:'change', hasTopBar:false, isZoomEnabled:false, hasSymbolTooltip:true, isMonoSize:false }, 'Carte du marché', window.innerWidth < 760 ? 360 : 460); }
 document.addEventListener('click', e => {
@@ -15384,6 +15509,7 @@ document.addEventListener('click', e => {
   document.querySelectorAll('[data-heat]').forEach(b => b.classList.toggle('on', b.dataset.heat === heatSource));
   const box = document.getElementById('heatBox'); if(box) box.innerHTML = heatHtml();
 });
+setInterval(() => { if(document.visibilityState === 'visible') ensureMood(); }, 10 * 60 * 1000);   // relance selon l'âge du dernier relevé
 ['online', 'offline'].forEach(ev => window.addEventListener(ev, () => { if(currentView === 'home' && marketsPref() === 'on') renderHomeView(); }));
 // « À faire » : alertes, rapports publiés, objectifs de prix atteints, thèses à relire. Dans cet ordre (le plus pressé d'abord).
 function todoItems(){
@@ -15503,6 +15629,7 @@ function renderHomeDash(){
 }
 function bindHomeDash(main){
   bindSpace();
+  ensureMood();
   main.querySelectorAll('[data-go-portfolio]').forEach(b => b.addEventListener('click', goPortfolio));
 }
 function renderHomeView(){
@@ -16059,7 +16186,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 388;
+const APP_BUILD = 389;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
