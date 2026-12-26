@@ -4221,6 +4221,140 @@ body.side-wider .si-ind{ display:inline; }
 .bm-k{ width:18px; height:0; border-top:3px solid var(--blue); } .bm-k.b{ border-top:3px dashed #c9a24a; }
 .bm-line{ fill:none; stroke:var(--blue); stroke-width:2.6; stroke-linejoin:round; } .bm-line.b{ stroke:#c9a24a; stroke-dasharray:6 4; stroke-width:2.2; } .bm-zero{ stroke:var(--ink-soft); }
 .bm-tk{ border-top:2.5px dashed #c9a24a !important; }
+
+/* ============================================================
+   BARRE DE GAUCHE (build 394) : recherche dans ses analyses, groupes par statut, nom entier, score toujours visible
+   ============================================================ */
+.brand{ padding:18px 18px 12px; }
+.brand-mark{ width:40px; height:40px; flex-basis:40px; }
+.side-label{ padding:10px 8px 8px 10px; }
+.side-find{ position:sticky; top:-6px; z-index:5; margin:0 -12px 4px; padding:6px 12px 8px; background:var(--navy); }
+.side-find.hidden{ display:none; }
+.side-find label{ display:flex; align-items:center; gap:9px; height:38px; padding:0 11px; border:1px solid rgba(255,255,255,.13); border-radius:10px; background:rgba(255,255,255,.05); color:#8d9cbb; cursor:text; }
+.side-find label:focus-within{ border-color:var(--accent); background:rgba(255,255,255,.09); }
+.side-find input{ flex:1; min-width:0; border:0; outline:0; padding:0; background:none; color:#fff; font:inherit; font-size:13.5px; } .side-find input::placeholder{ color:#8d9cbb; } .side-find input::-webkit-search-cancel-button{ -webkit-appearance:none; }
+.side-find button{ border:0; padding:2px 5px; background:none; color:#8d9cbb; font:inherit; font-size:13px; cursor:pointer; } .side-find button:hover{ color:#fff; } .side-find button[hidden]{ display:none; }
+.side-grp{ width:100%; display:flex; align-items:center; gap:8px; margin-top:8px; padding:6px 8px 6px 10px; border:0; border-radius:8px; background:none; color:#a9b7d2; font:inherit; font-size:12.5px; font-weight:600; text-align:left; cursor:pointer; }
+.side-grp:first-child{ margin-top:0; } .side-grp:hover{ background:rgba(255,255,255,.05); color:#fff; }
+.side-grp i{ width:8px; height:8px; border-radius:50%; background:var(--gc); } .side-grp b{ margin-left:auto; font-weight:600; color:#7f8fae; font-variant-numeric:tabular-nums; }
+.side-grp svg{ transition:transform .2s; color:#7f8fae; } .side-grp[aria-expanded="false"] svg{ transform:rotate(-90deg); }
+.side-item{ position:relative; gap:10px; padding:7px 9px 7px 10px; }
+.side-item.active{ background:rgba(255,255,255,.12); } .side-item.active::before{ content:''; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:2px; background:var(--accent); }
+.si-ico{ width:34px; height:34px; flex-basis:34px; }
+.si-text{ flex:1 1 0; min-width:0; gap:3px; container-type:inline-size; } .sidebar .brand-name, .brand-tag{ white-space:nowrap; }
+.si-l2{ display:flex; align-items:center; gap:7px; min-width:0; } .si-l2 .si-sub{ flex:0 0 auto; min-width:0; font-size:11.5px; color:#93a2c0; } body.side-wider .si-l2 .si-sub{ flex-shrink:1; }
+/* Barre étroite : les cinq étoiles deviennent « ★ 4,5 » pour laisser la place au ticker et à la variation du jour */
+.si-st1{ display:none; font-size:11.5px; color:var(--star); white-space:nowrap; }
+@container (max-width:88px){ .si-stars{ display:none !important; } .si-st1{ display:inline; } .si-l2:has(.day-mv) .si-st1{ display:none; } }
+@container (max-width:140px){ .si-l2:has(.day-mv) .si-stars{ display:none !important; } }
+@container (min-width:89px) and (max-width:140px){ .si-l2:has(.day-mv) .si-st1{ display:inline; } }
+@container (max-width:204px){ .si-l2:has(.day-mv) .si-px{ display:none; } }
+.si-px{ display:none; font-size:12px; color:#c6d1e6; white-space:nowrap; } .si-l2 .day-mv{ margin-left:auto; font-size:12px; font-weight:600; white-space:nowrap; } .si-l2 .day-mv.up{ color:#5fd38a; } .si-l2 .day-mv.down{ color:#f58d85; }
+body.side-wide .si-px{ display:inline; }
+.side-item .si-ring-wrap{ display:inline-flex; }
+.side-item .del{ position:absolute; right:11px; top:50%; transform:translateY(-50%); width:26px; height:26px; display:flex; align-items:center; justify-content:center; padding:0; border-radius:50%; background:var(--navy-3); pointer-events:none; }
+@media (hover:hover){ .side-item:hover .del{ opacity:1; pointer-events:auto; } .side-item:hover .si-ring-wrap{ visibility:hidden; } .side-item .del:hover{ background:#7c2f34; color:#fff; } }
+/* Au doigt : la croix n'apparaît que sur l'analyse ouverte, jamais une zone de suppression invisible */
+@media (hover:none){ .side-item.active .del{ opacity:.8; pointer-events:auto; } .side-item.active .si-ring-wrap{ display:none; } }
+.sort-toggle{ margin-top:5px; padding-top:11px; border-top:1px solid rgba(255,255,255,.1); border-radius:0 0 7px 7px; }
+
+/* ============================================================
+   TÉLÉPHONE, VERSION COMPACTE (build 394) : marges réduites, pas de cadre dans le cadre, plus d'informations par écran
+   ============================================================ */
+@media (max-width:900px){
+  .sidebar{ width:min(330px, 88vw); } .si-px{ display:inline; }
+  .brand{ padding:14px 16px 8px; } .brand-mark{ width:34px; height:34px; flex-basis:34px; } .sidebar .brand-name{ font-size:18px; } .brand-tag{ display:none; }
+  .side-item{ padding-top:8px; padding-bottom:8px; }
+}
+@media (max-width:640px){
+  :root{ --tabbar:calc(54px + env(safe-area-inset-bottom, 0px)); --fs-body:13.5px; }
+  .topbar-nav{ padding-top:3px; padding-bottom:calc(3px + env(safe-area-inset-bottom, 0px)); } .main-nav-item, .main-nav-item:hover{ height:47px; gap:3px; } .main-nav-item .mn-ico svg{ width:19px; height:19px; }
+  .topbar{ padding:7px 12px; } .topbar .brand-name{ font-size:16.5px; } .menu-btn{ width:34px; height:34px; font-size:16px; }
+  .wrap{ padding-left:12px; padding-right:12px; } .page{ padding-top:14px; padding-bottom:36px; }
+  .btn{ padding:9px 14px; font-size:14px; } .btn-sm{ padding:7px 11px; font-size:13px; }
+  /* Les cases de saisie restent à 16px : en dessous, l'iPhone zoome toute la page quand on touche une case */
+  .content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .content select, .content textarea, .content [contenteditable="true"], .side-find input, .modal-box input, .modal-box textarea{ font-size:16px !important; }
+  /* En-têtes de page : titre et bouton sur la même ligne */
+  .space-head{ gap:8px 12px; margin-bottom:14px; align-items:center; flex-wrap:nowrap; } .space-head > div:first-child{ flex:1 1 auto; min-width:0; } .space-actions{ flex:0 1 auto; justify-content:flex-end; }
+  .space-head .btn{ padding:8px 11px; font-size:12.5px; white-space:nowrap; }
+  .kicker{ font-size:10.5px; letter-spacing:.06em; } .space-title{ font-size:24px; margin:3px 0 4px; } .space-sub{ font-size:13px; line-height:1.45; }
+  .day-chips{ gap:5px; } .day-chip{ font-size:12px; padding:3px 9px; }
+  .backup-remind, .mk-ask{ gap:9px; padding:11px 13px; margin:0 0 12px; } .backup-remind .br-t, .mk-ask p{ font-size:13px; line-height:1.45; } .mk-ask > div:first-child, .backup-remind .br-t{ flex-basis:100%; }
+  .mk-title{ font-size:20px; margin-top:24px; }
+  /* Chiffres clés : trois par ligne */
+  .space-kpis{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; } .dkpi{ padding:9px 10px; border-radius:11px; } .dkpi-l{ font-size:11.5px; line-height:1.25; } .dkpi-v{ font-size:19px; margin-top:3px; } .dkpi-sm{ font-size:15.5px; } .dkpi-unit{ font-size:11.5px; } .dkpi-s{ font-size:11px; line-height:1.3; margin-top:2px; }
+  /* Cartes */
+  .sgrid{ gap:10px; margin-top:12px; } .capital-card{ margin-top:10px; }
+  .scard{ padding:13px 12px; border-radius:13px; } .scard-h{ margin-bottom:9px; gap:4px 10px; } .scard-t{ font-size:17px; } .scard-s{ font-size:12px; } .s-note{ font-size:12px; line-height:1.45; margin-top:10px; } .s-empty{ font-size:13px; }
+  .buy-grid{ grid-template-columns:minmax(0,1fr); gap:0; } .buy-tile, .buy-tile.reached{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; padding:9px 0 9px 10px; border:0; border-left:3px solid var(--border-strong); border-top:1px solid var(--border); border-radius:0; background:none; } .buy-tile.reached{ border-left-color:var(--green); } .buy-tile:first-child{ border-top:0; } .buy-tile:hover{ transform:none; box-shadow:none; }
+  .buy-top{ grid-column:1; gap:9px; } .buy-top .home-co-sub, .buy-top small, .buy-top span span{ font-size:12px; } .buy-bot{ grid-column:2; grid-row:1; flex-direction:column; align-items:flex-end; gap:2px; } .buy-mid{ grid-column:1 / -1; padding-left:43px; gap:6px; } .buy-bot .ct-stars{ --ks:12px; } .buy-score b{ font-size:16px; } .buy-score{ font-size:11.5px; }
+  .pill{ font-size:12px; padding:3px 9px; }
+  .rec{ padding:10px 0; gap:9px; } .rec-title{ font-size:13.5px; } .rec-text{ font-size:12.5px; line-height:1.45; } .rec .btn, .rec-btns{ margin-left:0; } .rec-btns{ width:100%; padding-left:42px; }
+  .pipe{ gap:8px; } .pipe .pipe-col{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px; padding:8px; border-radius:11px; } .pipe-head, .pipe-empty{ grid-column:1 / -1; padding:0 3px 3px; } .pipe .pipe-item{ padding:5px 7px; } .pipe .mini-av{ width:22px; height:22px; flex-basis:22px; font-size:9px; } .pipe .pipe-name{ font-size:12px; } .pipe-score{ font-size:12px; }
+  .hbar-list{ gap:7px; } .hbar-name{ font-size:13px; }
+  .cap-grid, .cap-grid.cap-grid-5{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; } .cap-grid-5 .cap-tile:last-child{ grid-column:auto; } .cap-tile{ padding:9px 10px; }
+  /* Pastilles : une seule ligne qui défile sous le doigt */
+  .badge-filters, .home-table.pf-pos thead tr{ flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; margin-left:-12px; margin-right:-12px; padding:3px 12px; } .badge-filters::-webkit-scrollbar, .home-table.pf-pos thead tr::-webkit-scrollbar{ display:none; } .badge-filters > *, .home-table.pf-pos thead th{ flex:0 0 auto; }
+  .badge-filters .lr-chip{ padding:5px 11px; font-size:12.5px; } .home-table.pf-pos thead{ margin-bottom:4px; } .home-table.pf-pos thead th{ padding:5px 10px; }
+  /* Toutes vos analyses : décision et étoiles sous le nom, sans la ligne du secteur */
+  #companiesTableWrap .ht-sec{ display:none; } #companiesTableWrap tr{ padding-left:4px; padding-right:4px; } #companiesTableWrap tbody tr{ padding-top:7px; padding-bottom:7px; row-gap:4px; }
+  #companiesTableWrap .mini-av{ width:28px; height:28px; flex-basis:28px; } #companiesTableWrap .vchip{ font-size:12.5px; } #companiesTableWrap .vchip-lg{ font-size:14.5px; }
+  /* Vos positions : deux rangées de quatre valeurs */
+  .home-table.pf-pos tbody{ gap:0; } .home-table.pf-pos tbody tr{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px 8px; padding:11px 0; border:0; border-top:1px solid var(--border); border-radius:0; background:none; box-shadow:none; }
+  .home-table.pf-pos tbody td[class]{ grid-row:auto; grid-column:auto; font-size:13px; } .home-table.pf-pos tbody td.pf-c-co{ grid-row:1; grid-column:1 / span 3; } .home-table.pf-pos tbody td.pf-c-sc{ grid-row:1; grid-column:4; justify-self:end; }
+  .home-table.pf-pos .pf-c-res{ order:1; } .home-table.pf-pos .pf-c-val{ order:2; } .home-table.pf-pos .pf-c-cur{ order:3; } .home-table.pf-pos .pf-c-w{ order:4; } .home-table.pf-pos .pf-c-inv{ order:5; } .home-table.pf-pos .pf-c-qty{ order:6; } .home-table.pf-pos .pf-c-buy{ order:7; } .home-table.pf-pos .pf-c-dec{ order:8; }
+  .home-table.pf-pos .tc-l{ font-size:10.5px; margin-bottom:2px; letter-spacing:0; text-transform:none; } .home-table.pf-pos .pf-resbox{ padding:0; border:0; background:none; font-size:13px; } .home-table.pf-pos .mini-av{ width:32px; height:32px; flex-basis:32px; } .home-table.pf-pos .pf-c-dec .pill{ padding:2px 7px; font-size:11px; gap:4px; }
+  .pf-ring{ transform:scale(.84); transform-origin:right center; }
+  /* Fiche : en-tête */
+  .crumbs{ font-size:12.5px; margin-bottom:8px; } .chead{ padding:13px 12px; border-radius:14px; } .chead-top{ gap:10px 12px; } .chead-av{ width:50px; height:50px; flex-basis:50px; } input.company-name{ font-size:21px !important; padding-top:0; padding-bottom:0; } .chead-meta{ gap:5px; margin-top:4px; } .chead-meta > *{ font-size:12px; padding:2px 8px; }
+  .chead-side{ gap:6px; } .chead-side .btn{ padding:6px 10px; font-size:12.5px; margin-bottom:0; } .chead-side .btn svg{ width:13px; height:13px; } .company-dates{ font-size:11px; } .company-dates br{ display:none; } .company-dates{ display:flex; flex-wrap:wrap; gap:0 14px; font-family:var(--font-ui); } .kpi-s{ overflow-wrap:break-word; }
+  .kpis{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; margin-top:12px; } .kpis .kpi:nth-child(7){ grid-column:auto; } .kpi{ padding:9px 9px; border-radius:11px; } .kpi-l{ font-size:11.5px; white-space:normal; line-height:1.2; } .kpi-v{ font-size:clamp(13px, 23cqw, 21px); margin-top:3px; } .kpi-v small{ font-size:11px; } .kpi-s{ font-size:11px; line-height:1.3; margin-top:2px; } .kpi-stars{ --ks:12px; margin-top:4px; } .kpi-ring{ transform:scale(.8); margin:-5px; }
+  .snav{ margin:10px -12px 12px; padding:6px 12px; gap:6px; scrollbar-width:none; } .snav::-webkit-scrollbar{ display:none; } .snav button{ padding:6px 11px; font-size:12.5px; gap:6px; }
+  /* Fiche : sections */
+  .section{ margin-bottom:16px !important; border-radius:13px; scroll-margin-top:58px; } .section-title{ padding:10px 12px; gap:10px; flex-wrap:nowrap; } .section-num{ width:28px; height:28px; flex-basis:28px; font-size:13px; box-shadow:none; } .st-name{ font-size:18px; } .st-sub{ font-size:12px; margin-top:1px; line-height:1.3; } .sec-progress-bar{ width:44px; } .sec-progress{ font-size:11.5px; gap:6px; }
+  .section-body{ padding:14px 12px 16px; gap:14px; } .field-label{ font-size:13px; }
+  .field-label[data-tooltip]:after{ width:14px; height:14px; font-size:9.5px; }
+  .checklist{ gap:6px; } .checklist-item{ padding:7px 10px; font-size:13px; } .client-item textarea{ min-height:0; padding:9px 11px; }
+  .position-fields{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+  .alerts-block{ margin:0 12px 14px; }
+  /* Mode lecture : les panneaux deviennent des bandes séparées par un filet */
+  .lecture [id^="sec-"] > .section-body{ padding:0; gap:0; background:none; }
+  .lv-panel{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 10px; padding:13px 12px 15px; border:0; border-top:1px solid var(--border); border-radius:0; background:none; } .lv-panel:first-child{ border-top:0; }
+  .lv-panel:has(.duo-row, .ecart-slot, .country-picker, .dp){ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .lecture .lv-panel > .field-row:is([data-f="paysSiege"], [data-f="secteur"], [data-f="tailleCapi"], [data-f="nbEmployes"]){ grid-column:auto; } .lecture .lv-panel > .field-row:has(.founder-box){ grid-column:1 / -1; }
+  .lv-panel > .field-group{ font-size:14.5px; gap:8px; margin-bottom:-2px; } .lv-panel > .field-group::before{ height:14px; width:3px; }
+  .lecture .lv-panel > .field-row{ gap:3px; padding-left:8px; border-left-width:2px; } .lecture .lv-panel > .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid){ grid-column:1 / -1; }
+  .lecture .section-body .field-label{ font-size:12px; line-height:1.25; gap:5px; } .lecture .section-body .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid, .pie-wrap, #sharesViz, .ws-top, .checklist, .chart-image-wrap) > .field-label{ font-size:13px; }
+  .lecture .lv, .lecture .section-body :is(.computed, .value-suffix){ font-size:17px; letter-spacing:-.01em; } .lecture .lv.lv-word, .lecture .section-body .computed.lv-word, .lecture .section-body :is(.country-picker-display, .dp-btn, .cur-opt.active){ font-size:14.5px; }
+  .lecture .section-body :is(.value-with-suffix, .value-with-badge, .value-with-ecart, .value-with-note){ gap:3px 3px; } .lecture .section-body .scale-badge{ font-size:12px; gap:5px; margin:0; } .lecture .section-body .scale-badge::before{ width:7px; height:7px; } .lecture .section-body .ecart-text{ font-size:11.5px; } .lecture .lv-panel > .field-row > *{ flex:0 0 auto !important; } .lecture .checklist{ width:100%; } .lecture .buffett-count{ font-size:22px; }
+  .lecture [data-f="conviction"] .stars{ gap:2px; } .lecture [data-f="conviction"] :is(.star-slot, .star-empty, .star-empty svg, .star-fill svg){ width:16px; height:16px; } .lecture [data-f="conviction"] .star-fill{ height:16px; }
+  .val-marker-label{ font-size:11px; } .val-marker-label b{ font-size:12px; } .skv{ zoom:.78; } .alerts-block{ padding:12px 13px; } .alt-title{ font-size:16px; } .alt-form{ margin-top:8px; } .alt-form select{ flex:1 1 100%; }
+  .lecture .section-body .duo-item + .duo-item :is(.lv, .computed, .value-suffix), .lecture .section-body .duo-item + .duo-item .value-suffix{ font-size:13px; } .lecture .section-body .duo-item .duo-label{ font-size:11.5px; } .lecture .lv-panel > .field-row .duo-row{ gap:1px 10px; }
+  .lecture .section-body .rich-textarea{ font-size:14px !important; line-height:1.5; } .lecture .section-body .field-row.thesis-row .rich-textarea{ font-size:15px !important; line-height:1.55; } .lecture .section-body .field-row.thesis-row .field-label{ font-size:18px; } .lecture .section-body .lv-panel > .field-row.thesis-row{ padding:12px !important; }
+  .lecture .client-list{ gap:5px; } .lecture .client-item{ padding:3px 10px; } .lecture :is(.client-item, .pie-row, .notes-row, .custom) .lv{ font-size:13px; }
+  .lecture .div-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:11px 10px; margin-top:4px; } .lecture .div-cell :is(.lv, .computed), .lecture .section-body .div-cell .value-suffix{ font-size:15px; } .lecture .div-cell .duo-label{ font-size:11.5px; line-height:1.25; }
+  .lecture [data-f="moatDescription"] > .field-value{ display:flex; flex-direction:column-reverse; align-items:stretch; gap:6px; } .lecture [data-f="moatDescription"] .rich-textarea{ flex:0 0 auto; } .lecture .moat-row{ align-self:flex-start; } .lecture .moat-gauge{ width:86px; } .lecture .note10-box .lv{ font-size:19px; } .lecture .moat-note-box{ margin-top:-26px; } .lecture .moat-note-box .suffix{ font-size:12px; }
+  .pie-wrap{ gap:12px; flex-wrap:nowrap; align-items:center; } .pie-svg{ width:104px; height:104px; flex-basis:104px; } .lecture .pie-row{ padding-bottom:5px; } .pie-legend{ gap:6px; flex:1 1 0; }
+  .section-body:not(.lecture *) .pie-wrap{ flex-wrap:wrap; }
+  .shares-viz{ flex:1 1 100% !important; min-width:0; } .shares-viz .donut-svg{ width:92px; height:92px; flex-basis:92px; } .shares-viz .dn-wrap{ flex-wrap:nowrap; gap:12px; } .shares-viz .dn-legend{ flex:1 1 0; min-width:0; } .shares-viz .dn-row{ font-size:12.5px; grid-template-columns:auto minmax(0,1fr) auto; } .shares-viz .dn-lbl{ min-width:0; } .lecture .sh-owners{ flex:1 1 100%; flex-direction:row; gap:14px; margin-left:0; padding-left:0; border-left:0; } .lecture .sh-owners > .field-row{ flex:1 1 0 !important; min-width:0; } .lecture .sh-owners{ width:100%; flex:0 1 100% !important; }
+  .lecture .ws-cols{ grid-template-columns:repeat(3, minmax(0,1fr)); } .lecture .ws-col{ padding:9px 8px; } .lecture .ws-col + .ws-col{ border-top:0; border-left:1px solid var(--border); } .lecture .ws-col .computed{ font-size:14px; } .lecture .ws-lt :is(.lv, .value-suffix){ font-size:16px !important; } .ws-lt{ padding:12px; } .lecture .ws-lt-inputs{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .ws-chart-inner{ min-height:270px; } .ws-reco{ grid-template-columns:minmax(0,1fr) 150px; grid-template-areas:"title gauge" "label gauge" "sub gauge"; padding:11px 13px; text-align:left; } .ws-reco-label{ text-align:left !important; font-size:18px; }
+  .field-row .pev{ padding:12px 11px; } .rh-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px; } .rh-card{ padding:9px 10px 8px; border-radius:11px; } .rh-cv{ font-size:17px; } .rh-cv small{ margin-left:0; display:block; font-size:11px; } .rh-ct{ font-size:10.5px; } .rh-plot{ height:84px; } .rh-grid.rh-grid-one{ grid-template-columns:minmax(0,1fr); } .rh-grid > .rh-card:nth-child(3), .rh-grid > .rh-card:has(.rh-sleg){ grid-column:1 / -1; }
+  .valuation-summary-wrap{ padding:10px; } .valuation-summary{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; } .vs-chip{ padding:7px 7px; } .vs-label{ font-size:10px; letter-spacing:0; white-space:normal; line-height:1.2; } .vs-value{ font-size:13px; white-space:normal; overflow:visible; line-height:1.2; } .vs-value-sm{ font-size:12px; }
+  .rh-xl{ font-size:10px; } .rh-xl.sc:has(span:nth-child(7)) span:not(:nth-child(3n+1)){ display:none; } .rh-xl.sc:has(span:nth-child(7)) span:nth-child(3n+1){ display:inline; }
+  .pos-result{ flex-wrap:wrap; gap:0 7px; padding:5px 9px; font-size:14.5px; } .pos-result-p{ font-size:12.5px; }
+  .page:not(.lecture) .field-row:has(.checklist) > *{ flex:0 0 auto !important; } .page:not(.lecture) .checklist{ width:100%; } .duo-item{ max-width:100%; min-width:0; } .duo-item input{ max-width:100%; min-width:0; }
+  /* Saisie : les cases courtes deux par deux */
+  .page:not(.lecture) .section-body:has(> .field-row[data-span]){ grid-template-columns:repeat(2, minmax(0,1fr)); gap:13px 12px; }
+  .page:not(.lecture) .section-body > *{ grid-column:1 / -1; } .page:not(.lecture) .section-body > .field-row:is([data-span="3"], [data-span="4"], [data-span="6"], :not([data-span])):not(:has(.duo-row, .dp, .trio-row, .rich-textarea, .client-list, .pie-wrap, .checklist, .chart-image-wrap, .ws-top, .pev, #sharesViz, .div-grid, .moat-row, .founder-box)):not([data-f="nbEmployes"], [data-f="tailleCapi"]){ grid-column:auto; min-width:0; }
+  .insights-grid{ gap:10px; margin-bottom:10px; } .synthesis-box{ padding:12px; } .recap{ padding:14px; }
+  .lecture-note{ padding:9px 12px 12px; font-size:12.5px !important; }
+  /* Comparateur et Apprentissage */
+  .cmp-verdict{ padding:12px; } .cmp-vd-h{ font-size:18px; } .lr-chip{ font-size:12.5px; padding:5px 11px; }
+  .lr-hero{ padding:14px; gap:11px; } .lr-hero-ico{ width:36px; height:36px; } .lr-h1{ font-size:20px; } .lr-title{ font-size:23px; } .lr-content{ padding:6px 14px 0; }
+  .fiche-done{ padding:10px 17px; font-size:14px; }
+}
+@media (max-width:360px){ .lv-panel{ grid-template-columns:repeat(2, minmax(0,1fr)); } .space-kpis, .kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); } .valuation-summary{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
 </style>
 </head>
 <body>
@@ -4239,6 +4373,7 @@ body.side-wider .si-ind{ display:inline; }
     <div class="side-label"><span>Mes analyses</span><span class="side-label-right"><span id="sideCount"></span><button type="button" class="sort-btn" id="sortBtn" aria-label="Trier les analyses" aria-haspopup="true" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4M7 4L3.5 7.5M7 4l3.5 3.5"/><path d="M17 4v16M17 20l-3.5-3.5M17 20l3.5-3.5"/></svg></button></span>
       <div class="sort-menu hidden" id="sortMenu" role="menu"></div>
     </div>
+    <div class="side-find hidden" id="sideFind"><label><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input type="search" id="sideFindInput" placeholder="Filtrer mes analyses" aria-label="Filtrer mes analyses" autocomplete="off" spellcheck="false"><button type="button" id="sideFindX" aria-label="Effacer" hidden>✕</button></label></div>
     <div id="tabs"></div>
     <div id="recvTabs"></div>
   </div>
@@ -10704,7 +10839,7 @@ function sortMenuHtml(keys, curKey, curDir, columnHint){
 }
 function paintSortMenu(){
   const menu = document.getElementById('sortMenu');
-  if(menu) menu.innerHTML = sortMenuHtml(SORT_KEYS, state.settings.sortKey, state.settings.sortDir);
+  if(menu) menu.innerHTML = sortMenuHtml(SORT_KEYS, state.settings.sortKey, state.settings.sortDir) + `<button type="button" class="sort-opt sort-toggle" data-side-group role="menuitemcheckbox" aria-checked="${state.settings.sideGroup !== false}"><span class="sort-check">${state.settings.sideGroup !== false ? '&#10003;' : ''}</span>Regrouper par statut</button>`;
 }
 function paintTableSortMenu(){
   const menu = document.getElementById('tableSortMenu');
@@ -10759,9 +10894,11 @@ function toggleTableSortMenu(open){
   btn.setAttribute('aria-expanded', String(show));
 }
 function bindSortMenu(){
+  initSideFind();
   document.getElementById('sortBtn').addEventListener('click', e => { e.stopPropagation(); toggleSortMenu(); });
   document.getElementById('sortMenu').addEventListener('click', e => {
     e.stopPropagation();
+    if(e.target.closest('[data-side-group]')){ state.settings.sideGroup = state.settings.sideGroup === false; saveState(); renderTabs(); paintSortMenu(); return; }
     const o = e.target.closest('[data-sort-key],[data-sort-dir]');
     if(!o) return;
     setSidebarSort(o.dataset.sortKey || null, o.dataset.sortDir || null);
@@ -11800,6 +11937,34 @@ function renderRecvTabs(){
     box.appendChild(el);
   });
 }
+// Groupes de la barre de gauche : ce que l'on possède d'abord, puis ce que l'on veut acheter, puis ce que l'on surveille
+const SIDE_GROUPS = [{ k:'held', t:'Mes positions', c:'#5b8cf7' }, { k:'buy', t:'À acheter', c:'#4ccb7c' }, { k:'watch', t:'À surveiller', c:'#c9a24a' }, { k:'other', t:'Autres', c:'#7f8fae' }];
+function sideGroupOf(c){
+  if(isHeld(c)) return 'held';
+  const d = (c.fields.personnelle && c.fields.personnelle.decision) || '';
+  return d === 'Acheter' || d === 'Renforcer' ? 'buy' : (d === 'Surveiller' ? 'watch' : 'other');
+}
+function sideQuery(){ const i = document.getElementById('sideFindInput'); return i ? normName(i.value) : ''; }
+function sideMatch(c, q){
+  if(!q) return true;
+  const idn = c.fields.identite || {}, sec = idn.secteur || {};
+  return normName(c.name || '').includes(q) || normName(idn.ticker || '').startsWith(q) || (' ' + normName((sec.secteur || '') + ' ' + (sec.industrie || ''))).includes(' ' + q);
+}
+function sidePrice(c){
+  const p = num((c.fields.valorisation || {}).prixActuel), m = dayMove(c);
+  return (p === null ? '' : `<span class="si-px" data-i18n="off">${fmtMoney(p, c.currency)}</span>`) + (m ? dayPctHtml(m.p) : '');
+}
+function initSideFind(){
+  const i = document.getElementById('sideFindInput'), x = document.getElementById('sideFindX');
+  if(LANG === 'en'){ i.placeholder = 'Filter my analyses'; i.setAttribute('aria-label', i.placeholder); }
+  const paint = () => { x.hidden = !i.value; renderTabs(); };
+  i.addEventListener('input', paint);
+  x.addEventListener('click', e => { e.preventDefault(); i.value = ''; paint(); i.focus(); });
+  i.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ i.value = ''; paint(); i.blur(); }
+    else if(e.key === 'Enter'){ const f = document.querySelector('#tabs .side-item'); if(f){ i.value = ''; x.hidden = true; i.blur(); f.click(); } }
+  });
+}
 function renderTabs(){
   refreshNotifBadge();
   renderRecvTabs();
@@ -11818,7 +11983,27 @@ function renderTabs(){
     }
     list.innerHTML = `<div class="side-empty">Toutes vos analyses sont archivées.</div>`;
   }
-  sortedForSidebar().forEach(c => {
+  // Filtre et groupes (build 394) : la case n'apparaît qu'à partir de 6 analyses ; chaque groupe se replie (choix mémorisé), sauf pendant une recherche
+  const find = document.getElementById('sideFind'), few = state.companies.length < 6;
+  find.classList.toggle('hidden', few);
+  const q = few ? '' : sideQuery();
+  const shown = sortedForSidebar().filter(c => sideMatch(c, q));
+  const grouped = state.settings.sideGroup !== false && liveCompanies().length > 0;
+  const groups = grouped ? SIDE_GROUPS.map(g => ({ g, l:shown.filter(c => sideGroupOf(c) === g.k) })).filter(x => x.l.length) : [{ g:null, l:shown }];
+  if(q && !shown.length && !archivedCompanies().some(c => sideMatch(c, q))) list.innerHTML = `<div class="side-empty">Aucune de vos analyses ne correspond.<br><button type="button" class="link-btn" id="sideFindGlobal">Chercher cette entreprise</button></div>`;
+  const fg = document.getElementById('sideFindGlobal');
+  if(fg) fg.onclick = e => { e.stopPropagation(); const v = document.getElementById('sideFindInput').value; closeMenu(); openGlobalSearch(); const i = document.querySelector('#globalSearchModal input'); if(i){ i.value = v; i.dispatchEvent(new Event('input', { bubbles:true })); } };
+  groups.forEach(({ g, l }) => {
+  if(g){
+    const open = !!q || !(state.settings.sideFold || {})[g.k];
+    const h = document.createElement('button');
+    h.type = 'button'; h.className = 'side-grp'; h.style.setProperty('--gc', g.c); h.setAttribute('aria-expanded', String(open));
+    h.innerHTML = `<i></i><span>${g.t}</span><b>${l.length}</b><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+    h.onclick = () => { state.settings.sideFold = Object.assign({}, state.settings.sideFold, { [g.k]: open }); saveState(); renderTabs(); };
+    list.appendChild(h);
+    if(!open) return;
+  }
+  l.forEach(c => {
     const ticker = (c.fields.identite && c.fields.identite.ticker) || '';
     const conviction = parseFloat(c.fields.personnelle && c.fields.personnelle.conviction) || 0;
     const el = document.createElement('div');
@@ -11827,18 +12012,19 @@ function renderTabs(){
     const av = avatarInner(c);
     el.innerHTML = `<span class="si-ico${av.cls}">${av.html}</span>
       <span class="si-text">
-        <span class="si-line1"><span class="si-name">${escapeHtml(c.name || 'Sans nom')}</span>${reportFlagHtml(c)}${alertFlagHtml(c)}${conviction ? starsRowHtml(conviction, 'si-stars') : ''}</span>
-        ${(() => { const sc = (c.fields.identite && c.fields.identite.secteur) || {}; const ind = String(sc.industrie || sc.secteur || '').trim(); return (ticker || ind) ? `<span class="si-sub">${escapeHtml(ticker)}${ind ? `<span class="si-ind">${ticker ? ' · ' : ''}${escapeHtml(ind)}</span>` : ''}</span>` : ''; })()}
+        <span class="si-line1"><span class="si-name">${escapeHtml(c.name || 'Sans nom')}</span>${reportFlagHtml(c)}${alertFlagHtml(c)}</span>
+        <span class="si-l2">${(() => { const sc = (c.fields.identite && c.fields.identite.secteur) || {}; const ind = String(sc.industrie || sc.secteur || '').trim(); return (ticker || ind) ? `<span class="si-sub">${escapeHtml(ticker)}${ind ? `<span class="si-ind">${ticker ? ' · ' : ''}${escapeHtml(ind)}</span>` : ''}</span>` : ''; })()}${conviction ? starsRowHtml(conviction, 'si-stars') + `<span class="si-st1" data-i18n="off">★ ${fmtNum(conviction, 1)}</span>` : ''}${sidePrice(c)}</span>
       </span>
       ${(() => { const si = computeScoreInfo(c); return si.score === null ? '' : `<span class="si-ring-wrap">${scoreRingHtml(si.score, si.provisional, 30, true)}</span>`; })()}
       <span class="del" title="Supprimer">✕</span>`;
     el.querySelector('.del').onclick = (e) => deleteCompany(c.id, e);
     list.appendChild(el);
   });
+  });
   // Analyses archivées : un groupe replié sous la liste (le choix ouvert / fermé est mémorisé), pour les revoir ou les désarchiver
-  const arch = archivedCompanies();
+  const arch = archivedCompanies().filter(c => sideMatch(c, q));
   if(arch.length){
-    const open = !!state.settings.sideArchOpen || (currentView === 'company' && arch.some(c => c.id === state.activeId));
+    const open = !!q || !!state.settings.sideArchOpen || (currentView === 'company' && arch.some(c => c.id === state.activeId));
     const box = document.createElement('div');
     box.className = 'side-arch' + (open ? ' open' : '');
     box.innerHTML = `<button type="button" class="side-arch-h" aria-expanded="${open}"><span class="side-arch-t">Archivées</span><span class="side-arch-n">${arch.length}</span><svg class="side-arch-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`
@@ -16545,7 +16731,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 393;
+const APP_BUILD = 394;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.

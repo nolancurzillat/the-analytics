@@ -2945,4 +2945,11 @@ const I18N_EN = {
   "Compare votre portefeuille à un fonds coté dans la même devise ({0}), hors frais. Les jours d'achat ou de vente sont neutralisés. Sur une courte période, l'écart ne dit presque rien : il devient parlant après plusieurs années.": "Compares your portfolio with a fund listed in the same currency ({0}), before fees. Days with a purchase or sale are neutralised. Over a short period the gap says almost nothing: it becomes meaningful after several years.",
   "26 décembre 2026": "26 December 2026",
   "<strong>Twelve Data</strong> (prix actuels en dollars, cours des indices) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.": "<strong>Twelve Data</strong> (current prices in dollars, index prices) and <strong>Alpha Vantage</strong> (delayed prices in euros): receive the stock's ticker and your API key, if you have entered one. Twelve Data also receives the text you type in the company search.",
+  "Filtrer mes analyses": "Filter my analyses",
+  "Effacer": "Clear",
+  "Mes positions": "My positions",
+  "À acheter": "To buy",
+  "Regrouper par statut": "Group by status",
+  "Aucune de vos analyses ne correspond.": "None of your analyses match.",
+  "Chercher cette entreprise": "Search for this company",
 };
