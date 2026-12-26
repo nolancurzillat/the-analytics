@@ -4108,59 +4108,95 @@ body.side-wider .si-ind{ display:inline; }
 .fiche-done:hover{ background:var(--accent-hover); }
 .lecture .lv-hide, .lecture .lv-none{ display:none !important; }
 .lecture #companyCurrencyToggle, .lecture .av-edit, .lecture .position-toggle, .lecture .snav-off,
-.lecture .section-body :is(.add-field-btn, .add-client-btn, .field-remove, .gc-toggle, .gc-box, .founder-diff-btn, .buffett-reset-btn, .thesis-actions, .thesis-sub, .upd-dot, .rh-pencil, .chart-image-remove, .client-handle, .dp-hint, .dp-chev, .dp-list, .country-picker-list, .ws-reco-hint, .ws-lt-note, .cur-opt:not(.active), .dm:not(.on)),
+.lecture .section-body :is(.add-field-btn, .add-client-btn, .field-remove, .gc-toggle, .gc-box, .founder-diff-btn, .buffett-reset-btn, .thesis-actions, .thesis-sub, .upd-dot, .rh-pencil, .chart-image-remove, .client-handle, .dp-hint, .dp-chev, .dp-list, .country-picker-list, .ws-reco-hint, .ws-lt-note, .cur-opt:not(.active)),
 .lecture .section-body > .add-field-btn{ display:none !important; }
 .lecture [id^="sec-"] > .section-body :is(input:not([type="checkbox"]), textarea, select),
 .lecture #position-card > .section-body input{ display:none !important; }
-.lecture [id^="sec-"] > .section-body{ display:flex; flex-wrap:wrap; align-items:stretch; gap:12px; }
-.lecture .field-group{ flex:1 1 100%; margin-top:14px; }
-.lecture .field-group:first-child{ margin-top:0; }
-.lecture .section-body .field-row{ flex:1 1 215px; gap:6px; padding:14px 16px; border:1px solid var(--border); border-radius:12px; background:var(--field); }
-.lecture [id^="sec-"] > .section-body > *:not(.field-row):not(.field-group):not(.lv-hide){ flex:1 1 100%; }
-.lecture .section-body .field-row:has(> .field-value > .rich-textarea), .lecture .section-body .field-row:has(.client-list){ flex:1 1 390px; }
-.lecture .section-body .field-row:has(.div-grid, .duo-item-country){ flex:1 1 390px; }
-.lecture .section-body .field-row:has(:is(.moat-row, .pie-wrap, .checklist, .chart-image-wrap, .ws-top, .trio-row, .pev)), .lecture .section-body .field-row.thesis-row{ flex:1 1 100%; }
-.lecture .section-body .field-row:has(> .pev){ padding:0; border:0; background:none; }
-.lecture .section-body .field-label{ font-size:13px; font-weight:600; color:var(--ink-soft); }
-.lecture .section-body .field-row.thesis-row .field-label{ font-size:22px; color:#a8780a; }
+/* Refonte (build 392) : un panneau par groupe, chiffres alignés sur une même grille, sans case dans la case ; la couleur du barème est un filet à gauche + un mot */
+.lecture [id^="sec-"]{ margin-bottom:34px; }
+.lecture [id^="sec-"] > .section-body{ display:flex; flex-direction:column; align-items:stretch; gap:16px; padding:20px; background:color-mix(in srgb, var(--bg) 55%, var(--card)); }
+.lecture .section-title .sec-progress{ display:none; }
+.lv-panel{ display:grid; grid-template-columns:repeat(auto-fill, minmax(205px, 1fr)); gap:28px 26px; align-items:start; padding:22px 26px 28px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.lv-panel > .field-group{ margin:0 0 -4px; font-size:17px; font-weight:700; letter-spacing:-.005em; text-transform:none; color:var(--ink); gap:11px; }
+.lv-panel > .field-group::before{ content:''; width:4px; height:18px; border-radius:2px; background:var(--sec-c); }
+.lv-panel > .field-group::after{ display:none; }
+.lv-panel > *{ grid-column:1 / -1; }
+.lecture .lv-panel > .field-row{ grid-column:auto; display:flex; flex-direction:column; gap:7px; min-width:0; padding:1px 0 1px 15px; border:0; border-left:3px solid var(--tc, var(--border)); border-radius:0; background:none; }
+.lecture .lv-panel > .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid){ grid-column:span 2; padding-left:0; border-left:0; }
+.lecture .lv-panel > .field-row:has(:is(.moat-row, .pie-wrap, .checklist, .chart-image-wrap, .ws-top, .trio-row, .pev, #sharesViz)), .lecture .lv-panel > .field-row.thesis-row, .lecture .lv-panel > .field-row:only-of-type:has(> .field-value > .rich-textarea){ grid-column:1 / -1; padding-left:0; border-left:0; }
+.lecture .section-body .field-label{ font-size:14px; font-weight:500; color:var(--ink-soft); line-height:1.35; }
+.lecture .section-body .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid, .pie-wrap, #sharesViz, .ws-top, .checklist, .chart-image-wrap) > .field-label{ font-size:15.5px; font-weight:700; color:var(--ink); }
+@media (hover:hover){ .lecture .section-body .field-label[data-tooltip]:after{ opacity:0; transition:opacity .15s; } .lecture .section-body .field-row:hover > .field-label[data-tooltip]:after{ opacity:1; } }
+.lecture .lv, .lecture .section-body .computed{ font-size:25px; font-weight:700; line-height:1.2; letter-spacing:-.015em; color:var(--ink); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.lecture .section-body .computed{ background:none; padding:0; min-width:0; }
+.lecture .lv.lv-word, .lecture .section-body .computed.lv-word, .lecture .section-body :is(.country-picker-display, .dp-btn, .cur-opt.active){ font-size:19px; font-weight:650; letter-spacing:0; line-height:1.3; }
+.lecture :is(.client-item, .pie-row, .notes-row, .custom) .lv{ font-size:16px; font-weight:500; letter-spacing:0; line-height:1.5; }
+.lecture .section-body .value-suffix{ font-size:25px; font-weight:700; letter-spacing:-.015em; margin-left:0; align-self:baseline; }
+.lecture .section-body :is(.value-with-suffix, .value-with-badge, .value-with-ecart, .value-with-note){ display:flex; flex-wrap:wrap; align-items:baseline; gap:7px 5px; }
+.lecture .section-body .computed.lv-word, .lecture .ecart-text{ white-space:normal; } .lecture .section-body .duo-item .computed{ white-space:nowrap; } .lecture .ecart-slot{ min-width:0; }
+/* CAGR en grand, total en second plan */
+.lecture .lv-panel > .field-row .duo-row{ display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 16px; }
+.lecture .section-body .duo-item{ display:inline-flex; align-items:baseline; gap:6px; flex:0 1 auto; min-width:0; }
+.lecture .section-body .duo-item + .duo-item :is(.lv, .computed){ font-size:16px; font-weight:600; letter-spacing:0; }
+.lecture .section-body .duo-item + .duo-item .value-suffix{ font-size:16px; font-weight:600; margin-left:-2px; }
+.lecture .section-body .duo-item .duo-label{ font-size:13.5px; color:var(--ink-soft); }
+/* Appréciation en toutes lettres : fond teinté, texte plein contraste, pastille de couleur */
+.lecture .section-body .scale-badge{ flex:0 0 100%; width:auto; height:auto; margin:1px 0 0; padding:0; border:0; box-shadow:none; background:none !important; border-radius:0; display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; color:var(--ink); opacity:1; }
+.lecture .section-body .scale-badge::before{ content:''; width:9px; height:9px; border-radius:50%; background:var(--tc, var(--border)); }
+.lecture .section-body .scale-badge-empty{ display:none; }
+/* Textes */
+.lecture .section-body .rich-textarea, .lecture .section-body .field-row.thesis-row .rich-textarea{ min-height:0; padding:0; border:0; background:none; box-shadow:none; cursor:auto; font-size:16.5px; line-height:1.72; max-width:78ch; }
+.lecture .section-body .lv-panel > .field-row.thesis-row{ grid-column:1 / -1 !important; margin:0; padding:22px 26px 24px !important; border:1px solid color-mix(in srgb, #f0b400 55%, var(--border)) !important; border-left:5px solid #f0b400 !important; border-radius:12px; background:color-mix(in srgb, #f0b400 6%, var(--card)); }
+.lecture .section-body .field-row.thesis-row .field-label{ font-size:23px; font-weight:700; color:#a8780a; }
 :root[data-theme="dark"] .lecture .section-body .field-row.thesis-row .field-label{ color:#f2c230; }
-.lecture .field-row.thesis-row{ border-color:#f0b400; }
-.lecture .lv{ font-size:19px; font-weight:650; line-height:1.35; color:var(--ink); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
-.lecture .lv.lv-long, .lecture :is(.client-item, .pie-row, .notes-row, .custom) .lv{ font-size:15px; font-weight:500; }
-.lecture .section-body .value-suffix{ font-size:16px; margin-left:4px; }
-.lecture .section-body :is(.value-with-suffix, .value-with-badge, .value-with-ecart, .value-with-note, .duo-row){ align-items:baseline; }
-.lecture .section-body .value-with-badge .value-suffix{ margin-left:-8px; }
-.lecture .section-body .duo-item{ align-items:baseline; gap:6px; }
-.lecture .section-body .duo-item .value-suffix{ margin-left:-3px; } .lecture .section-body .value-with-badge{ flex-wrap:wrap; }
-.lecture .section-body .computed{ background:none; padding:0; min-width:0; color:var(--ink); font-size:19px; font-weight:650; }
-.lecture .section-body .rich-textarea, .lecture .section-body .field-row.thesis-row .rich-textarea{ min-height:0; padding:0; border:0; background:none; box-shadow:none; cursor:auto; font-size:15.5px; line-height:1.65; }
-.lecture .section-body .field-row.thesis-row .rich-textarea{ font-size:17px; }
-.lecture .section-body .country-picker-display, .lecture .dp-btn{ border:0 !important; background:none; padding:0; min-height:0; min-width:0; width:auto; cursor:default; font-size:18px; font-weight:650; box-shadow:none; }
+.lecture .section-body .field-row.thesis-row .rich-textarea{ font-size:18px; line-height:1.75; max-width:none; }
+.lecture [data-f="pointsForts"], .lecture [data-f="pointsFaibles"]{ --pc:var(--green); }
+.lecture [data-f="pointsFaibles"]{ --pc:var(--red); }
+.lecture .lv-panel > :is([data-f="pointsForts"], [data-f="pointsFaibles"]){ padding:0 0 0 18px !important; border-left:4px solid var(--pc) !important; }
+/* MOAT : la note à gauche, le texte à droite */
+.lecture [data-f="moatDescription"] > .field-value{ display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:26px; }
+.lecture [data-f="moatDescription"] .rich-textarea{ flex:1 1 0; }
+.lecture .moat-row{ flex-direction:column-reverse; gap:6px; margin:0; flex:0 0 auto; }
+.lecture .moat-gauge{ width:112px; height:auto; }
+.lecture .note10-box{ align-items:baseline; } .lecture .moat-note-box{ border:0; padding:0; background:none; margin-top:-34px; } .lecture .note10-box .lv{ font-size:28px; }
+/* Listes, dividende, répartition */
+.lecture .client-list{ display:flex; flex-direction:row; flex-wrap:wrap; gap:8px; max-width:none; }
+.lecture .client-item{ align-items:center; padding:6px 14px; border:1px solid var(--border); border-radius:999px; background:var(--field); width:auto; max-width:100%; } .lecture .client-grip{ display:none; } .lecture .client-item .lv{ font-size:15px; }
+.lecture .div-grid{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:20px 22px; margin-top:12px; } .lecture .div-cell{ gap:4px; } .lecture .div-cell :is(.lv, .computed){ font-size:20px; } .lecture .div-cell .duo-label{ font-size:13.5px; color:var(--ink-soft); } .lecture .section-body .div-cell .value-suffix{ font-size:20px; } .lecture .div-growth-row{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; } .lecture .div-cagr{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; flex:1 1 auto; white-space:nowrap; }
+.lecture .pie-row{ align-items:baseline; padding-bottom:9px; border-bottom:1px solid var(--border); } .lecture .pie-row:last-of-type{ border-bottom:0; } .lecture .pie-row .lv + .lv, .lecture .pie-row input + .lv{ margin-left:auto; font-weight:700; }
+.lecture .section-body .country-picker-display, .lecture .dp-btn{ border:0 !important; background:none; padding:0; min-height:0; min-width:0; width:auto; cursor:default; box-shadow:none; }
 .lecture .country-picker-display:after{ display:none; }
 .lecture .section-body .currency-toggle{ border:0; }
-.lecture .section-body .cur-opt.active{ background:none; color:var(--ink); padding:0; font-size:17px; font-weight:650; border:0; cursor:default; }
-.lecture .section-body :is(.star-slot, .checklist-item, .ws-gauge, .client-grip, .dm){ cursor:default; pointer-events:none; }
-.lecture .client-list{ gap:6px; } .lecture .client-item{ align-items:baseline; } .lecture .client-grip{ padding:0; margin:0; }
+.lecture .section-body .cur-opt.active{ background:none; color:var(--ink); padding:0; border:0; cursor:default; }
+.lecture .section-body :is(.star-slot, .checklist-item, .ws-gauge, .client-grip){ cursor:default; pointer-events:none; }
 .lecture .founder-box{ border:0; background:none; padding:0; }
-.lecture .note10-box{ align-items:baseline; } .lecture .note10-box .lv{ font-size:22px; }
-.lecture .pie-row{ align-items:baseline; } .lecture .pie-row .lv + .lv, .lecture .pie-row input + .lv{ margin-left:auto; }
-.lecture .ws-reco .lv{ color:inherit; font-size:inherit; }
-.lecture .price-auto-row{ font-size:12.5px; }
-.lecture #position-card .field-row{ padding:14px 16px; }
-.lecture .lecture-note{ flex:1 1 100%; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; margin-top:4px; font-size:13.5px; color:var(--ink-soft); }
+.lecture .lv-panel > .field-row[data-span="12"]:has(> .field-value > .rich-textarea), .lecture .lv-panel > [data-f="conclusionValorisation"]{ grid-column:1 / -1 !important; }
+.lecture .ws-col > *{ min-width:0; } .lecture .ws-col .computed{ font-size:17px; overflow-wrap:normal; white-space:nowrap; } .lecture .ws-col div:has(> .scale-badge){ display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 6px; }
+.lecture .ws-lt :is(.lv, .value-suffix){ font-size:21px !important; } .lecture .sh-own-in{ gap:5px; align-items:baseline; }
+.lecture .vs-value{ font-family:var(--font-ui); font-weight:700; }
+:root[data-theme="dark"] .lecture .skv-tg{ color:#62cf78; } :root[data-theme="dark"] .lecture .skv-tr{ color:#ff8076; }
+.lecture .ws-reco .lv{ color:inherit; font-size:inherit; letter-spacing:0; }
+.lecture .price-auto-row{ margin-top:2px; font-size:13px; } .lecture .price-auto-row:has(#priceGuideLink:not([style*="none"])){ display:none; }
+.lecture .field-row:has(> .field-value > .pev){ padding:0; }
+.lecture #position-card .field-row{ padding:1px 0 1px 15px; border-left:3px solid var(--border); }
+.lecture .lecture-note{ display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; font-size:14px; color:var(--ink-soft); }
 .lecture .company-name[readonly]{ border-color:transparent !important; background:none !important; box-shadow:none !important; cursor:default; }
+.lecture .sh-owners .field-row.sh-own{ flex:0 0 auto; padding:0; border:0; background:none; }
 @media (max-width:640px){
-  .lecture .section-body .field-row{ flex:1 1 140px; padding:12px 13px; }
-  .lecture .section-body .field-row:has(> .field-value > .rich-textarea), .lecture .section-body .field-row:has(.client-list), .lecture .section-body .field-row:has(.div-grid, .duo-item-country){ flex:1 1 100%; }
-  .lecture .lv, .lecture .section-body .computed{ font-size:17px; }
-  .lecture .sec-progress{ display:none; }
+  .lecture [id^="sec-"] > .section-body{ padding:12px; gap:12px; }
+  .lv-panel{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px 14px; padding:18px 16px 22px; }
+  .lecture .lv-panel > .field-row{ padding-left:11px; }
+  .lecture .lv, .lecture .section-body :is(.computed, .value-suffix){ font-size:21px; } .lecture .lv.lv-word, .lecture .section-body .computed.lv-word{ font-size:17px; }
+  .lecture .section-body .lv-panel > .field-row.thesis-row{ padding:18px !important; } .lecture .section-body .field-row.thesis-row .rich-textarea{ font-size:17px; }
+  .lecture [data-f="moatDescription"] > .field-value{ flex-direction:column-reverse; align-items:flex-start; gap:12px; }
+  .lecture .lv-panel > .field-row:has(.founder-box), .lecture .lv-panel > [data-f="paysSiege"], .lecture .lv-panel > [data-f="secteur"], .lecture .lv-panel > :is([data-f="tailleCapi"], [data-f="nbEmployes"]){ grid-column:1 / -1; }
+  .lecture .shares-row{ flex-wrap:wrap; gap:20px; } .lecture .sh-owners{ margin-left:0; padding-left:0; border-left:0; }
+  .lecture .shares-viz, .lecture .shares-viz .dn-legend{ flex:1 1 100%; min-width:0; } .lecture .shares-viz .sh-donut{ flex-wrap:wrap; gap:16px; } .lecture .shares-viz .dn-row{ grid-template-columns:14px minmax(0,1fr) auto; font-size:13.5px; }
   .sec-edit{ margin-left:0; padding:7px 9px; } .sec-edit span{ display:none; }
 }
 
 .chead-side{ flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-items:center; max-width:370px; } .chead-side .company-dates{ flex:1 1 100%; }
 .lecture .section-body :is(.founder-remove, [data-div-notes]){ display:none !important; }
-.lecture .sh-owners .field-row.sh-own{ flex:0 0 auto; padding:0; border:0; background:none; }
-.lecture .section-body .value-suffix{ align-self:baseline; }
 /* ---------- Barre d'onglets en bas sur téléphone et tablette (2026-12-26) : les MÊMES boutons que ceux du haut ---------- */
 @media (max-width:900px){
   :root{ --tabbar:calc(60px + env(safe-area-inset-bottom, 0px)); }
@@ -4177,35 +4213,6 @@ body.side-wider .si-ind{ display:inline; }
 }
 @media (max-width:360px){ .main-nav-item{ font-size:10px; } }
 @media print{ .topbar-nav, .fiche-done{ display:none !important; } }
-
-/* ---------- Récupérer les chiffres ---------- */
-.modal-box.fund-box{ width:720px; max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); overflow-y:auto; }
-.fund-p{ margin:0 0 12px; font-size:15px; line-height:1.55; }
-.fund-warn{ margin:0 0 12px; padding:10px 14px; border-left:3px solid #f2994a; border-radius:8px; background:var(--field); font-size:14px; line-height:1.5; }
-.fund-bar{ height:8px; border-radius:4px; background:var(--border); overflow:hidden; } .fund-bar i{ display:block; width:4%; height:100%; background:var(--accent); transition:width .3s; }
-.fund-list{ border:1px solid var(--border); border-radius:12px; padding:4px 14px 8px; max-height:52vh; overflow-y:auto; }
-.fund-g{ margin:14px 0 4px; font-size:13px; font-weight:700; color:var(--ink); border-left:3px solid var(--sec-c); padding-left:9px; }
-.fund-r{ display:grid; grid-template-columns:20px minmax(0,1.5fr) minmax(0,1fr) 16px minmax(0,1fr); gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--border); font-size:14.5px; cursor:pointer; }
-.fund-g + .fund-r{ border-top:0; }
-.modal-box .fund-r input{ width:18px; height:18px; margin:0; accent-color:var(--accent); }
-.fund-l small{ color:var(--ink-soft); font-size:12.5px; } .fund-old{ color:var(--ink-soft); } .fund-arr{ color:var(--ink-soft); }
-.fund-r:not(:has(input:checked)) .fund-new{ opacity:.5; }
-.modal-actions button:disabled{ opacity:.5; cursor:default; }
-@media (max-width:640px){ .modal-box.fund-box{ padding:20px 16px; } .fund-r{ grid-template-columns:20px minmax(0,1fr) 14px minmax(0,1fr); gap:3px 8px; } .fund-r input{ grid-row:1 / 3; } .fund-l{ grid-column:2 / -1; font-weight:600; } .fund-box .modal-actions{ flex-wrap:wrap; } }
-
-/* ---------- Calendrier des dividendes ---------- */
-.dm-row{ display:flex; flex-wrap:wrap; gap:6px; }
-.dm{ min-width:46px; padding:6px 8px; border:1px solid var(--border-strong); border-radius:8px; background:var(--card); color:var(--ink-soft); font:inherit; font-size:13px; cursor:pointer; }
-.dm:hover{ color:var(--ink); } .dm.on{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
-.dc-tot{ font-size:15px; margin-bottom:14px; } .dc-tot b{ font-size:20px; } .dc-tot span{ color:var(--ink-soft); }
-.dc-wrap{ display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:10px; }
-.dc-col{ display:grid; grid-template-rows:22px 130px 22px; text-align:center; }
-.dc-col b{ font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; } .dc-col i{ align-self:end; justify-self:center; width:min(44px, 78%); min-height:4px; border-radius:6px 6px 0 0; background:var(--accent); }
-.dc-col.none i{ height:2px !important; min-height:0; background:var(--border-strong); border-radius:2px; } .dc-col span{ font-size:12.5px; color:var(--ink-soft); padding-top:5px; border-top:1px solid var(--border); }
-.dc-next{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin-top:18px; }
-.dc-n{ display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--field); } .dc-n span{ font-size:13px; color:var(--ink-soft); } .dc-n b{ font-size:19px; } .dc-n small{ font-size:13px; color:var(--ink-soft); }
-.dc-miss{ margin-top:18px; } .dc-miss-t{ font-weight:600; margin-bottom:6px; } .dc-m{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 0; border-top:1px solid var(--border); } .dc-m > b{ flex:0 1 170px; font-size:14.5px; }
-@media (max-width:640px){ .dc-wrap{ gap:4px; } .dc-col b{ font-size:11px; } .dc-col span{ font-size:11px; } .dc-next{ grid-template-columns:1fr; } .dc-m > b{ flex:1 1 150px; } }
 
 /* ---------- Face à un indice ---------- */
 .pf-hist-tip[hidden], .pf-hist-cursor[hidden]{ display:none; }
@@ -4305,9 +4312,6 @@ body.side-wider .si-ind{ display:inline; }
   <div class="modal-box trade-box" id="tradeBox"></div>
 </div>
 
-<div class="modal-overlay hidden" id="fundModal">
-  <div class="modal-box fund-box" id="fundBox" role="dialog" aria-modal="true" aria-label="Récupérer les chiffres"></div>
-</div>
 
 <div class="modal-overlay hidden" id="installModal">
   <div class="modal-box guide-box" id="installBox"></div>
@@ -6055,7 +6059,7 @@ function migrateCompany(c){
     idn.politiqueDividende = { mode:'', dividendeAction:'', frequence:'', payout:'', croissance:'', securite:'', notes:'' };
   }
   delete idn.politiqueDividende.annees;
-  ['mode','dividendeAction','frequence','payout','croissance','securite','notes','notesHidden','mois'].forEach(k => {
+  ['mode','dividendeAction','frequence','payout','croissance','securite','notes','notesHidden'].forEach(k => {
     const v = idn.politiqueDividende[k];
     idn.politiqueDividende[k] = (typeof v === 'string') ? v : (typeof v === 'number' ? String(v) : '');
   });
@@ -8922,7 +8926,7 @@ function buildWallStreetChart(c){
   });
 
   const allRays = [{ key:'actuel', label:'Actuel', price:data.price, color:accent, solid:true }]
-    .concat(rays.map(r => ({ key:r.key, label:r.label, price:r.price, color:wallStreetColor(r.pct), pctText:wsFmtPct(r.pct) })));
+    .concat(rays.map(r => ({ key:r.key, label:r.label, price:r.price, color:TOOLTIP_TIER_COLORS[wallStreetTier(r.pct)] || wallStreetColor(r.pct), pctText:wsFmtPct(r.pct) })));
 
   // bandes triangulaires transparentes entre rayons consécutifs (tous partent du même point de départ)
   const byPrice = allRays.slice().sort((a, b) => a.price - b.price);
@@ -13920,7 +13924,6 @@ const LEARN_CHAPTERS = [
       ]),
       LH(`Le prix automatique`),
       LP(`Pour éviter de ressaisir le cours chaque jour, l'application peut le récupérer toute seule via des services gratuits. Il faut créer un compte gratuit une seule fois, et coller sa clé dans les Préférences (Mon espace) : <strong>Twelve Data</strong> pour les actions américaines (en dollars), <strong>Alpha Vantage</strong> pour les actions européennes (en euros, cours différé : dernière séance ou quelques minutes de retard, pas de temps réel). Un guide pas à pas vous accompagne pour Twelve Data. Ces clés servent aussi à la recherche d'entreprises : <strong>nous vous conseillons de les ajouter pour profiter pleinement de The Analytics</strong>.`),
-      LP(`Avec la clé Alpha Vantage, le bouton <strong>« Récupérer les chiffres »</strong> (en haut d'une fiche en cours de modification) lit aussi les comptes, le bilan et les estimations des entreprises américaines. Vous voyez l'ancienne et la nouvelle valeur de chaque ligne, et rien n'est écrit sans votre accord.`),
       { t:'btn', x:`Ouvrir le guide du prix automatique`, a:'data-open-price-guide' },
       LH(`Les pages de l'application`),
       LDEFS([
@@ -14884,6 +14887,15 @@ function lvText(el){
   const v = String(el.value || '').trim();
   return el.type === 'date' ? formatDateFr(v) : v;
 }
+let lvPaleRef = null;
+function LV_PALE(){ if(!lvPaleRef || lvPaleRef.src !== TIER_COLORS.bon){ const s = document.createElement('i'); s.style.color = TIER_COLORS.bon; lvPaleRef = { src:TIER_COLORS.bon, rgb:s.style.color }; } return lvPaleRef.rgb; }
+// Écriture homogène des chiffres en lecture : virgule décimale (en français) et espace avant l'unité
+function lvNice(s){
+  let t = String(s);
+  if(!/\d/.test(t)) return t;
+  if(LANG === 'fr') t = t.replace(/(\d)\.(\d)/g, '$1,$2');
+  return t.replace(/(\d)%/g, '$1 %').replace(/(\d)\s?(Mds?|M|K|T|B)([$€])/g, '$1 $2 $3');
+}
 function lectureShown(c, section, f, row){
   const v = c.fields[section.key][f.key], str = x => x !== undefined && x !== null && String(x).trim() !== '';
   if(f.type === 'computed-dcf') return dcfTarget(c, f.key) !== null;
@@ -14903,6 +14915,18 @@ function paintReadMode(){
   const page = document.querySelector('#main .wrap.page.lecture'), c = getActive();
   if(!page || !c) return;
   const bodies = page.querySelectorAll('[id^="sec-"] > .section-body, #position-card > .section-body');
+  // Un panneau par groupe de champs (la fiche est redessinée en entier quand on passe en modification, donc rien à défaire)
+  SECTIONS.forEach(section => {
+    const body = page.querySelector('#sec-' + section.key + ' > .section-body');
+    if(!body || body.querySelector(':scope > .lv-panel')) return;
+    let panel = null;
+    Array.from(body.children).forEach(ch => {
+      if(ch.classList.contains('add-field-btn')) return;
+      if(!panel || ch.classList.contains('field-group')){ panel = document.createElement('div'); panel.className = 'lv-panel'; body.insertBefore(panel, ch); }
+      if(ch.classList.contains('field-group')) ch.textContent = ch.textContent.replace(/ \(facultatif.*\)$/, '');
+      panel.appendChild(ch);
+    });
+  });
   bodies.forEach(body => {
     body.querySelectorAll('input, textarea, select').forEach(el => {
       if(el.type === 'checkbox' || el.type === 'file' || el.classList.contains('dp-native')) return;
@@ -14913,9 +14937,9 @@ function paintReadMode(){
         if(el.tagName !== 'SELECT') lv.dataset.i18n = 'off';
         el.insertAdjacentElement('afterend', lv);
       }
-      const t = lvText(el);
+      const t = lvNice(lvText(el));
       if(lv.dataset.t !== t){ lv.dataset.t = t; lv.textContent = t; }
-      lv.classList.toggle('lv-long', t.length > 26);
+      lv.classList.toggle('lv-word', !/^[-+]?\d[\d\s.,]*(Mds?|Mrd|[KMBT]n?)?\s*[%$€]?$/.test(t));
       if(el.style.color) lv.style.color = el.style.color;
       const box = el.closest('.client-item, .ws-col, .ws-lt-in, .sh-own, .div-cell, .duo-item');
       if(box && !el.closest('.pie-row')) box.classList.toggle('lv-none', !t);
@@ -14925,7 +14949,23 @@ function paintReadMode(){
       const x = b.querySelector('.computed');
       if(x && !b.querySelector('.lv')) b.classList.toggle('lv-none', x.textContent.trim() === '—' || x.textContent.trim() === '');
     });
-    body.querySelectorAll('.dm-row').forEach(r => { const b = r.closest('.div-cell'); if(b) b.classList.toggle('lv-none', !r.querySelector('.on')); });
+    body.querySelectorAll('.computed, .ecart-text, .div-cagr, .vs-value > span').forEach(x => {
+      const n = x.firstChild;
+      if(n && n.nodeType === 3 && lvNice(n.data) !== n.data) n.data = lvNice(n.data);
+      if(x.classList.contains('computed')) x.classList.toggle('lv-word', !/\d/.test(x.textContent) || x.textContent.length > 14);
+    });
+    // Thème clair : le vert pâle du palier « Bon » est illisible sur fond blanc, on le fonce pour les chiffres
+    if(document.documentElement.dataset.theme !== 'dark') body.querySelectorAll('#wsLtInd [style*="color"], .vs-value > span').forEach(x => {
+      if(x.style.color === LV_PALE()) x.style.color = '#3f8f58';
+    });
+    // Barème : le point de couleur devient un mot (lu dans son infobulle), et la couleur passe sur le filet de la ligne
+    body.querySelectorAll('.scale-badge').forEach(b => {
+      const m = /tt-header[^>]*>([^<]+)</.exec(b.dataset.tooltip || ''), w = b.classList.contains('scale-badge-empty') || !m ? '' : m[1].trim(), col = w ? b.style.backgroundColor : '';
+      if(b.dataset.w !== w){ b.dataset.w = w; b.textContent = w; }
+      b.style.setProperty('--tc', col || 'var(--border)');
+      const row = b.closest('.field-row');
+      if(row && row.querySelectorAll('.scale-badge').length === 1) row.style.setProperty('--tc', col || 'var(--border)');
+    });
     body.querySelectorAll('.duo-item-country').forEach(b => b.classList.toggle('lv-none', !!b.querySelector('.country-picker-placeholder')));
     body.querySelectorAll('.rich-textarea').forEach(t => t.classList.toggle('lv-none', !t.textContent.trim()));
     body.querySelectorAll('#sharesViz').forEach(t => t.classList.toggle('lv-none', !!t.querySelector('.sh-empty')));
@@ -14939,8 +14979,9 @@ function paintReadMode(){
     if(!body) return;
     let group = null, n = 0, total = 0;
     const closeGroup = () => { if(group) group.classList.toggle('lv-hide', !n); };
-    Array.from(body.children).forEach(ch => {
-      if(ch.classList.contains('field-group')){ closeGroup(); group = ch; n = 0; return; }
+    body.querySelectorAll(':scope > .lv-panel > *').forEach(ch => {
+      if(ch.parentNode !== group){ closeGroup(); group = ch.parentNode; n = 0; }
+      if(ch.classList.contains('field-group')) return;
       if(ch.classList.contains('lecture-note') || ch.classList.contains('add-field-btn')) return;
       let show = true;
       if(ch.dataset.f){ const f = section.fields.find(x => x.key === ch.dataset.f); show = !f || lectureShown(c, section, f, ch); }
@@ -14984,286 +15025,6 @@ function applyReadMode(){
     setFicheEdit(v !== '0', v.length > 1 ? v : null);
   });
 })();
-
-// ============================================================
-// RÉCUPÉRER LES CHIFFRES (2026-12-26, demande de l'auteur) : comptes, bilan, estimations et dividendes lus chez Alpha Vantage avec la clé de l'utilisateur,
-// comparés à la fiche, et écrits SEULEMENT pour les lignes cochées. 7 requêtes sur les 25 par jour, gardées en mémoire 12 h. Actions américaines (fiche en $).
-// Chiffres d'affaires et résultats = somme des 4 derniers trimestres (TTM). Si l'entreprise publie dans une autre devise que le dollar, aucun montant n'est repris.
-// ============================================================
-const fundCache = {};
-let fundView = null;   // { id, rows, info } de la fenêtre ouverte
-const fundNum = v => { if(v === null || v === undefined || v === '' || v === 'None' || v === '-') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
-function fundTxt(n, d){ const s = n.toFixed(d).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''); return LANG === 'fr' ? s.replace('.', ',') : s; }
-function fundBig(n){
-  const a = Math.abs(n), u = a >= 1e12 ? [1e12, 'T'] : a >= 1e9 ? [1e9, MD_UNIT] : a >= 1e6 ? [1e6, 'M'] : [1, ''];
-  return fundTxt(n / u[0], 2) + (u[1] ? ' ' + u[1] : '');
-}
-function fundTtm(list, key){
-  const q = (list || []).slice(0, 4);
-  if(q.length < 4 || (Date.parse(q[0].fiscalDateEnding) - Date.parse(q[3].fiscalDateEnding)) / 864e5 > 300) return null;
-  const v = q.map(r => fundNum(r[key]));
-  return v.every(x => x !== null) ? v.reduce((a, b) => a + b, 0) : null;
-}
-function fundCagr(list, key, years){
-  const a = (list || [])[0], b = (list || [])[years], x = a && fundNum(a[key]), y = b && fundNum(b[key]);
-  if(!a || !b || x === null || y === null || x <= 0 || y <= 0) return null;
-  if(Math.abs((Date.parse(a.fiscalDateEnding) - Date.parse(b.fiscalDateEnding)) / 864e5 - years * 365.25) > 40) return null;
-  return (Math.pow(x / y, 1 / years) - 1) * 100;
-}
-async function fundFetch(ticker, key, onStep){
-  const symbol = ticker.toUpperCase().replace(/\./g, '-'), hit = fundCache[symbol];
-  if(hit && Date.now() - hit.t < 12 * 3600e3) return hit.raw;
-  const raw = { partial:false }, steps = [['ov', 'OVERVIEW'], ['inc', 'INCOME_STATEMENT'], ['bal', 'BALANCE_SHEET'], ['cf', 'CASH_FLOW'], ['est', 'EARNINGS_ESTIMATES'], ['div', 'DIVIDENDS'], ['cal', 'EARNINGS_CALENDAR']];
-  let limits = 0;
-  for(let i = 0; i < steps.length; i++){
-    const [k, fn] = steps[i];
-    onStep(i + 1, steps.length);
-    try{
-      if(k === 'cal'){   // seule réponse au format CSV
-        await avThrottle();
-        const t = await (await fetch('https://www.alphavantage.co/query?' + new URLSearchParams({ function:fn, symbol, horizon:'6month', apikey:key }))).text();
-        const l = t.split(/\r?\n/).slice(1).map(x => (x.match(/,(\d{4}-\d{2}-\d{2}),\d{4}-\d{2}-\d{2},/) || [])[1]).filter(Boolean).sort();
-        raw.cal = l[0] || null;
-      }else raw[k] = await avRequest({ function:fn, symbol }, key);
-    }catch(e){
-      if(k === 'ov') throw e;
-      raw.partial = true;
-      if(String(e && e.message) === 'AV_LIMIT' && ++limits > 1) break;
-    }
-    if(k === 'ov' && !raw.ov.Symbol) throw new Error('AV_NOSYMBOL');
-  }
-  if(!raw.partial) fundCache[symbol] = { t:Date.now(), raw };
-  return raw;
-}
-// Lignes proposées : { k:'section.champ', label, now, val, def (cochée d'office), note, set(c) }
-function fundRows(c, raw){
-  const ov = raw.ov || {}, qi = (raw.inc || {}).quarterlyReports || [], ai = (raw.inc || {}).annualReports || [], qb = (raw.bal || {}).quarterlyReports || [], qc = (raw.cf || {}).quarterlyReports || [];
-  const pubCur = String((qi[0] || qb[0] || {}).reportedCurrency || ov.Currency || 'USD').toUpperCase(), usd = pubCur === 'USD' && String(ov.Currency || 'USD').toUpperCase() === 'USD';
-  const rows = [], str = x => x === undefined || x === null ? '' : String(x).trim();
-  const labelOf = k => { const f = updFieldDef(k); return f ? f.label : k; };
-  // sub : clé dans un champ objet ; fact : chiffre publié (coché même s'il remplace une valeur), sinon coché seulement si la case est vide
-  const add = (k, val, o) => {
-    if(val === null || val === undefined || val === '') return;
-    o = o || {};
-    const p = k.split('.'), raw0 = (c.fields[p[0]] || {})[p[1]], now = str(o.sub ? (raw0 && typeof raw0 === 'object' ? raw0[o.sub] : '') : raw0);
-    const a = parseMoney(now), b = parseMoney(val), same = now === String(val) || (a !== null && b !== null && !o.text && Math.abs(a - b) <= Math.abs(b) * 0.006);
-    rows.push({ k, sec:p[0], label:o.label || labelOf(k), now:o.show ? o.show(now) : now, val:o.show ? o.show(String(val)) : String(val), unit:o.unit || '', same, def:!same && (!now || !!o.fact), note:o.note || '',
-      set:cc => {
-        const f = cc.fields[p[0]];
-        if(o.sub){ if(!f[p[1]] || typeof f[p[1]] !== 'object' || Array.isArray(f[p[1]])) f[p[1]] = {}; f[p[1]][o.sub] = String(val); if(o.also) o.also(f[p[1]]); }
-        else f[p[1]] = String(val);
-      } });
-  };
-  const M = c.currency, pct = v => v === null || !Number.isFinite(v) ? null : fundTxt(v, 1), big = v => v === null ? null : fundBig(v);
-  const ttm = k => fundTtm(qi, k), rev = ttm('totalRevenue'), ni = ttm('netIncome'), gp = ttm('grossProfit'), op = ttm('operatingIncome'), tax = ttm('incomeTaxExpense'), pre = ttm('incomeBeforeTax');
-  const mc = fundNum(ov.MarketCapitalization);
-  if(mc) add('identite.marketCap', big(mc), { fact:true, unit:M });
-  if(raw.cal){ const r = reportInfo(c); if(!r || !r.due) add('identite.prochainRapport', raw.cal, { fact:true, text:true, show:v => v ? formatDateFr(v) : '' }); }
-  const ocf = fundTtm(qc, 'operatingCashflow'), cxRaw = fundTtm(qc, 'capitalExpenditures'), cx = cxRaw === null ? null : Math.abs(cxRaw);
-  if(usd){
-    add('financier.chiffreAffaires', big(rev), { fact:true, unit:M });
-    add('financier.beneficeNet', big(ni), { fact:true, unit:M });
-  }
-  const cagrRow = (k, v) => { if(v !== null) add(k, pct(v), { sub:'cagr', unit:'%', note:'par an', also:o => { o.mode = ''; } }); };
-  cagrRow('financier.croissanceCA', fundCagr(ai, 'totalRevenue', 5));
-  cagrRow('financier.croissanceBenef', fundCagr(ai, 'netIncome', 5));
-  if(rev > 0){
-    add('financier.margeBrute', gp === null ? null : pct(gp / rev * 100), { fact:true, unit:'%' });
-    add('financier.margeNette', ni === null ? null : pct(ni / rev * 100), { fact:true, unit:'%' });
-  }
-  // Rentabilités sur la moyenne du bilan actuel et de celui d'il y a un an
-  const B = i => qb[i] ? { eq:fundNum(qb[i].totalShareholderEquity), as:fundNum(qb[i].totalAssets), debt:fundNum(qb[i].shortLongTermDebtTotal) } : null;
-  const b0 = B(0), b4 = B(4), mean = k => b0 && b0[k] !== null ? (b4 && b4[k] !== null ? (b0[k] + b4[k]) / 2 : b0[k]) : null;
-  const eq = mean('eq'), as = mean('as'), debtM = mean('debt');
-  if(ni !== null && eq > 0) add('financier.roe', pct(ni / eq * 100), { unit:'%' });
-  if(op !== null && eq !== null && debtM !== null && eq + debtM > 0){
-    const rate = pre > 0 && tax !== null ? Math.min(0.35, Math.max(0, tax / pre)) : 0.21;
-    add('financier.roic', pct(op * (1 - rate) / (eq + debtM) * 100), { unit:'%', note:'estimation' });
-  }
-  if(ni !== null && as > 0) add('financier.roa', pct(ni / as * 100), { unit:'%' });
-  if(usd){
-    if(ocf !== null && cx !== null) add('financier.fcf', big(ocf - cx), { fact:true, unit:M });
-    add('financier.capex', big(cx), { fact:true, unit:M });
-    if(b0){
-      const cash = fundNum(qb[0].cashAndShortTermInvestments) !== null ? fundNum(qb[0].cashAndShortTermInvestments) : fundNum(qb[0].cashAndCashEquivalentsAtCarryingValue);
-      add('financier.totalActif', big(b0.as), { fact:true, unit:M });
-      add('financier.detteTotal', big(b0.debt), { fact:true, unit:M });
-      if(b0.debt !== null && cash !== null) add('financier.detteNette', big(b0.debt - cash), { fact:true, unit:M });
-    }
-    const so = fundNum(ov.SharesOutstanding), fl = fundNum(ov.SharesFloat);
-    if(so > 0 && fl > 0 && fl <= so){
-      add('financier.nbActions', big(fl), { sub:'freeFloat', label:'Free Float' });
-      add('financier.nbActions', big(so - fl), { sub:'closelyHeld', label:'Closely Held' });
-    }
-  }
-  const own = (k, v) => { const n = fundNum(v); if(n !== null && n >= 0 && n <= 100) add(k, fundTxt(n, 2), { unit:'%' }); };
-  own('financier.detenuInities', ov.PercentInsiders);
-  own('financier.detenuInstitutions', ov.PercentInstitutions);
-  if(usd){
-    add('financier.profitBrut', big(gp), { fact:true, unit:M });
-    add('financier.operatingIncome', big(op), { fact:true, unit:M });
-    if(tax === null || tax >= 0) add('financier.impotsResultat', big(tax), { fact:true, unit:M });   // crédit d'impôt : la fiche le lirait comme une dépense
-    add('financier.chargesVentes', big(ttm('sellingGeneralAndAdministrative')), { fact:true, unit:M });
-    const eps = fundNum(ov.DilutedEPSTTM) !== null ? fundNum(ov.DilutedEPSTTM) : fundNum(ov.EPS);
-    if(eps !== null) add('valorisation.epsActuel', fundTxt(eps, 2), { fact:true, unit:M });
-    // EPS des 12 prochains mois : exercice en cours et suivant, au prorata du temps restant
-    const today = new Date().toISOString().slice(0, 10);
-    const fy = ((raw.est || {}).estimates || []).filter(x => /fiscal year/i.test(x.horizon) && x.date > today && fundNum(x.eps_estimate_average) !== null).sort((a, b) => a.date.localeCompare(b.date));
-    if(fy.length){
-      const left = (Date.parse(fy[0].date) - Date.now()) / 864e5, w = Math.min(1, Math.max(0, left / 365)), e1 = fundNum(fy[0].eps_estimate_average), e2 = fy[1] ? fundNum(fy[1].eps_estimate_average) : null;
-      if(e2 !== null || w > 0.75) add('valorisation.epsEstime1an', fundTxt(e2 === null ? e1 : w * e1 + (1 - w) * e2, 2), { fact:true, unit:M });
-    }
-  }
-  const beta = fundNum(ov.Beta);
-  if(beta !== null) add('valorisation.beta', fundTxt(beta, 2));
-  const target = fundNum(ov.AnalystTargetPrice);
-  if(target > 0) add('valorisation.wallStreet', fundTxt(target, 2), { sub:'moy', label:'Objectif moyen des analystes', unit:M, also:o => { o.unit = 'price'; } });
-  const rt = ['StrongSell', 'Sell', 'Hold', 'Buy', 'StrongBuy'].map(k => fundNum(ov['AnalystRating' + k]) || 0), nR = rt.reduce((a, b) => a + b, 0);
-  if(nR >= 3) add('valorisation.wallStreet', String(Math.round(rt.reduce((s, x, i) => s + x * (i + 1), 0) / nR * 10) / 10), { sub:'reco', label:'Consensus des analystes', unit:'/ 5', show:v => v ? fundTxt(Number(String(v).replace(',', '.')), 1) : '', also:o => { o.unit = 'price'; } });
-  const dps = fundNum(ov.DividendPerShare);
-  if(dps > 0 && String(ov.Currency || 'USD') === 'USD'){
-    add('identite.politiqueDividende', fundTxt(dps, 2), { sub:'dividendeAction', label:'Dividende annuel par action', fact:true, unit:M, also:o => { o.mode = 'verse'; } });
-    const lim = Date.now() - 372 * 864e5, pay = ((raw.div || {}).data || []).map(x => /^\d{4}-\d{2}/.test(x.payment_date) ? x.payment_date : '').filter(d => d && Date.parse(d) > lim && Date.parse(d) < Date.now() + 40 * 864e5);
-    const ms = Array.from(new Set(pay.map(d => Number(d.slice(5, 7))))).sort((a, b) => a - b);
-    if(ms.length){
-      const fq = { 1:'Annuelle', 2:'Semestrielle', 4:'Trimestrielle', 12:'Mensuelle' }[ms.length];
-      add('identite.politiqueDividende', ms.join(','), { sub:'mois', label:'Mois de versement', text:true, show:v => divMonthList(v).map(monthShort).join(', '), also:o => { if(fq && !o.frequence) o.frequence = fq; } });
-    }
-  }
-  return { rows, pubCur, usd, quarter:(qi[0] || {}).fiscalDateEnding || ov.LatestQuarter || '', partial:raw.partial };
-}
-function closeFund(){ document.getElementById('fundModal').classList.add('hidden'); fundView = null; }
-function fundBox(html){ document.getElementById('fundBox').innerHTML = `<h2>Récupérer les chiffres</h2>${html}`; }
-async function openFund(){
-  const c = getActive();
-  if(!c || roCompany) return;
-  const m = document.getElementById('fundModal'), key = avKeyOf(), ticker = String(c.fields.identite.ticker || '').trim();
-  const close = `<div class="modal-actions" style="margin-top:20px"><button type="button" data-fund="close">Fermer</button></div>`;
-  m.classList.remove('hidden');
-  if(c.currency !== '$'){ fundBox(`<p class="fund-p">Cette fonction couvre les entreprises cotées aux États-Unis, en dollars. Pour les autres bourses, les services gratuits ne donnent pas les comptes : saisissez les chiffres à la main.</p>${close}`); return; }
-  if(!ticker){ fundBox(`<p class="fund-p">Renseignez d'abord le ticker de l'entreprise (section Identité).</p>${close}`); return; }
-  if(!key){ fundBox(`<p class="fund-p">Il faut une clé gratuite Alpha Vantage, la même que pour les cours en euros. Elle s'obtient en une minute avec une adresse e-mail.</p><div class="modal-actions" style="margin-top:20px"><button type="button" data-fund="close">Fermer</button><button type="button" class="primary" data-fund="key">Obtenir ma clé</button></div>`); return; }
-  const id = c.id, tok = fundView = { id };
-  fundBox(`<p class="fund-p" id="fundStep">Lecture des comptes de l'entreprise…</p><div class="fund-bar"><i id="fundBar"></i></div>${close}`);
-  try{
-    const raw = await fundFetch(ticker, key, (i, n) => { const b = fundView === tok && document.getElementById('fundBar'); if(b) b.style.width = Math.round(i / n * 100) + '%'; });
-    const cc = state.companies.find(x => x.id === id);
-    if(fundView !== tok || !cc) return;
-    fundView = Object.assign({ id }, fundRows(cc, raw));
-    paintFund();
-  }catch(e){
-    if(fundView !== tok) return;
-    const code = String(e && e.message);
-    fundBox(`<p class="fund-p">${code === 'AV_LIMIT' ? 'La limite de votre clé Alpha Vantage est atteinte (environ 25 demandes par jour en version gratuite). Réessayez demain.' : code === 'AV_NOSYMBOL' ? `Aucun compte trouvé pour le ticker « ${escapeHtml(ticker)} ». Vérifiez-le dans la section Identité.` : code === 'AV_KEY' ? escapeHtml(avErrorText(e, ticker)) : 'Le service ne répond pas pour le moment. Réessayez dans quelques minutes.'}</p>${close}`);
-  }
-}
-function paintFund(){
-  const v = fundView, ch = v.rows.filter(r => !r.same), same = v.rows.length - ch.length;
-  const u = r => r.unit && r.unit !== '' ? ' ' + escapeHtml(r.unit) : '';
-  const groups = SECTIONS.map(s => ({ s, l:ch.filter(r => r.sec === s.key) })).filter(g => g.l.length);
-  const list = groups.map(g => `<div class="fund-g" style="--sec-c:${SECTION_COLORS[g.s.key]}">${g.s.title}</div>` + g.l.map(r => { const i = v.rows.indexOf(r); return `<label class="fund-r"><input type="checkbox" data-fund-i="${i}"${r.def ? ' checked' : ''}><span class="fund-l">${r.label}${r.note ? ` <small>${r.note}</small>` : ''}</span><span class="fund-old" data-i18n="off">${r.now ? escapeHtml(r.now) + u(r) : '—'}</span><span class="fund-arr" aria-hidden="true">→</span><b class="fund-new" data-i18n="off">${escapeHtml(r.val)}${u(r)}</b></label>`; }).join('')).join('');
-  fundBox(`<p class="fund-p">${v.quarter ? `Derniers comptes disponibles : trimestre clos le ${formatDateFr(v.quarter)}. ` : ''}Seules les lignes cochées seront écrites dans votre fiche.</p>
-    ${v.usd ? '' : `<p class="fund-warn">Cette entreprise publie ses comptes en ${escapeHtml(v.pubCur)} : les montants ne sont pas proposés, seulement les pourcentages et les données de marché.</p>`}
-    ${v.partial ? `<p class="fund-warn">Une partie des données n'a pas pu être lue. Vous pourrez réessayer plus tard.</p>` : ''}
-    ${ch.length ? `<div class="fund-list">${list}</div>` : `<p class="fund-p"><b>Vos chiffres sont déjà à jour.</b></p>`}
-    ${same ? `<p class="modal-hint">${same} valeur${same > 1 ? 's' : ''} déjà identique${same > 1 ? 's' : ''} à votre fiche.</p>` : ''}
-    <p class="modal-hint">Source : Alpha Vantage. Les définitions peuvent différer un peu de TradingView ou de votre site habituel : les lignes non cochées remplaceraient une valeur que vous avez choisie.</p>
-    <div class="modal-actions" style="margin-top:16px">${ch.length ? `<button type="button" data-fund="all">Tout cocher</button>` : ''}<button type="button" data-fund="close">Fermer</button>${ch.length ? `<button type="button" class="primary" data-fund="apply" id="fundApply"></button>` : ''}</div>`);
-  paintFundCount();
-}
-function paintFundCount(){
-  const b = document.getElementById('fundApply');
-  if(!b) return;
-  const n = document.querySelectorAll('#fundBox [data-fund-i]:checked').length;
-  b.disabled = !n;
-  b.textContent = n ? `Écrire ${n} valeur${n > 1 ? 's' : ''}` : 'Rien de coché';
-}
-function applyFund(){
-  const c = fundView && state.companies.find(x => x.id === fundView.id);
-  if(!c) return;
-  const pick = Array.from(document.querySelectorAll('#fundBox [data-fund-i]:checked')).map(x => fundView.rows[Number(x.dataset.fundI)]);
-  if(!pick.length) return;
-  pick.forEach(r => { const p = r.k.split('.'); autoReportBaseline(c, p[0], p[1]); });   // photo des anciens chiffres AVANT toute écriture
-  pick.forEach(r => r.set(c));
-  syncGrowthCalc(c);
-  pick.forEach(r => { const p = r.k.split('.'); stampField(c, p[0], p[1]); });
-  touchUpdated(c);
-  saveState();
-  closeFund();
-  const y = window.scrollY;
-  render();
-  window.scrollTo({ top:y, behavior:'instant' });
-  checkActiveAlerts();
-  showToast(`${pick.length} valeur${pick.length > 1 ? 's' : ''} mise${pick.length > 1 ? 's' : ''} à jour dans la fiche.`);
-}
-document.addEventListener('click', e => {
-  if(!e.target.closest) return;
-  if(e.target.closest('[data-fund-open]')){ openFund(); return; }
-  if(e.target.id === 'fundModal'){ closeFund(); return; }
-  const b = e.target.closest('[data-fund]');
-  if(!b) return;
-  const a = b.dataset.fund;
-  if(a === 'close') closeFund();
-  else if(a === 'key'){ closeFund(); openPriceGuide('eur'); }
-  else if(a === 'all'){ document.querySelectorAll('#fundBox [data-fund-i]').forEach(x => { x.checked = true; }); paintFundCount(); }
-  else if(a === 'apply') applyFund();
-});
-document.addEventListener('change', e => { if(e.target.dataset && e.target.dataset.fundI !== undefined) paintFundCount(); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.getElementById('fundModal').classList.contains('hidden')) closeFund(); });
-
-// ============================================================
-// CALENDRIER DES DIVIDENDES (2026-12-26, demande de l'auteur) : dividende annuel ÷ nombre de versements, réparti sur les mois de `politiqueDividende.mois`
-// (chaîne « 3,6,9,12 », saisie par pastilles dans la fiche ou ici, ou récupérée avec les chiffres). Aucun mois n'est jamais deviné.
-// ============================================================
-function monthShort(m){ return new Date(2026, m - 1, 1).toLocaleDateString(LOCALE, { month:'short' }); }
-function divMonthList(s){ return Array.from(new Set(String(s || '').split(',').map(Number).filter(n => n >= 1 && n <= 12 && n % 1 === 0))).sort((a, b) => a - b); }
-function divMonths(c){ const d = c.fields.identite.politiqueDividende || {}, l = divMonthList(d.mois); return l.length ? l : (d.frequence === 'Mensuelle' ? [1,2,3,4,5,6,7,8,9,10,11,12] : []); }
-function divMonthPills(c){
-  const on = divMonthList((c.fields.identite.politiqueDividende || {}).mois);
-  return `<div class="dm-row" role="group" aria-label="Mois de versement" data-i18n="off">${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<button type="button" class="dm${on.indexOf(m) >= 0 ? ' on' : ''}" data-dm="${m}" data-dm-c="${escapeHtml(c.id)}" aria-pressed="${on.indexOf(m) >= 0}">${monthShort(m)}</button>`).join('')}</div>`;
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-dm]');
-  if(!b || roCompany) return;
-  const c = state.companies.find(x => x.id === b.dataset.dmC);
-  if(!c) return;
-  const d = c.fields.identite.politiqueDividende, m = Number(b.dataset.dm), l = divMonthList(d.mois);
-  d.mois = (l.indexOf(m) >= 0 ? l.filter(x => x !== m) : l.concat(m)).sort((x, y) => x - y).join(',');
-  touchUpdated(c);
-  saveState();
-  const on = divMonthList(d.mois).indexOf(m) >= 0;
-  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-  const ch = document.getElementById('divCalChart');
-  if(ch) ch.innerHTML = divCalChart(portfolioSummary());
-});
-function divCalDevs(pf){ return Object.keys(pf.byDev).filter(d => pf.byDev[d].div > 0).sort((a, b) => (a === pf.main ? -1 : 0) - (b === pf.main ? -1 : 0)); }
-function divCalChart(pf){
-  const now = new Date(), months = Array.from({ length:12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() + i, 1)), devs = divCalDevs(pf);
-  return devs.map(d => {
-    const cols = months.map(dt => ({ dt, sum:0, items:[] }));
-    pf.rows.filter(r => r.m.devise === d && r.m.divAnnual > 0).forEach(({ c, m }) => {
-      const ms = divMonths(c);
-      cols.forEach(col => { if(ms.indexOf(col.dt.getMonth() + 1) >= 0){ const a = m.divAnnual / ms.length; col.sum += a; col.items.push({ c, a }); } });
-    });
-    const max = Math.max(...cols.map(x => x.sum));
-    const title = devs.length > 1 ? `<div class="pf-table-dev-title">Positions en ${d === '$' ? 'dollars' : 'euros'}</div>` : '';
-    if(!(max > 0)) return title + `<div class="s-empty">Indiquez ci-dessous les mois de versement pour voir le calendrier.</div>`;
-    const long = dt => dt.toLocaleDateString(LOCALE, { month:'long', year:'numeric' });
-    const bars = cols.map(x => {
-      const tip = `<div class='tt-header'>${escapeHtml(long(x.dt))}</div>` + (x.items.length ? x.items.sort((a, b) => b.a - a.a).map(i => `<div class='tt-desc'>${escapeHtml(escapeHtml(i.c.name || 'Sans nom'))} : ${fmtMoney(i.a, d)}</div>`).join('') : `<div class='tt-desc'>—</div>`);
-      return `<div class="dc-col${x.sum ? '' : ' none'}" data-tooltip="${tip.replace(/"/g, '&quot;')}"><b>${x.sum ? fmtNum(x.sum, x.sum < 10 ? 2 : 0) : ''}</b><i style="height:${(x.sum / max * 100).toFixed(1)}%"></i><span>${x.dt.toLocaleDateString(LOCALE, { month:'short' })}</span></div>`;
-    }).join('');
-    const next = cols.filter(x => x.sum).slice(0, 3).map(x => `<div class="dc-n"><span>${long(x.dt)}</span><b>${fmtMoney(x.sum, d)}</b><small>${x.items.map(i => escapeHtml(i.c.name || 'Sans nom')).join(', ')}</small></div>`).join('');
-    const tot = cols.reduce((s, x) => s + x.sum, 0);
-    return title + `<div class="dc-tot">Sur 12 mois : <b>${fmtMoney(tot, d)}</b> <span>soit ${fmtMoney(tot / 12, d)} par mois en moyenne</span></div><div class="dc-wrap" data-i18n="off">${bars}</div><div class="dc-next" data-i18n="off">${next}</div>`;
-  }).join('');
-}
-function pfDivCalendar(pf){
-  const pays = pf.rows.filter(r => r.m.divAnnual > 0), miss = pays.filter(r => !divMonths(r.c).length);
-  if(!pays.length) return '';
-  const ask = miss.length ? `<div class="dc-miss"><div class="dc-miss-t">Mois de versement à indiquer</div>${miss.map(({ c }) => `<div class="dc-m">${miniAv(c)}<b data-i18n="off">${escapeHtml(c.name || 'Sans nom')}</b>${divMonthPills(c)}</div>`).join('')}</div>` : '';
-  return spaceCard('s12', 'Calendrier des dividendes', 'Ce que vous devriez recevoir, mois par mois', `<div id="divCalChart">${divCalChart(pf)}</div>${ask}<div class="s-note">Estimation avant impôts : dividende annuel de chaque analyse, à parts égales entre ses mois de versement. Les montants et les dates réels peuvent changer.</div>`);
-}
 
 // ============================================================
 // PORTEFEUILLE FACE À UN INDICE (2026-12-26, demande de l'auteur). Rendement en chaîne à partir des photos quotidiennes (state.history) : un intervalle où le capital
@@ -15418,7 +15179,7 @@ function renderPortfolioView(){
     ${spaceCard('s12', 'Portefeuille théorique', 'Si les cours rejoignaient les estimations', pfTheoretical(pf))}
     ${spaceCard('s7', 'Évolution de la valeur' + (cur ? ` (${cur})` : ''), 'Valeur du portefeuille et capital investi, jour après jour', chipsH + pfHistory(pf, cur))}
     ${spaceCard('s5', 'Dividendes attendus', 'Revenu annuel estimé de vos positions', pfDividends(pf))}
-    ${pfDivCalendar(pf)}
+    
     ${cur && BENCH[cur] ? spaceCard('s12', 'Face à un indice' + ` (${cur})`, 'Auriez-vous fait mieux avec un simple fonds indiciel ?', chipsH + `<div id="benchBox">${benchHtml(cur)}</div>`) : ''}
     ${spaceCard('s7', 'Performance par position', 'Écart entre le cours et votre prix d\'achat', pfPerformance(pf))}
     ${spaceCard('s5', 'Allocation du capital investi' + (cur ? ` (${cur})` : ''), 'Poids de chaque position', chips + pfAllocation(rowsCur, cur) + pfDiversification(rowsCur, total))}
@@ -15523,7 +15284,7 @@ const LEGAL_CONTENT = {
       `<strong>Supabase</strong> (base de données et authentification, serveurs situés en Europe) : reçoit votre adresse e-mail, votre mot de passe chiffré et vos analyses, si vous avez un compte.`,
       `<strong>GitHub Pages</strong> (hébergement du site) : comme tout site web, reçoit votre adresse IP quand vous ouvrez l'application. Les polices d'écriture sont hébergées sur le site lui-même : aucune n'est chargée depuis un service tiers.`,
       `<strong>Wikidata, Wikimedia et le service d'icônes de Google</strong> (recherche d'entreprises et logos) : Wikidata reçoit le texte que vous tapez dans la barre de recherche (nom ou ticker) pour proposer des entreprises, et le nom de l'entreprise analysée pour retrouver son logo. Les logos sont ensuite chargés directement depuis Wikimedia ou Google à chaque affichage : ces services reçoivent alors votre adresse IP et l'adresse du logo demandé.`,
-      `<strong>Twelve Data</strong> (prix actuels en dollars, cours des indices) et <strong>Alpha Vantage</strong> (prix différés en euros, comptes des entreprises américaines quand vous cliquez sur « Récupérer les chiffres ») : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
+      `<strong>Twelve Data</strong> (prix actuels en dollars, cours des indices) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
       `<strong>TradingView</strong> (indices, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
       `<strong>Alternative.me</strong> (indice de peur et d'avidité des cryptomonnaies, sur l'accueil) : seulement si vous affichez les marchés. Reçoit alors votre adresse IP, jamais vos analyses.`,
       `<strong>Resend</strong> (Resend, Inc., États-Unis, envoi depuis des serveurs situés en Europe) : sert à envoyer les e-mails de l'application (confirmation de compte, réinitialisation du mot de passe). Reçoit votre adresse e-mail et le contenu du message.`,
@@ -16811,7 +16572,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 391;
+const APP_BUILD = 392;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -18341,7 +18102,7 @@ function renderInner(){
           <div class="chead-meta" id="company-meta">${buildCompanyMeta(c)}</div>
         </div>
         <div class="chead-side">
-          ${roCompany ? '' : `<button type="button" class="btn btn-primary btn-sm fiche-pen" data-fiche-edit="${editing ? 0 : 1}">${editing ? HOME_ICONS.check : FICHE_PEN}<span>${editing ? 'Terminer' : 'Modifier'}</span></button>${editing ? `<button type="button" class="btn btn-outline btn-sm" data-fund-open data-tooltip="<div class='tt-desc'>Lire les comptes, le bilan et les estimations de l'entreprise, puis choisir ce qui est écrit dans la fiche (actions américaines).</div>">Récupérer les chiffres</button>` : ''}`}
+          ${roCompany ? '' : `<button type="button" class="btn btn-primary btn-sm fiche-pen" data-fiche-edit="${editing ? 0 : 1}">${editing ? HOME_ICONS.check : FICHE_PEN}<span>${editing ? 'Terminer' : 'Modifier'}</span></button>`}
           <button type="button" class="btn btn-outline btn-sm sx-open" data-summary-open data-tooltip="<div class='tt-desc'>Une carte qui résume toute l'analyse (les 6 sections) sur un seul écran, prête à être capturée pour la partager.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Afficher le résumé</button>
           ${roCompany ? '' : `<button type="button" class="btn btn-outline btn-sm arch-btn${c.archived ? ' on' : ''}" data-archive-toggle data-tooltip="<div class='tt-desc'>${c.archived ? 'Remettre cette analyse dans vos analyses (barre de gauche et Mon espace).' : 'Ranger cette analyse hors de la vue : elle disparaît de la barre de gauche et de Mon espace, mais reste conservée dans « Archivées » si vous voulez la revoir.'}</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>${c.archived ? 'Désarchiver' : 'Archiver'}</button>`}
                     <button type="button" class="btn btn-outline btn-sm share-btn" data-share-open data-tooltip="<div class='tt-desc'>Envoyer cette analyse à quelqu'un : par lien ou par fichier. Il la reçoit à part de ses analyses et choisit de l'ajouter ou non.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Partager</button>
@@ -18598,7 +18359,6 @@ function renderInner(){
             <div class="div-cell"><span class="duo-label">Dividende annuel par action</span><div class="value-with-suffix">${numIn('dividendeAction', 3)}<span class="value-suffix">${escapeHtml(c.currency)}</span></div></div>
             <div class="div-cell"><span class="duo-label">Rendement du dividende</span><span class="computed" id="computed-identite-politiqueDividende-yield" data-tooltip="${tipDividendYield(c)}">${y === null ? '—' : fmtNum(y, 2) + ' %'}</span></div>
             <div class="div-cell"><span class="duo-label">Fréquence de versement</span><select ${sub('frequence')}>${freqOpts}</select></div>
-            <div class="div-cell div-wide"><span class="duo-label">Mois de versement</span>${divMonthPills(c)}</div>
             <div class="div-cell"><span class="duo-label">Taux de distribution</span><span class="computed" id="computed-identite-politiqueDividende-payout" data-tooltip="${tipDividendPayout(c)}">${po === null ? '—' : fmtNum(po, 1) + ' %'}</span></div>
             <div class="div-cell div-wide"><span class="duo-label">Croissance du dividende, total sur 5 ans</span>${obj.croissanceMode === 'montant' ? growthCalcInputs(c, 'identite.politiqueDividende') : ''}<div class="div-growth-row">
               <div class="value-with-suffix">${obj.croissanceMode === 'montant' ? `<span class="computed" id="computed-identite-politiqueDividende-cagr" data-tooltip="${tipGrowthCalc(c, 'identite.politiqueDividende')}">${escapeHtml(obj.croissance || '—')}</span>` : numIn('croissance', 2)}<span class="value-suffix">%</span></div>
