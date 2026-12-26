@@ -4754,7 +4754,7 @@ const FIELD_DESCRIPTIONS = {
   croissanceCA: "Le taux de croissance annuel moyen (CAGR) du CA, que vous saisissez, et la croissance totale sur 5 ans, calculée automatiquement à partir du CAGR.",
   croissanceBenef: "Le CAGR des bénéfices, que vous saisissez, et la croissance totale sur 5 ans, calculée automatiquement à partir du CAGR.",
   margeBrute: "La part du chiffre d'affaires restante après le coût direct de production. Valeur TTM.",
-  margeNette: "La part du chiffre d'affaires qui reste comme profit final. Valeur TTM.",
+  margeNette: "La part du chiffre d'affaires qui reste comme profit final. Calculée automatiquement (bénéfice net ÷ chiffre d'affaires) ; à saisir seulement s'il manque un de ces deux chiffres.",
   roe: "Le rendement sur les capitaux propres des actionnaires. Valeur TTM.",
   roic: "Le rendement sur l'ensemble du capital investi, neutre par rapport à l'endettement. Valeur TTM.",
   roa: "Le rendement sur l'ensemble des actifs, dette comprise. Valeur TTM.",
@@ -6273,6 +6273,11 @@ function migrateCompany(c){
   if(!Array.isArray(c.scoreHist)) c.scoreHist = [];
   // Relevés après chaque rapport et horodatage des saisies (2026-10-31) : voir « Relevés après chaque rapport »
   if(!Array.isArray(c.reportSnaps)) c.reportSnaps = [];
+  // Marge nette calculée (2026-12-26) : les anciens relevés sont recalculés UNE fois avec leur propre CA et leur propre bénéfice, sinon la courbe montrerait une fausse variation
+  if(!c._mnAuto){
+    c.reportSnaps.forEach(s => { if(s && s.ca > 0 && Number.isFinite(s.net)) s.mn = Math.round(s.net / s.ca * 1000) / 10; });
+    c._mnAuto = true;
+  }
   if(!c.fTs || typeof c.fTs !== 'object' || Array.isArray(c.fTs)) c.fTs = {};
   // Ordres clôturés (2026-10-02) : voir la section ORDRES CLÔTURÉS
   if(!Array.isArray(c.closedTrades)) c.closedTrades = [];
@@ -7373,6 +7378,10 @@ function tipCapexRatio(c){
   const v = computeCapexRatio(c);
   return `<div class='tt-formula'>Capex ${n(raw(c.fields.financier.capex))} ÷ Chiffre d'affaires ${n(raw(c.fields.financier.chiffreAffaires))} × 100</div>${tipRes('= '+(v===null?'—':v.toFixed(1)+'%'))}`;
 }
+function tipMargeNette(c){
+  const v = margeNetteAuto(c);
+  return `<div class='tt-formula'>Bénéfice net ${n(raw(c.fields.financier.beneficeNet))} ÷ Chiffre d'affaires ${n(raw(c.fields.financier.chiffreAffaires))} × 100</div>${tipRes('= '+(v===null?'—':v.toFixed(1)+'%'))}`;
+}
 function tipMargeFcf(c){
   const v = computeMargeFcf(c);
   return `<div class='tt-formula'>Free Cash Flow ${n(raw(c.fields.financier.fcf))} ÷ Chiffre d'affaires ${n(raw(c.fields.financier.chiffreAffaires))} × 100</div>${tipRes('= '+(v===null?'—':v.toFixed(1)+'%'))}<div class='tt-desc'>La part du chiffre d'affaires qui se transforme réellement en cash disponible.</div>${v !== null && v < 0 ? FCF_NEG_NOTE : ''}`;
@@ -7748,7 +7757,7 @@ function refreshAllBadges(){
     { section:'financier', key:'croissanceCA', val: num(c.fields.financier.croissanceCA && c.fields.financier.croissanceCA.cagr) },
     { section:'financier', key:'croissanceBenef', val: num(c.fields.financier.croissanceBenef && c.fields.financier.croissanceBenef.cagr) },
     { section:'financier', key:'margeBrute', val: num(c.fields.financier.margeBrute) },
-    { section:'financier', key:'margeNette', val: num(c.fields.financier.margeNette) },
+    { section:'financier', key:'margeNette', val: computeMargeNette(c) },
     { section:'financier', key:'roe', val: num(c.fields.financier.roe) },
     { section:'financier', key:'roic', val: num(c.fields.financier.roic) },
     { section:'financier', key:'roa', val: num(c.fields.financier.roa) },
@@ -7822,6 +7831,7 @@ function refreshAllComputed(){
   setText('computed-financier-conversionFcf', fmtConversionFcf(conv), tipConversionFcf(c));
   const capexR = computeCapexRatio(c);
   setText('computed-financier-capexRatio', capexR === null ? '—' : capexR.toFixed(1) + '%', tipCapexRatio(c));
+  refreshMargeNette(c);
   const margeFcfV = computeMargeFcf(c);
   setText('computed-financier-margeFcf', fmtMargeFcf(margeFcfV), tipMargeFcf(c));
   const tailleMd = computeTailleCapiMd(c);
@@ -9254,7 +9264,7 @@ function tierFromScore(s){ return s === null ? null : (s >= SCORE_ANCHORS.top ? 
 function scorePartValue(c, key){
   const fin = c.fields.financier || {};
   if(key === 'moatNote') return num((c.fields.identite || {}).moatNote);
-  if(key === 'margeNette') return num(fin.margeNette);
+  if(key === 'margeNette') return computeMargeNette(c);
   if(key === 'margeBrute') return num(fin.margeBrute);
   if(key === 'consensus') return wsRecoValue(c);   // 1 (Strong Sell) à 5 (Strong Buy), réglé à la main sur la jauge ; ignoré tant qu'il n'est pas réglé
   if(key === 'buffett'){ const b = computeBuffettScore(c); return (b.total && b.checked > 0) ? b.checked / b.total * 100 : null; }   // aucun critère validé = checklist non commencée, ignorée
@@ -9511,7 +9521,7 @@ function buildKeyHighlights(c){
     { key:'detteActif', label:'Dette nette / FCF', val: computeDetteActif(c) },
     { key:'conversionFcf', label:'Conversion FCF', val: computeConversionFcf(c) },
     { key:'margeBrute', label:'Marge brute', val: num(c.fields.financier.margeBrute) },
-    { key:'margeNette', label:'Marge nette', val: num(c.fields.financier.margeNette) },
+    { key:'margeNette', label:'Marge nette', val: computeMargeNette(c) },
     { key:'roe', label:'ROE', val: num(c.fields.financier.roe) },
     { key:'roic', label:'ROIC', val: num(c.fields.financier.roic) },
     { key:'roa', label:'ROA', val: num(c.fields.financier.roa) },
@@ -9948,6 +9958,36 @@ function computeCapexRatio(c){
   // Valeur absolue : le Capex est souvent recopié en NÉGATIF (tableau des flux de trésorerie). Barème inversé (plus bas = mieux), un ratio négatif
   // était noté « très bon » dans la pastille alors que le score, lui, prenait déjà la valeur absolue (2026-10-06, même piège que le PEG négatif).
   return Math.abs(capex / ca) * 100;
+}
+// Marge nette (2026-12-26, demande de l'auteur) = bénéfice net ÷ chiffre d'affaires, CALCULÉE dès que les deux sont renseignés ; sinon la valeur saisie (jamais effacée) sert de repli.
+function margeNetteAuto(c){
+  const f = c.fields.financier || {}, net = parseMoney(f.beneficeNet), ca = parseMoney(f.chiffreAffaires);
+  return (net !== null && ca !== null && isFinite(net) && isFinite(ca) && ca > 0) ? Math.round(net / ca * 1000) / 10 : null;
+}
+function computeMargeNette(c){
+  const a = margeNetteAuto(c);
+  return a !== null ? a : num((c.fields.financier || {}).margeNette);
+}
+// Contenu de la case : calculée (fond bleu) ou, s'il manque un des deux chiffres, case de saisie
+function margeNetteCell(c){
+  const a = margeNetteAuto(c), f = c.fields.financier;
+  const badge = renderBadge('margeNette', computeMargeNette(c), 'badge-financier-margeNette');
+  if(a === null) return `<div class="value-with-badge">${fieldInput('financier', { key:'margeNette', type:'text', percent:true }, f.margeNette || '')}<span class="value-suffix">%</span>${badge}</div>`;
+  return `<div class="value-with-badge"><span class="computed" id="computed-financier-margeNette" data-tooltip="${tipMargeNette(c)}">${a.toFixed(1)}%</span>${badge}</div>`;
+}
+// Pendant la frappe : simple mise à jour du chiffre, ou changement de case si l'un des deux montants vient d'apparaître ou de disparaître (la frappe a lieu dans une AUTRE case)
+function refreshMargeNette(c){
+  const box = document.getElementById('margeNetteBox');
+  if(!box) return;
+  const a = margeNetteAuto(c), cell = document.getElementById('computed-financier-margeNette');
+  if(a !== null && cell){ cell.textContent = a.toFixed(1) + '%'; cell.dataset.tooltip = tipMargeNette(c); return; }
+  if((a !== null) === !!cell) return;
+  box.innerHTML = margeNetteCell(c);
+  bindMargeNette();
+}
+function bindMargeNette(){
+  const i = document.querySelector('#margeNetteBox input');
+  if(i) i.addEventListener('input', () => { i.size = Math.max(i.value.length, 3) + 1; updateField('financier', 'margeNette', i.value, 'text'); });
 }
 // Marge FCF = FCF ÷ CA, en % : la part du chiffre d'affaires qui se transforme réellement en cash disponible (demande de l'auteur le 2026-09-27, axe Rentabilité du score).
 function computeMargeFcf(c){
@@ -11089,7 +11129,7 @@ function updReportStart(iso){
 // Pour chaque donnée DÉJÀ renseignée : mise à jour (saisie depuis la date du rapport) ou pas encore
 function updStatus(c, r){
   const start = updReportStart(r.iso), ts = c.fTs || {};
-  return UPDATE_ITEMS.filter(it => updHasValue(updRaw(c, it.key))).map(it => Object.assign({}, it, { done: Number(ts[it.key]) >= start }));
+  return UPDATE_ITEMS.filter(it => updHasValue(updRaw(c, it.key)) && !(it.key === 'financier.margeNette' && margeNetteAuto(c) !== null)).map(it => Object.assign({}, it, { done: Number(ts[it.key]) >= start }));
 }
 function updFindField(key){
   const p = key.split('.');
@@ -11152,8 +11192,7 @@ function reportSnapValues(c){
   const r1 = x => x === null ? null : Math.round(x * 10) / 10;
   let mb = snapNum(num(f.margeBrute));
   if(mb === null && pb !== null && ca !== null && ca > 0) mb = pb / ca * 100;
-  let mn = snapNum(num(f.margeNette));
-  if(mn === null && net !== null && ca !== null && ca > 0) mn = net / ca * 100;
+  const mn = snapNum(computeMargeNette(c));
   const mo = (op !== null && ca !== null && ca > 0) ? op / ca * 100 : null;
   return { ca, net, fcf, eps:snapNum(num(v.epsActuel)), mb:r1(mb), mo:r1(mo), mn:r1(mn), nd, sc:r1(snapNum(computeGlobalScore(c))) };
 }
@@ -12080,6 +12119,7 @@ function isFieldFilled(c, section, field){
   if(field.type === 'nextReport') return null;   // simple rappel, pas une donnée d'analyse : ne compte pas dans le remplissage de la fiche
   const v = c.fields[section.key][field.key];
   const str = x => x !== undefined && x !== null && String(x).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() !== '';
+  if(field.key === 'margeNette') return computeMargeNette(c) !== null;   // calculée, ou saisie
   if(field.type === 'stars') return (parseFloat(v) || 0) > 0;
   if(field.type === 'moat') return str(v) || str(c.fields[section.key].moatNote);
   if(field.type === 'list') return Array.isArray(v) && v.some(str);
@@ -12370,7 +12410,7 @@ function buildGlobalRecap(c){
   const sinfo = computeScoreInfo(c);
   const gs = sinfo.score;
   const axes = sinfo.axes.map(a => ({ label: a.label, v: a.score === null ? null : Math.round(a.score), color: a.score !== null ? scoreColor5(a.score, true) : none }));
-  const roic = num(fin.roic), margeNette = num(fin.margeNette);
+  const roic = num(fin.roic), margeNette = computeMargeNette(c);
   const croiss = num(fin.croissanceBenef && fin.croissanceBenef.cagr);
   const dette = computeDetteActif(c), peg = computePeg(c), moat = num(idn.moatNote);
   const buff = computeBuffettScore(c);
@@ -14362,7 +14402,7 @@ const LEARN_INDICATORS = {
   croissanceCA: { how:`Le rythme moyen de progression annuelle du chiffre d'affaires (CAGR) et la croissance totale sur la période.`, ex:`Un chiffre d'affaires passé de 100 à 161 en 5 ans correspond à un CAGR de 10 % par an (1,10 puissance 5 = 1,61).`, warn:`Vérifiez que la croissance vient de l'activité elle-même et pas seulement d'acquisitions.` },
   croissanceBenef: { how:`Le rythme de progression annuel du bénéfice. Idéalement, il croît au moins aussi vite que le chiffre d'affaires : les marges s'améliorent.`, ex:`Un bénéfice passé de 100 à 147 en 5 ans correspond à un CAGR d'environ 8 % par an.` },
   margeBrute: { how:`La part du chiffre d'affaires qui reste après le coût direct des produits vendus. Une marge brute élevée indique un fort pouvoir de fixer les prix.`, ex:`Ventes de 100, coût des produits vendus de 40 : marge brute de 60 %.`, warn:`Prenez la valeur TTM (12 derniers mois) affichée par le site.` },
-  margeNette: { how:`La part du chiffre d'affaires qui devient bénéfice net.`, ex:`Ventes de 100 et bénéfice net de 21 : marge nette de 21 %.`, warn:`Les marges normales diffèrent selon les secteurs : un supermarché a une marge nette faible mais des volumes énormes. Prenez la valeur TTM (12 derniers mois) affichée par le site.` },
+  margeNette: { how:`La part du chiffre d'affaires qui devient bénéfice net.`, ex:`Ventes de 100 et bénéfice net de 21 : marge nette de 21 %.`, warn:`Les marges normales diffèrent selon les secteurs : un supermarché a une marge nette faible mais des volumes énormes. Elle est calculée avec votre chiffre d'affaires et votre bénéfice net : saisissez les deux sur la même période (TTM).` },
   roe: { how:`Le rendement des capitaux propres : combien l'entreprise gagne pour chaque dollar apporté par les actionnaires.`, ex:`Bénéfice net de 20 pour 100 de capitaux propres : ROE de 20 %.`, warn:`Un endettement élevé ou des rachats d'actions massifs peuvent gonfler artificiellement le ROE : regardez aussi le ROIC. Prenez la valeur TTM (12 derniers mois) affichée par le site.` },
   roic: { how:`Le rendement de tout le capital investi (actionnaires et prêteurs). Il ne se laisse pas gonfler par la dette.`, ex:`Un ROIC de 22 % signifie que 100 $ investis dans l'activité rapportent 22 $ de profit d'exploitation après impôts par an.`, warn:`Prenez la valeur TTM (12 derniers mois) affichée par le site.` },
   roa: { how:`Le rendement généré sur l'ensemble des actifs de l'entreprise (bénéfice net ÷ total actif), dette comprise. Il est en général plus bas que le ROE, puisqu'il divise par un total plus grand.`, ex:`Bénéfice net de 10 pour 100 de total actif : ROA de 10 %.`, warn:`Deux entreprises très différentes en intensité capitalistique (une banque, une usine) ne se comparent pas bien sur ce seul indicateur. Prenez la valeur TTM (12 derniers mois) affichée par le site.` },
@@ -16750,7 +16790,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 395;
+const APP_BUILD = 396;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -17495,7 +17535,7 @@ function buildSummaryPages(c){
   // ----- 2. Financier : chiffres rangés par thème, puis anneaux de répartition -----
   const cagr = k => num(fin[k] && fin[k].cagr);
   const cCA = cagr('croissanceCA'), cBen = cagr('croissanceBenef');
-  const mBrute = num(fin.margeBrute), mNette = num(fin.margeNette), mFcf = computeMargeFcf(c), roe = num(fin.roe), roic = num(fin.roic), roa = num(fin.roa);
+  const mBrute = num(fin.margeBrute), mNette = computeMargeNette(c), mFcf = computeMargeFcf(c), roe = num(fin.roe), roic = num(fin.roic), roa = num(fin.roa);
   const conv = computeConversionFcf(c), dette = computeDetteActif(c), dta = computeDetteTotalActif(c), pf = num(fin.probaFaillite), cxr = computeCapexRatio(c);
   const fcf = parseMoney(fin.fcf), ben = parseMoney(fin.beneficeNet);
   const neg = '<span class="sx-tvs">' + FCF_NEGATIF_TXT + '</span>';
@@ -18681,6 +18721,11 @@ function renderInner(){
         return;
       }
 
+      if(field.key === 'margeNette'){
+        html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div>
+          <div class="field-value" id="margeNetteBox">${margeNetteCell(c)}</div></div>`;
+        return;
+      }
       if(SCALE_CONFIG[field.key]){
         const badge = renderBadge(field.key, num(value), `badge-${section.key}-${field.key}`);
         const sfx = field.percent ? '%' : (field.suffix || '');
