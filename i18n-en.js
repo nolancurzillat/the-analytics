@@ -2963,4 +2963,9 @@ const I18N_EN = {
   "La part du chiffre d'affaires qui reste comme profit final. Calculée automatiquement (bénéfice net ÷ chiffre d'affaires) ; à saisir seulement s'il manque un de ces deux chiffres.": "The share of revenue left as final profit. Calculated automatically (net income ÷ revenue); only to be entered if one of these two figures is missing.",
   "Les marges normales diffèrent selon les secteurs : un supermarché a une marge nette faible mais des volumes énormes. Elle est calculée avec votre chiffre d'affaires et votre bénéfice net : saisissez les deux sur la même période (TTM).": "Normal margins differ by sector: a supermarket has a low net margin but huge volumes. It is calculated from your revenue and net income: enter both over the same period (TTM).",
   "PE du secteur": "Sector PE",
+  "{0:n} % au-dessus de la valeur estimée": "{0} % above estimated value",
+  "{0:n} % sous la valeur estimée": "{0} % below estimated value",
+  "Plus du double de la valeur estimée": "More than twice the estimated value",
+  "Cours proche de la valeur estimée": "Price close to estimated value",
+  "Bénéf. prévu / an": "Exp. profit / yr",
 };
