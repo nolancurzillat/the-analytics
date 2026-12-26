@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>The Analytics</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a1224">
@@ -2670,7 +2670,7 @@ textarea.pie-label::placeholder{ color:var(--ink-soft); opacity:.7; }
   .kpis .kpi-score{ grid-column:1 / -1; }
   .chead{ padding:20px; }
   .chead-top{ flex-wrap:wrap; }
-  .chead-side{ align-items:flex-start; }
+  .chead-side{ align-items:flex-start; justify-content:flex-start !important; flex:1 1 100% !important; min-width:0; max-width:100% !important; }
   .company-dates{ text-align:left; }
   input.company-name{ font-size:26px; }
   .section-title{ padding:18px 18px; flex-wrap:wrap; }
@@ -4099,6 +4099,121 @@ body.side-wider .si-ind{ display:inline; }
 .ov-ind b{ font-size:27px; padding:2px 8px; border-radius:12px; }
 .ov-ind span{ font-size:17px; min-height:40px; }
 .ov-inds{ gap:14px 6px; }
+
+/* ---------- Mode lecture des fiches (2026-12-26) ---------- */
+.fiche-pen{ display:inline-flex; align-items:center; gap:7px; }
+.sec-edit{ flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; margin-left:14px; padding:7px 12px; border:1px solid var(--border-strong); border-radius:999px; background:var(--card); color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.sec-edit:hover{ border-color:var(--sec-c); }
+.fiche-done{ position:fixed; right:24px; bottom:24px; z-index:45; display:inline-flex; align-items:center; gap:8px; padding:13px 22px; border:0; border-radius:999px; background:var(--accent); color:#fff; font:inherit; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 10px 28px rgba(0,0,0,.32); }
+.fiche-done:hover{ background:var(--accent-hover); }
+.lecture .lv-hide, .lecture .lv-none{ display:none !important; }
+.lecture #companyCurrencyToggle, .lecture .av-edit, .lecture .position-toggle, .lecture .snav-off,
+.lecture .section-body :is(.add-field-btn, .add-client-btn, .field-remove, .gc-toggle, .gc-box, .founder-diff-btn, .buffett-reset-btn, .thesis-actions, .thesis-sub, .upd-dot, .rh-pencil, .chart-image-remove, .client-handle, .dp-hint, .dp-chev, .dp-list, .country-picker-list, .ws-reco-hint, .ws-lt-note, .cur-opt:not(.active), .dm:not(.on)),
+.lecture .section-body > .add-field-btn{ display:none !important; }
+.lecture [id^="sec-"] > .section-body :is(input:not([type="checkbox"]), textarea, select),
+.lecture #position-card > .section-body input{ display:none !important; }
+.lecture [id^="sec-"] > .section-body{ display:flex; flex-wrap:wrap; align-items:stretch; gap:12px; }
+.lecture .field-group{ flex:1 1 100%; margin-top:14px; }
+.lecture .field-group:first-child{ margin-top:0; }
+.lecture .section-body .field-row{ flex:1 1 215px; gap:6px; padding:14px 16px; border:1px solid var(--border); border-radius:12px; background:var(--field); }
+.lecture [id^="sec-"] > .section-body > *:not(.field-row):not(.field-group):not(.lv-hide){ flex:1 1 100%; }
+.lecture .section-body .field-row:has(> .field-value > .rich-textarea), .lecture .section-body .field-row:has(.client-list){ flex:1 1 390px; }
+.lecture .section-body .field-row:has(.div-grid, .duo-item-country){ flex:1 1 390px; }
+.lecture .section-body .field-row:has(:is(.moat-row, .pie-wrap, .checklist, .chart-image-wrap, .ws-top, .trio-row, .pev)), .lecture .section-body .field-row.thesis-row{ flex:1 1 100%; }
+.lecture .section-body .field-row:has(> .pev){ padding:0; border:0; background:none; }
+.lecture .section-body .field-label{ font-size:13px; font-weight:600; color:var(--ink-soft); }
+.lecture .section-body .field-row.thesis-row .field-label{ font-size:22px; color:#a8780a; }
+:root[data-theme="dark"] .lecture .section-body .field-row.thesis-row .field-label{ color:#f2c230; }
+.lecture .field-row.thesis-row{ border-color:#f0b400; }
+.lecture .lv{ font-size:19px; font-weight:650; line-height:1.35; color:var(--ink); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.lecture .lv.lv-long, .lecture :is(.client-item, .pie-row, .notes-row, .custom) .lv{ font-size:15px; font-weight:500; }
+.lecture .section-body .value-suffix{ font-size:16px; margin-left:4px; }
+.lecture .section-body :is(.value-with-suffix, .value-with-badge, .value-with-ecart, .value-with-note, .duo-row){ align-items:baseline; }
+.lecture .section-body .value-with-badge .value-suffix{ margin-left:-8px; }
+.lecture .section-body .duo-item{ align-items:baseline; gap:6px; }
+.lecture .section-body .duo-item .value-suffix{ margin-left:-3px; } .lecture .section-body .value-with-badge{ flex-wrap:wrap; }
+.lecture .section-body .computed{ background:none; padding:0; min-width:0; color:var(--ink); font-size:19px; font-weight:650; }
+.lecture .section-body .rich-textarea, .lecture .section-body .field-row.thesis-row .rich-textarea{ min-height:0; padding:0; border:0; background:none; box-shadow:none; cursor:auto; font-size:15.5px; line-height:1.65; }
+.lecture .section-body .field-row.thesis-row .rich-textarea{ font-size:17px; }
+.lecture .section-body .country-picker-display, .lecture .dp-btn{ border:0 !important; background:none; padding:0; min-height:0; min-width:0; width:auto; cursor:default; font-size:18px; font-weight:650; box-shadow:none; }
+.lecture .country-picker-display:after{ display:none; }
+.lecture .section-body .currency-toggle{ border:0; }
+.lecture .section-body .cur-opt.active{ background:none; color:var(--ink); padding:0; font-size:17px; font-weight:650; border:0; cursor:default; }
+.lecture .section-body :is(.star-slot, .checklist-item, .ws-gauge, .client-grip, .dm){ cursor:default; pointer-events:none; }
+.lecture .client-list{ gap:6px; } .lecture .client-item{ align-items:baseline; } .lecture .client-grip{ padding:0; margin:0; }
+.lecture .founder-box{ border:0; background:none; padding:0; }
+.lecture .note10-box{ align-items:baseline; } .lecture .note10-box .lv{ font-size:22px; }
+.lecture .pie-row{ align-items:baseline; } .lecture .pie-row .lv + .lv, .lecture .pie-row input + .lv{ margin-left:auto; }
+.lecture .ws-reco .lv{ color:inherit; font-size:inherit; }
+.lecture .price-auto-row{ font-size:12.5px; }
+.lecture #position-card .field-row{ padding:14px 16px; }
+.lecture .lecture-note{ flex:1 1 100%; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; margin-top:4px; font-size:13.5px; color:var(--ink-soft); }
+.lecture .company-name[readonly]{ border-color:transparent !important; background:none !important; box-shadow:none !important; cursor:default; }
+@media (max-width:640px){
+  .lecture .section-body .field-row{ flex:1 1 140px; padding:12px 13px; }
+  .lecture .section-body .field-row:has(> .field-value > .rich-textarea), .lecture .section-body .field-row:has(.client-list), .lecture .section-body .field-row:has(.div-grid, .duo-item-country){ flex:1 1 100%; }
+  .lecture .lv, .lecture .section-body .computed{ font-size:17px; }
+  .lecture .sec-progress{ display:none; }
+  .sec-edit{ margin-left:0; padding:7px 9px; } .sec-edit span{ display:none; }
+}
+
+.chead-side{ flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-items:center; max-width:370px; } .chead-side .company-dates{ flex:1 1 100%; }
+.lecture .section-body :is(.founder-remove, [data-div-notes]){ display:none !important; }
+.lecture .sh-owners .field-row.sh-own{ flex:0 0 auto; padding:0; border:0; background:none; }
+.lecture .section-body .value-suffix{ align-self:baseline; }
+/* ---------- Barre d'onglets en bas sur téléphone et tablette (2026-12-26) : les MÊMES boutons que ceux du haut ---------- */
+@media (max-width:900px){
+  :root{ --tabbar:calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .topbar-nav{ position:fixed; left:0; right:0; bottom:0; z-index:50; display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:0; padding:5px 4px calc(5px + env(safe-area-inset-bottom, 0px)); background:var(--navy); border-top:1px solid rgba(255,255,255,.12); box-shadow:0 -6px 20px rgba(0,0,0,.18); overflow:visible; }
+  .main-nav-item, .main-nav-item:hover{ flex-direction:column; justify-content:center; gap:4px; min-width:0; height:50px; padding:0; border-radius:12px; font-size:10.5px; letter-spacing:-.01em; font-weight:600; background:none; }
+  .main-nav-item span:not(.mn-ico){ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .main-nav-item .mn-ico svg{ width:21px; height:21px; }
+  .main-nav-item.active, .main-nav-item.active:hover{ background:rgba(255,255,255,.1); color:#fff; }
+  .topbar .brand-name{ display:block; }
+  .content{ padding-bottom:var(--tabbar); }
+  .toast-host{ bottom:calc(var(--tabbar) + 12px); }
+  .update-banner{ bottom:calc(var(--tabbar) + 10px); }
+  .fiche-done{ right:16px; bottom:calc(var(--tabbar) + 14px); }
+}
+@media (max-width:360px){ .main-nav-item{ font-size:10px; } }
+@media print{ .topbar-nav, .fiche-done{ display:none !important; } }
+
+/* ---------- Récupérer les chiffres ---------- */
+.modal-box.fund-box{ width:720px; max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); overflow-y:auto; }
+.fund-p{ margin:0 0 12px; font-size:15px; line-height:1.55; }
+.fund-warn{ margin:0 0 12px; padding:10px 14px; border-left:3px solid #f2994a; border-radius:8px; background:var(--field); font-size:14px; line-height:1.5; }
+.fund-bar{ height:8px; border-radius:4px; background:var(--border); overflow:hidden; } .fund-bar i{ display:block; width:4%; height:100%; background:var(--accent); transition:width .3s; }
+.fund-list{ border:1px solid var(--border); border-radius:12px; padding:4px 14px 8px; max-height:52vh; overflow-y:auto; }
+.fund-g{ margin:14px 0 4px; font-size:13px; font-weight:700; color:var(--ink); border-left:3px solid var(--sec-c); padding-left:9px; }
+.fund-r{ display:grid; grid-template-columns:20px minmax(0,1.5fr) minmax(0,1fr) 16px minmax(0,1fr); gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--border); font-size:14.5px; cursor:pointer; }
+.fund-g + .fund-r{ border-top:0; }
+.modal-box .fund-r input{ width:18px; height:18px; margin:0; accent-color:var(--accent); }
+.fund-l small{ color:var(--ink-soft); font-size:12.5px; } .fund-old{ color:var(--ink-soft); } .fund-arr{ color:var(--ink-soft); }
+.fund-r:not(:has(input:checked)) .fund-new{ opacity:.5; }
+.modal-actions button:disabled{ opacity:.5; cursor:default; }
+@media (max-width:640px){ .modal-box.fund-box{ padding:20px 16px; } .fund-r{ grid-template-columns:20px minmax(0,1fr) 14px minmax(0,1fr); gap:3px 8px; } .fund-r input{ grid-row:1 / 3; } .fund-l{ grid-column:2 / -1; font-weight:600; } .fund-box .modal-actions{ flex-wrap:wrap; } }
+
+/* ---------- Calendrier des dividendes ---------- */
+.dm-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.dm{ min-width:46px; padding:6px 8px; border:1px solid var(--border-strong); border-radius:8px; background:var(--card); color:var(--ink-soft); font:inherit; font-size:13px; cursor:pointer; }
+.dm:hover{ color:var(--ink); } .dm.on{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+.dc-tot{ font-size:15px; margin-bottom:14px; } .dc-tot b{ font-size:20px; } .dc-tot span{ color:var(--ink-soft); }
+.dc-wrap{ display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:10px; }
+.dc-col{ display:grid; grid-template-rows:22px 130px 22px; text-align:center; }
+.dc-col b{ font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; } .dc-col i{ align-self:end; justify-self:center; width:min(44px, 78%); min-height:4px; border-radius:6px 6px 0 0; background:var(--accent); }
+.dc-col.none i{ height:2px !important; min-height:0; background:var(--border-strong); border-radius:2px; } .dc-col span{ font-size:12.5px; color:var(--ink-soft); padding-top:5px; border-top:1px solid var(--border); }
+.dc-next{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin-top:18px; }
+.dc-n{ display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--field); } .dc-n span{ font-size:13px; color:var(--ink-soft); } .dc-n b{ font-size:19px; } .dc-n small{ font-size:13px; color:var(--ink-soft); }
+.dc-miss{ margin-top:18px; } .dc-miss-t{ font-weight:600; margin-bottom:6px; } .dc-m{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 0; border-top:1px solid var(--border); } .dc-m > b{ flex:0 1 170px; font-size:14.5px; }
+@media (max-width:640px){ .dc-wrap{ gap:4px; } .dc-col b{ font-size:11px; } .dc-col span{ font-size:11px; } .dc-next{ grid-template-columns:1fr; } .dc-m > b{ flex:1 1 150px; } }
+
+/* ---------- Face à un indice ---------- */
+.pf-hist-tip[hidden], .pf-hist-cursor[hidden]{ display:none; }
+.bm-sum{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 34px; margin-bottom:16px; }
+.bm-sum span{ display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink-soft); } .bm-sum b{ font-size:28px; font-variant-numeric:tabular-nums; } .bm-sum p{ margin:0 0 6px; font-size:15.5px; font-weight:600; }
+.bm-k{ width:18px; height:0; border-top:3px solid var(--blue); } .bm-k.b{ border-top:3px dashed #c9a24a; }
+.bm-line{ fill:none; stroke:var(--blue); stroke-width:2.6; stroke-linejoin:round; } .bm-line.b{ stroke:#c9a24a; stroke-dasharray:6 4; stroke-width:2.2; } .bm-zero{ stroke:var(--ink-soft); }
+.bm-tk{ border-top:2.5px dashed #c9a24a !important; }
 </style>
 </head>
 <body>
@@ -4188,6 +4303,10 @@ body.side-wider .si-ind{ display:inline; }
 
 <div class="modal-overlay hidden" id="tradeModal">
   <div class="modal-box trade-box" id="tradeBox"></div>
+</div>
+
+<div class="modal-overlay hidden" id="fundModal">
+  <div class="modal-box fund-box" id="fundBox" role="dialog" aria-modal="true" aria-label="Récupérer les chiffres"></div>
 </div>
 
 <div class="modal-overlay hidden" id="installModal">
@@ -5936,7 +6055,7 @@ function migrateCompany(c){
     idn.politiqueDividende = { mode:'', dividendeAction:'', frequence:'', payout:'', croissance:'', securite:'', notes:'' };
   }
   delete idn.politiqueDividende.annees;
-  ['mode','dividendeAction','frequence','payout','croissance','securite','notes','notesHidden'].forEach(k => {
+  ['mode','dividendeAction','frequence','payout','croissance','securite','notes','notesHidden','mois'].forEach(k => {
     const v = idn.politiqueDividende[k];
     idn.politiqueDividende[k] = (typeof v === 'string') ? v : (typeof v === 'number' ? String(v) : '');
   });
@@ -6606,7 +6725,8 @@ function setArchived(id, on){
   render();
   showToast(on ? `« ${c.name || 'Sans nom'} » est archivée. Retrouvez-la dans « Archivées », en bas de la barre de gauche.` : `« ${c.name || 'Sans nom'} » est de retour dans vos analyses.`);
 }
-function selectCompany(id){
+function selectCompany(id, edit){
+  ficheMode = edit ? { id, edit:true } : { id:null, edit:false };   // chaque ouverture repart de l'affichage par défaut (voir ficheEditing)
   state.activeId = id;
   currentView = 'company';
   saveState();
@@ -7889,6 +8009,7 @@ function refreshDerived(){
   refreshWallStreetChart();
   refreshSectionNavPosition();
   renderTabs();
+  paintReadMode();
 }
 function refreshSectionNavPosition(){
   const c = getActive();
@@ -10075,6 +10196,7 @@ function paintPriceStatus(id){
       if(input.hasAttribute('size')) input.size = Math.max(String(v).length, 2) + 1;
     }
   }
+  paintReadMode();
 }
 
 // Variation de la dernière séance (2026-12-24) : `c.dayChange = { p: %, d: jour de la séance, v: cours reçu, k: ticker|devise }`, écrite seulement par la mise à jour
@@ -11288,7 +11410,7 @@ function reportDatesPanelHtml(){
   const all = liveCompanies().map(c => ({ c, r: reportInfo(c) }));
   const dated = all.filter(x => x.r).sort((a, b) => a.r.days - b.r.days || (a.c.name || '').localeCompare(b.c.name || '', LANG));
   const undated = all.filter(x => !x.r).sort((a, b) => (a.c.name || '').localeCompare(b.c.name || '', LANG));
-  const row = ({ c, r }) => `<button type="button" class="tg-row rd-row" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="sec-identite">${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span>${c.fields.identite.ticker ? `<span class="tg-vals">${escapeHtml(c.fields.identite.ticker)}</span>` : ''}</span>`
+  const row = ({ c, r }) => `<button type="button" class="tg-row rd-row" data-rec-open="${escapeHtml(c.id)}"${r ? '' : ' data-rec-edit="1"'} data-rec-jump="sec-identite">${miniAv(c)}<span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span>${c.fields.identite.ticker ? `<span class="tg-vals">${escapeHtml(c.fields.identite.ticker)}</span>` : ''}</span>`
     + (r ? `<span class="rd-date">${escapeHtml(formatDateFr(r.iso))}</span><span class="pill ${r.due ? 'pill-hold' : (r.days <= REPORT_SOON_DAYS ? 'pill-watch' : 'pill-none')}">${r.due ? 'À mettre à jour' : reportWhen(r)}</span>` : `<span class="rd-date rd-none">Pas de date</span><span class="pill pill-none">À renseigner</span>`) + `</button>`;
   return `<div class="rd-panel">`
     + (dated.length ? `<div class="rd-h">Par date de rapport</div>${dated.map(row).join('')}` : '')
@@ -11922,7 +12044,7 @@ function positionNavColor(c){
 function buildSectionNav(c){
   const items = SECTIONS.map(s => ({ id:'sec-' + s.key, n:s.num, label:SECTION_NAV_LABELS[s.key] || s.title, color:SECTION_COLORS[s.key] || 'var(--accent)' }));
   items.push({ id:'insights-section', n:6, label:'Synthèse globale', color:'#f3e9d7' });
-  items.push({ id:'position-card', n:'&#9679;', label:'Position', color:positionNavColor(c) });
+  if(ficheEditing(c) || isHeld(c)) items.push({ id:'position-card', n:'&#9679;', label:'Position', color:positionNavColor(c) });
   return `<nav class="snav" aria-label="Sections de l'analyse">` + items.map(it =>
     `<button data-jump="${it.id}" style="--sec-c:${it.color}"><span class="n">${it.n}</span>${it.label}</button>`).join('') + `</nav>`;
 }
@@ -12387,7 +12509,7 @@ function buildRecsCard(){
     return `<div class="rec rec-${r.type}">
       ${miniAv(r.c)}
       <div class="rec-body"><div class="rec-top"><span class="pill ${tag[1]}">${tag[0]}</span><span class="rec-title">${escapeHtml(r.title)}</span></div><div class="rec-text">${escapeHtml(r.text)}</div></div>
-      <span class="rec-btns"><button class="btn btn-outline btn-sm" data-rec-open="${escapeHtml(r.c.id)}" data-rec-jump="${escapeHtml(r.jump)}">Ouvrir</button>${r.archive ? `<button class="btn btn-outline btn-sm" data-rec-archive="${escapeHtml(r.c.id)}" data-tooltip="<div class='tt-desc'>Ranger cette analyse hors de votre vue. Elle reste conservée dans « Archivées ».</div>">Archiver</button>` : ''}</span>
+      <span class="rec-btns"><button class="btn btn-outline btn-sm" data-rec-open="${escapeHtml(r.c.id)}" data-rec-jump="${escapeHtml(r.jump)}"${r.type === 'todo' ? ' data-rec-edit="1"' : ''}>Ouvrir</button>${r.archive ? `<button class="btn btn-outline btn-sm" data-rec-archive="${escapeHtml(r.c.id)}" data-tooltip="<div class='tt-desc'>Ranger cette analyse hors de votre vue. Elle reste conservée dans « Archivées ».</div>">Archiver</button>` : ''}</span>
     </div>`;
   }).join('') + `</div>` + spaceMoreBtn('recs', all.length) : `<div class="s-empty s-empty-ok"><strong>Tout est en ordre.</strong> Aucune piste pour l'instant : vos analyses sont complètes et à jour.</div>`;
   const sub = all.length ? `${all.length} piste${all.length > 1 ? 's' : ''} à examiner` : '';
@@ -13593,7 +13715,7 @@ function bindSpace(){
     window.scrollTo(0, y);
   }));
   main.querySelectorAll('[data-rec-open]').forEach(el => el.addEventListener('click', () => {
-    selectCompany(el.dataset.recOpen);
+    selectCompany(el.dataset.recOpen, el.dataset.recEdit === '1');
     const jump = el.dataset.recJump;
     if(jump) setTimeout(() => { const t = document.getElementById(jump); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
   }));
@@ -13798,6 +13920,7 @@ const LEARN_CHAPTERS = [
       ]),
       LH(`Le prix automatique`),
       LP(`Pour éviter de ressaisir le cours chaque jour, l'application peut le récupérer toute seule via des services gratuits. Il faut créer un compte gratuit une seule fois, et coller sa clé dans les Préférences (Mon espace) : <strong>Twelve Data</strong> pour les actions américaines (en dollars), <strong>Alpha Vantage</strong> pour les actions européennes (en euros, cours différé : dernière séance ou quelques minutes de retard, pas de temps réel). Un guide pas à pas vous accompagne pour Twelve Data. Ces clés servent aussi à la recherche d'entreprises : <strong>nous vous conseillons de les ajouter pour profiter pleinement de The Analytics</strong>.`),
+      LP(`Avec la clé Alpha Vantage, le bouton <strong>« Récupérer les chiffres »</strong> (en haut d'une fiche en cours de modification) lit aussi les comptes, le bilan et les estimations des entreprises américaines. Vous voyez l'ancienne et la nouvelle valeur de chaque ligne, et rien n'est écrit sans votre accord.`),
       { t:'btn', x:`Ouvrir le guide du prix automatique`, a:'data-open-price-guide' },
       LH(`Les pages de l'application`),
       LDEFS([
@@ -14507,7 +14630,7 @@ function pfHistory(pf, cur){
     <div class="s-note">Une photo de la valeur est enregistrée chaque jour où vous ouvrez l'application. Un saut de la courbe peut venir d'un achat ou d'une vente : le capital investi bouge alors aussi. Calculé uniquement à partir de vos positions et de leurs cours saisis ou mis à jour automatiquement, sans conversion de devise.</div>`;
 }
 function bindHistoryHover(){
-  const plot = document.querySelector('.pf-hist-plot');
+  const plot = document.querySelector('.pf-hist-plot:not(.bm-plot)');
   if(!plot) return;
   let pts;
   try{ pts = JSON.parse(plot.dataset.pts); }catch(e){ return; }
@@ -14731,6 +14854,520 @@ function saveTradeFromModal(){
   render();
 }
 
+// ============================================================
+// MODE LECTURE DES FICHES (2026-12-26, demande de l'auteur) : une fiche s'ouvre comme une page propre (valeurs en texte, champs vides masqués), le bouton
+// « Modifier » rend le formulaire. La fiche rendue est LA MÊME : paintReadMode() ajoute à côté de chaque case un texte `.lv` et le CSS `.lecture` cache la case.
+// S'ouvre directement en modification si la fiche est remplie à moins de 50 % ou si un rapport publié attend des chiffres. Rien n'est enregistré.
+// ============================================================
+let ficheMode = { id:null, edit:false };
+const FICHE_PEN = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
+function ficheEditing(c){
+  if(roCompany) return true;   // analyse reçue : elle a déjà son propre affichage en lecture seule
+  if(ficheMode.id !== c.id){
+    const r = reportInfo(c);
+    ficheMode = { id:c.id, edit: companyCompletion(c).pct < 50 || !!(r && r.due && updStatus(c, r).some(i => !i.done)) };
+  }
+  return ficheMode.edit;
+}
+function setFicheEdit(on, target){
+  const c = getActive();
+  if(!c || roCompany) return;
+  ficheMode = { id:c.id, edit:!!on };
+  const cur = target ? null : Array.from(document.querySelectorAll('#main .section')).filter(s => s.getBoundingClientRect().top < 200).pop();
+  const id = target || (cur && cur.id), top = cur ? Math.min(200, Math.max(78, cur.getBoundingClientRect().top)) : 78;
+  render();
+  const t = id && document.getElementById(id);
+  if(t) window.scrollTo({ top: Math.max(0, window.scrollY + t.getBoundingClientRect().top - top), behavior:'instant' });
+}
+function lvText(el){
+  if(el.tagName === 'SELECT') return el.value && el.selectedOptions[0] ? el.selectedOptions[0].textContent : '';
+  const v = String(el.value || '').trim();
+  return el.type === 'date' ? formatDateFr(v) : v;
+}
+function lectureShown(c, section, f, row){
+  const v = c.fields[section.key][f.key], str = x => x !== undefined && x !== null && String(x).trim() !== '';
+  if(f.type === 'computed-dcf') return dcfTarget(c, f.key) !== null;
+  if(f.type === 'computed-sankey') return !!row.querySelector('.skv-scroll');
+  if(f.type === 'computed-pe-visual') return !!row.querySelector('.pev-bars');
+  if(f.type === 'computed-report-history') return (c.reportSnaps || []).length >= 2;
+  if(f.type === 'computed-revenu-employe' || f.optionalFill) return str(v);
+  if(f.type.indexOf('computed') === 0){ const x = row.querySelector('.computed'); return !!x && x.textContent.trim() !== '—' && x.textContent.trim() !== ''; }
+  if(f.type === 'checklist') return computeBuffettScore(c).checked > 0;
+  if(f.type === 'nextReport') return !!reportInfo(c);
+  if(f.type === 'sharesTrio') return isFieldFilled(c, section, f) || str(c.fields.financier.detenuInities) || str(c.fields.financier.detenuInstitutions);
+  if(f.type === 'dividend') return !!(v && (v.mode || str(v.notes)));
+  if(f.type === 'image') return !!v;
+  return !!isFieldFilled(c, section, f);
+}
+function paintReadMode(){
+  const page = document.querySelector('#main .wrap.page.lecture'), c = getActive();
+  if(!page || !c) return;
+  const bodies = page.querySelectorAll('[id^="sec-"] > .section-body, #position-card > .section-body');
+  bodies.forEach(body => {
+    body.querySelectorAll('input, textarea, select').forEach(el => {
+      if(el.type === 'checkbox' || el.type === 'file' || el.classList.contains('dp-native')) return;
+      let lv = el.nextElementSibling;
+      if(!lv || !lv.classList.contains('lv')){
+        lv = document.createElement('span');
+        lv.className = 'lv';
+        if(el.tagName !== 'SELECT') lv.dataset.i18n = 'off';
+        el.insertAdjacentElement('afterend', lv);
+      }
+      const t = lvText(el);
+      if(lv.dataset.t !== t){ lv.dataset.t = t; lv.textContent = t; }
+      lv.classList.toggle('lv-long', t.length > 26);
+      if(el.style.color) lv.style.color = el.style.color;
+      const box = el.closest('.client-item, .ws-col, .ws-lt-in, .sh-own, .div-cell, .duo-item');
+      if(box && !el.closest('.pie-row')) box.classList.toggle('lv-none', !t);
+    });
+    body.querySelectorAll('.pie-row').forEach(r => r.classList.toggle('lv-none', !Array.from(r.querySelectorAll('input, textarea')).some(i => i.value.trim())));
+    body.querySelectorAll('.div-cell, .duo-item').forEach(b => {
+      const x = b.querySelector('.computed');
+      if(x && !b.querySelector('.lv')) b.classList.toggle('lv-none', x.textContent.trim() === '—' || x.textContent.trim() === '');
+    });
+    body.querySelectorAll('.dm-row').forEach(r => { const b = r.closest('.div-cell'); if(b) b.classList.toggle('lv-none', !r.querySelector('.on')); });
+    body.querySelectorAll('.duo-item-country').forEach(b => b.classList.toggle('lv-none', !!b.querySelector('.country-picker-placeholder')));
+    body.querySelectorAll('.rich-textarea').forEach(t => t.classList.toggle('lv-none', !t.textContent.trim()));
+    body.querySelectorAll('#sharesViz').forEach(t => t.classList.toggle('lv-none', !!t.querySelector('.sh-empty')));
+    body.querySelectorAll('.moat-row').forEach(t => t.classList.toggle('lv-none', num(c.fields.identite.moatNote) === null));
+    body.querySelectorAll('.ws-reco').forEach(t => t.classList.toggle('lv-none', wsRecoValue(c) === null));
+    body.querySelectorAll('.ws-lt').forEach(t => t.classList.toggle('lv-none', !t.querySelector('.ws-lt-in:not(.lv-none)')));
+    body.querySelectorAll('.ws-cols').forEach(t => t.classList.toggle('lv-none', !t.querySelector('.ws-col:not(.lv-none)')));
+  });
+  SECTIONS.forEach(section => {
+    const body = page.querySelector('#sec-' + section.key + ' > .section-body');
+    if(!body) return;
+    let group = null, n = 0, total = 0;
+    const closeGroup = () => { if(group) group.classList.toggle('lv-hide', !n); };
+    Array.from(body.children).forEach(ch => {
+      if(ch.classList.contains('field-group')){ closeGroup(); group = ch; n = 0; return; }
+      if(ch.classList.contains('lecture-note') || ch.classList.contains('add-field-btn')) return;
+      let show = true;
+      if(ch.dataset.f){ const f = section.fields.find(x => x.key === ch.dataset.f); show = !f || lectureShown(c, section, f, ch); }
+      else if(ch.classList.contains('custom')) show = Array.from(ch.querySelectorAll('input')).some(i => i.value.trim());
+      ch.classList.toggle('lv-hide', !show);
+      if(show){ n++; total++; }
+    });
+    closeGroup();
+    const p = sectionProgress(c, section), miss = p.total - p.filled;
+    let note = body.querySelector(':scope > .lecture-note');
+    if(!miss){ if(note) note.remove(); return; }
+    if(!note){ note = document.createElement('div'); note.className = 'lecture-note'; body.appendChild(note); }
+    const txt = `<span>${total ? `${miss} champ${miss > 1 ? 's' : ''} non renseigné${miss > 1 ? 's' : ''}` : 'Cette section est encore vide.'}</span> <button type="button" class="link-btn" data-fiche-edit="sec-${section.key}">Compléter</button>`;
+    if(note.dataset.k !== miss + '|' + !!total){ note.dataset.k = miss + '|' + !!total; note.innerHTML = txt; }
+  });
+}
+function applyReadMode(){
+  const page = document.querySelector('#main .wrap.page.lecture');
+  if(!page) return;
+  page.querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable', 'false'));
+  page.querySelectorAll('[draggable="true"]').forEach(el => el.setAttribute('draggable', 'false'));
+  page.querySelectorAll('.section-body input[type="checkbox"]').forEach(el => { el.disabled = true; });
+  page.querySelectorAll('.ws-gauge').forEach(el => el.removeAttribute('tabindex'));
+  document.getElementById('companyNameInput').readOnly = true;
+  paintReadMode();
+}
+// Garde : en lecture, aucun clic ni glisser dans une section n'atteint les gestionnaires de saisie (jauge, étoiles, sélecteurs...)
+(function(){
+  const zone = '.lecture [id^="sec-"] > .section-body, .lecture #position-card > .section-body';
+  const allow = 'a[href], [data-fiche-edit], #priceRefreshBtn, [data-goto], [data-open-price-guide], #posCloseBtn';
+  ['click', 'pointerdown', 'dragstart', 'drop', 'paste', 'input', 'change'].forEach(type => document.addEventListener(type, e => {
+    const t = e.target;
+    if(!t || !t.closest || !t.closest(zone) || t.closest(allow)) return;
+    e.stopImmediatePropagation();
+    if(type !== 'pointerdown' && type !== 'input' && type !== 'change') e.preventDefault();
+  }, true));
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-fiche-edit]');
+    if(!b) return;
+    const v = b.dataset.ficheEdit;
+    setFicheEdit(v !== '0', v.length > 1 ? v : null);
+  });
+})();
+
+// ============================================================
+// RÉCUPÉRER LES CHIFFRES (2026-12-26, demande de l'auteur) : comptes, bilan, estimations et dividendes lus chez Alpha Vantage avec la clé de l'utilisateur,
+// comparés à la fiche, et écrits SEULEMENT pour les lignes cochées. 7 requêtes sur les 25 par jour, gardées en mémoire 12 h. Actions américaines (fiche en $).
+// Chiffres d'affaires et résultats = somme des 4 derniers trimestres (TTM). Si l'entreprise publie dans une autre devise que le dollar, aucun montant n'est repris.
+// ============================================================
+const fundCache = {};
+let fundView = null;   // { id, rows, info } de la fenêtre ouverte
+const fundNum = v => { if(v === null || v === undefined || v === '' || v === 'None' || v === '-') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+function fundTxt(n, d){ const s = n.toFixed(d).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''); return LANG === 'fr' ? s.replace('.', ',') : s; }
+function fundBig(n){
+  const a = Math.abs(n), u = a >= 1e12 ? [1e12, 'T'] : a >= 1e9 ? [1e9, MD_UNIT] : a >= 1e6 ? [1e6, 'M'] : [1, ''];
+  return fundTxt(n / u[0], 2) + (u[1] ? ' ' + u[1] : '');
+}
+function fundTtm(list, key){
+  const q = (list || []).slice(0, 4);
+  if(q.length < 4 || (Date.parse(q[0].fiscalDateEnding) - Date.parse(q[3].fiscalDateEnding)) / 864e5 > 300) return null;
+  const v = q.map(r => fundNum(r[key]));
+  return v.every(x => x !== null) ? v.reduce((a, b) => a + b, 0) : null;
+}
+function fundCagr(list, key, years){
+  const a = (list || [])[0], b = (list || [])[years], x = a && fundNum(a[key]), y = b && fundNum(b[key]);
+  if(!a || !b || x === null || y === null || x <= 0 || y <= 0) return null;
+  if(Math.abs((Date.parse(a.fiscalDateEnding) - Date.parse(b.fiscalDateEnding)) / 864e5 - years * 365.25) > 40) return null;
+  return (Math.pow(x / y, 1 / years) - 1) * 100;
+}
+async function fundFetch(ticker, key, onStep){
+  const symbol = ticker.toUpperCase().replace(/\./g, '-'), hit = fundCache[symbol];
+  if(hit && Date.now() - hit.t < 12 * 3600e3) return hit.raw;
+  const raw = { partial:false }, steps = [['ov', 'OVERVIEW'], ['inc', 'INCOME_STATEMENT'], ['bal', 'BALANCE_SHEET'], ['cf', 'CASH_FLOW'], ['est', 'EARNINGS_ESTIMATES'], ['div', 'DIVIDENDS'], ['cal', 'EARNINGS_CALENDAR']];
+  let limits = 0;
+  for(let i = 0; i < steps.length; i++){
+    const [k, fn] = steps[i];
+    onStep(i + 1, steps.length);
+    try{
+      if(k === 'cal'){   // seule réponse au format CSV
+        await avThrottle();
+        const t = await (await fetch('https://www.alphavantage.co/query?' + new URLSearchParams({ function:fn, symbol, horizon:'6month', apikey:key }))).text();
+        const l = t.split(/\r?\n/).slice(1).map(x => (x.match(/,(\d{4}-\d{2}-\d{2}),\d{4}-\d{2}-\d{2},/) || [])[1]).filter(Boolean).sort();
+        raw.cal = l[0] || null;
+      }else raw[k] = await avRequest({ function:fn, symbol }, key);
+    }catch(e){
+      if(k === 'ov') throw e;
+      raw.partial = true;
+      if(String(e && e.message) === 'AV_LIMIT' && ++limits > 1) break;
+    }
+    if(k === 'ov' && !raw.ov.Symbol) throw new Error('AV_NOSYMBOL');
+  }
+  if(!raw.partial) fundCache[symbol] = { t:Date.now(), raw };
+  return raw;
+}
+// Lignes proposées : { k:'section.champ', label, now, val, def (cochée d'office), note, set(c) }
+function fundRows(c, raw){
+  const ov = raw.ov || {}, qi = (raw.inc || {}).quarterlyReports || [], ai = (raw.inc || {}).annualReports || [], qb = (raw.bal || {}).quarterlyReports || [], qc = (raw.cf || {}).quarterlyReports || [];
+  const pubCur = String((qi[0] || qb[0] || {}).reportedCurrency || ov.Currency || 'USD').toUpperCase(), usd = pubCur === 'USD' && String(ov.Currency || 'USD').toUpperCase() === 'USD';
+  const rows = [], str = x => x === undefined || x === null ? '' : String(x).trim();
+  const labelOf = k => { const f = updFieldDef(k); return f ? f.label : k; };
+  // sub : clé dans un champ objet ; fact : chiffre publié (coché même s'il remplace une valeur), sinon coché seulement si la case est vide
+  const add = (k, val, o) => {
+    if(val === null || val === undefined || val === '') return;
+    o = o || {};
+    const p = k.split('.'), raw0 = (c.fields[p[0]] || {})[p[1]], now = str(o.sub ? (raw0 && typeof raw0 === 'object' ? raw0[o.sub] : '') : raw0);
+    const a = parseMoney(now), b = parseMoney(val), same = now === String(val) || (a !== null && b !== null && !o.text && Math.abs(a - b) <= Math.abs(b) * 0.006);
+    rows.push({ k, sec:p[0], label:o.label || labelOf(k), now:o.show ? o.show(now) : now, val:o.show ? o.show(String(val)) : String(val), unit:o.unit || '', same, def:!same && (!now || !!o.fact), note:o.note || '',
+      set:cc => {
+        const f = cc.fields[p[0]];
+        if(o.sub){ if(!f[p[1]] || typeof f[p[1]] !== 'object' || Array.isArray(f[p[1]])) f[p[1]] = {}; f[p[1]][o.sub] = String(val); if(o.also) o.also(f[p[1]]); }
+        else f[p[1]] = String(val);
+      } });
+  };
+  const M = c.currency, pct = v => v === null || !Number.isFinite(v) ? null : fundTxt(v, 1), big = v => v === null ? null : fundBig(v);
+  const ttm = k => fundTtm(qi, k), rev = ttm('totalRevenue'), ni = ttm('netIncome'), gp = ttm('grossProfit'), op = ttm('operatingIncome'), tax = ttm('incomeTaxExpense'), pre = ttm('incomeBeforeTax');
+  const mc = fundNum(ov.MarketCapitalization);
+  if(mc) add('identite.marketCap', big(mc), { fact:true, unit:M });
+  if(raw.cal){ const r = reportInfo(c); if(!r || !r.due) add('identite.prochainRapport', raw.cal, { fact:true, text:true, show:v => v ? formatDateFr(v) : '' }); }
+  const ocf = fundTtm(qc, 'operatingCashflow'), cxRaw = fundTtm(qc, 'capitalExpenditures'), cx = cxRaw === null ? null : Math.abs(cxRaw);
+  if(usd){
+    add('financier.chiffreAffaires', big(rev), { fact:true, unit:M });
+    add('financier.beneficeNet', big(ni), { fact:true, unit:M });
+  }
+  const cagrRow = (k, v) => { if(v !== null) add(k, pct(v), { sub:'cagr', unit:'%', note:'par an', also:o => { o.mode = ''; } }); };
+  cagrRow('financier.croissanceCA', fundCagr(ai, 'totalRevenue', 5));
+  cagrRow('financier.croissanceBenef', fundCagr(ai, 'netIncome', 5));
+  if(rev > 0){
+    add('financier.margeBrute', gp === null ? null : pct(gp / rev * 100), { fact:true, unit:'%' });
+    add('financier.margeNette', ni === null ? null : pct(ni / rev * 100), { fact:true, unit:'%' });
+  }
+  // Rentabilités sur la moyenne du bilan actuel et de celui d'il y a un an
+  const B = i => qb[i] ? { eq:fundNum(qb[i].totalShareholderEquity), as:fundNum(qb[i].totalAssets), debt:fundNum(qb[i].shortLongTermDebtTotal) } : null;
+  const b0 = B(0), b4 = B(4), mean = k => b0 && b0[k] !== null ? (b4 && b4[k] !== null ? (b0[k] + b4[k]) / 2 : b0[k]) : null;
+  const eq = mean('eq'), as = mean('as'), debtM = mean('debt');
+  if(ni !== null && eq > 0) add('financier.roe', pct(ni / eq * 100), { unit:'%' });
+  if(op !== null && eq !== null && debtM !== null && eq + debtM > 0){
+    const rate = pre > 0 && tax !== null ? Math.min(0.35, Math.max(0, tax / pre)) : 0.21;
+    add('financier.roic', pct(op * (1 - rate) / (eq + debtM) * 100), { unit:'%', note:'estimation' });
+  }
+  if(ni !== null && as > 0) add('financier.roa', pct(ni / as * 100), { unit:'%' });
+  if(usd){
+    if(ocf !== null && cx !== null) add('financier.fcf', big(ocf - cx), { fact:true, unit:M });
+    add('financier.capex', big(cx), { fact:true, unit:M });
+    if(b0){
+      const cash = fundNum(qb[0].cashAndShortTermInvestments) !== null ? fundNum(qb[0].cashAndShortTermInvestments) : fundNum(qb[0].cashAndCashEquivalentsAtCarryingValue);
+      add('financier.totalActif', big(b0.as), { fact:true, unit:M });
+      add('financier.detteTotal', big(b0.debt), { fact:true, unit:M });
+      if(b0.debt !== null && cash !== null) add('financier.detteNette', big(b0.debt - cash), { fact:true, unit:M });
+    }
+    const so = fundNum(ov.SharesOutstanding), fl = fundNum(ov.SharesFloat);
+    if(so > 0 && fl > 0 && fl <= so){
+      add('financier.nbActions', big(fl), { sub:'freeFloat', label:'Free Float' });
+      add('financier.nbActions', big(so - fl), { sub:'closelyHeld', label:'Closely Held' });
+    }
+  }
+  const own = (k, v) => { const n = fundNum(v); if(n !== null && n >= 0 && n <= 100) add(k, fundTxt(n, 2), { unit:'%' }); };
+  own('financier.detenuInities', ov.PercentInsiders);
+  own('financier.detenuInstitutions', ov.PercentInstitutions);
+  if(usd){
+    add('financier.profitBrut', big(gp), { fact:true, unit:M });
+    add('financier.operatingIncome', big(op), { fact:true, unit:M });
+    if(tax === null || tax >= 0) add('financier.impotsResultat', big(tax), { fact:true, unit:M });   // crédit d'impôt : la fiche le lirait comme une dépense
+    add('financier.chargesVentes', big(ttm('sellingGeneralAndAdministrative')), { fact:true, unit:M });
+    const eps = fundNum(ov.DilutedEPSTTM) !== null ? fundNum(ov.DilutedEPSTTM) : fundNum(ov.EPS);
+    if(eps !== null) add('valorisation.epsActuel', fundTxt(eps, 2), { fact:true, unit:M });
+    // EPS des 12 prochains mois : exercice en cours et suivant, au prorata du temps restant
+    const today = new Date().toISOString().slice(0, 10);
+    const fy = ((raw.est || {}).estimates || []).filter(x => /fiscal year/i.test(x.horizon) && x.date > today && fundNum(x.eps_estimate_average) !== null).sort((a, b) => a.date.localeCompare(b.date));
+    if(fy.length){
+      const left = (Date.parse(fy[0].date) - Date.now()) / 864e5, w = Math.min(1, Math.max(0, left / 365)), e1 = fundNum(fy[0].eps_estimate_average), e2 = fy[1] ? fundNum(fy[1].eps_estimate_average) : null;
+      if(e2 !== null || w > 0.75) add('valorisation.epsEstime1an', fundTxt(e2 === null ? e1 : w * e1 + (1 - w) * e2, 2), { fact:true, unit:M });
+    }
+  }
+  const beta = fundNum(ov.Beta);
+  if(beta !== null) add('valorisation.beta', fundTxt(beta, 2));
+  const target = fundNum(ov.AnalystTargetPrice);
+  if(target > 0) add('valorisation.wallStreet', fundTxt(target, 2), { sub:'moy', label:'Objectif moyen des analystes', unit:M, also:o => { o.unit = 'price'; } });
+  const rt = ['StrongSell', 'Sell', 'Hold', 'Buy', 'StrongBuy'].map(k => fundNum(ov['AnalystRating' + k]) || 0), nR = rt.reduce((a, b) => a + b, 0);
+  if(nR >= 3) add('valorisation.wallStreet', String(Math.round(rt.reduce((s, x, i) => s + x * (i + 1), 0) / nR * 10) / 10), { sub:'reco', label:'Consensus des analystes', unit:'/ 5', show:v => v ? fundTxt(Number(String(v).replace(',', '.')), 1) : '', also:o => { o.unit = 'price'; } });
+  const dps = fundNum(ov.DividendPerShare);
+  if(dps > 0 && String(ov.Currency || 'USD') === 'USD'){
+    add('identite.politiqueDividende', fundTxt(dps, 2), { sub:'dividendeAction', label:'Dividende annuel par action', fact:true, unit:M, also:o => { o.mode = 'verse'; } });
+    const lim = Date.now() - 372 * 864e5, pay = ((raw.div || {}).data || []).map(x => /^\d{4}-\d{2}/.test(x.payment_date) ? x.payment_date : '').filter(d => d && Date.parse(d) > lim && Date.parse(d) < Date.now() + 40 * 864e5);
+    const ms = Array.from(new Set(pay.map(d => Number(d.slice(5, 7))))).sort((a, b) => a - b);
+    if(ms.length){
+      const fq = { 1:'Annuelle', 2:'Semestrielle', 4:'Trimestrielle', 12:'Mensuelle' }[ms.length];
+      add('identite.politiqueDividende', ms.join(','), { sub:'mois', label:'Mois de versement', text:true, show:v => divMonthList(v).map(monthShort).join(', '), also:o => { if(fq && !o.frequence) o.frequence = fq; } });
+    }
+  }
+  return { rows, pubCur, usd, quarter:(qi[0] || {}).fiscalDateEnding || ov.LatestQuarter || '', partial:raw.partial };
+}
+function closeFund(){ document.getElementById('fundModal').classList.add('hidden'); fundView = null; }
+function fundBox(html){ document.getElementById('fundBox').innerHTML = `<h2>Récupérer les chiffres</h2>${html}`; }
+async function openFund(){
+  const c = getActive();
+  if(!c || roCompany) return;
+  const m = document.getElementById('fundModal'), key = avKeyOf(), ticker = String(c.fields.identite.ticker || '').trim();
+  const close = `<div class="modal-actions" style="margin-top:20px"><button type="button" data-fund="close">Fermer</button></div>`;
+  m.classList.remove('hidden');
+  if(c.currency !== '$'){ fundBox(`<p class="fund-p">Cette fonction couvre les entreprises cotées aux États-Unis, en dollars. Pour les autres bourses, les services gratuits ne donnent pas les comptes : saisissez les chiffres à la main.</p>${close}`); return; }
+  if(!ticker){ fundBox(`<p class="fund-p">Renseignez d'abord le ticker de l'entreprise (section Identité).</p>${close}`); return; }
+  if(!key){ fundBox(`<p class="fund-p">Il faut une clé gratuite Alpha Vantage, la même que pour les cours en euros. Elle s'obtient en une minute avec une adresse e-mail.</p><div class="modal-actions" style="margin-top:20px"><button type="button" data-fund="close">Fermer</button><button type="button" class="primary" data-fund="key">Obtenir ma clé</button></div>`); return; }
+  const id = c.id, tok = fundView = { id };
+  fundBox(`<p class="fund-p" id="fundStep">Lecture des comptes de l'entreprise…</p><div class="fund-bar"><i id="fundBar"></i></div>${close}`);
+  try{
+    const raw = await fundFetch(ticker, key, (i, n) => { const b = fundView === tok && document.getElementById('fundBar'); if(b) b.style.width = Math.round(i / n * 100) + '%'; });
+    const cc = state.companies.find(x => x.id === id);
+    if(fundView !== tok || !cc) return;
+    fundView = Object.assign({ id }, fundRows(cc, raw));
+    paintFund();
+  }catch(e){
+    if(fundView !== tok) return;
+    const code = String(e && e.message);
+    fundBox(`<p class="fund-p">${code === 'AV_LIMIT' ? 'La limite de votre clé Alpha Vantage est atteinte (environ 25 demandes par jour en version gratuite). Réessayez demain.' : code === 'AV_NOSYMBOL' ? `Aucun compte trouvé pour le ticker « ${escapeHtml(ticker)} ». Vérifiez-le dans la section Identité.` : code === 'AV_KEY' ? escapeHtml(avErrorText(e, ticker)) : 'Le service ne répond pas pour le moment. Réessayez dans quelques minutes.'}</p>${close}`);
+  }
+}
+function paintFund(){
+  const v = fundView, ch = v.rows.filter(r => !r.same), same = v.rows.length - ch.length;
+  const u = r => r.unit && r.unit !== '' ? ' ' + escapeHtml(r.unit) : '';
+  const groups = SECTIONS.map(s => ({ s, l:ch.filter(r => r.sec === s.key) })).filter(g => g.l.length);
+  const list = groups.map(g => `<div class="fund-g" style="--sec-c:${SECTION_COLORS[g.s.key]}">${g.s.title}</div>` + g.l.map(r => { const i = v.rows.indexOf(r); return `<label class="fund-r"><input type="checkbox" data-fund-i="${i}"${r.def ? ' checked' : ''}><span class="fund-l">${r.label}${r.note ? ` <small>${r.note}</small>` : ''}</span><span class="fund-old" data-i18n="off">${r.now ? escapeHtml(r.now) + u(r) : '—'}</span><span class="fund-arr" aria-hidden="true">→</span><b class="fund-new" data-i18n="off">${escapeHtml(r.val)}${u(r)}</b></label>`; }).join('')).join('');
+  fundBox(`<p class="fund-p">${v.quarter ? `Derniers comptes disponibles : trimestre clos le ${formatDateFr(v.quarter)}. ` : ''}Seules les lignes cochées seront écrites dans votre fiche.</p>
+    ${v.usd ? '' : `<p class="fund-warn">Cette entreprise publie ses comptes en ${escapeHtml(v.pubCur)} : les montants ne sont pas proposés, seulement les pourcentages et les données de marché.</p>`}
+    ${v.partial ? `<p class="fund-warn">Une partie des données n'a pas pu être lue. Vous pourrez réessayer plus tard.</p>` : ''}
+    ${ch.length ? `<div class="fund-list">${list}</div>` : `<p class="fund-p"><b>Vos chiffres sont déjà à jour.</b></p>`}
+    ${same ? `<p class="modal-hint">${same} valeur${same > 1 ? 's' : ''} déjà identique${same > 1 ? 's' : ''} à votre fiche.</p>` : ''}
+    <p class="modal-hint">Source : Alpha Vantage. Les définitions peuvent différer un peu de TradingView ou de votre site habituel : les lignes non cochées remplaceraient une valeur que vous avez choisie.</p>
+    <div class="modal-actions" style="margin-top:16px">${ch.length ? `<button type="button" data-fund="all">Tout cocher</button>` : ''}<button type="button" data-fund="close">Fermer</button>${ch.length ? `<button type="button" class="primary" data-fund="apply" id="fundApply"></button>` : ''}</div>`);
+  paintFundCount();
+}
+function paintFundCount(){
+  const b = document.getElementById('fundApply');
+  if(!b) return;
+  const n = document.querySelectorAll('#fundBox [data-fund-i]:checked').length;
+  b.disabled = !n;
+  b.textContent = n ? `Écrire ${n} valeur${n > 1 ? 's' : ''}` : 'Rien de coché';
+}
+function applyFund(){
+  const c = fundView && state.companies.find(x => x.id === fundView.id);
+  if(!c) return;
+  const pick = Array.from(document.querySelectorAll('#fundBox [data-fund-i]:checked')).map(x => fundView.rows[Number(x.dataset.fundI)]);
+  if(!pick.length) return;
+  pick.forEach(r => { const p = r.k.split('.'); autoReportBaseline(c, p[0], p[1]); });   // photo des anciens chiffres AVANT toute écriture
+  pick.forEach(r => r.set(c));
+  syncGrowthCalc(c);
+  pick.forEach(r => { const p = r.k.split('.'); stampField(c, p[0], p[1]); });
+  touchUpdated(c);
+  saveState();
+  closeFund();
+  const y = window.scrollY;
+  render();
+  window.scrollTo({ top:y, behavior:'instant' });
+  checkActiveAlerts();
+  showToast(`${pick.length} valeur${pick.length > 1 ? 's' : ''} mise${pick.length > 1 ? 's' : ''} à jour dans la fiche.`);
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest) return;
+  if(e.target.closest('[data-fund-open]')){ openFund(); return; }
+  if(e.target.id === 'fundModal'){ closeFund(); return; }
+  const b = e.target.closest('[data-fund]');
+  if(!b) return;
+  const a = b.dataset.fund;
+  if(a === 'close') closeFund();
+  else if(a === 'key'){ closeFund(); openPriceGuide('eur'); }
+  else if(a === 'all'){ document.querySelectorAll('#fundBox [data-fund-i]').forEach(x => { x.checked = true; }); paintFundCount(); }
+  else if(a === 'apply') applyFund();
+});
+document.addEventListener('change', e => { if(e.target.dataset && e.target.dataset.fundI !== undefined) paintFundCount(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.getElementById('fundModal').classList.contains('hidden')) closeFund(); });
+
+// ============================================================
+// CALENDRIER DES DIVIDENDES (2026-12-26, demande de l'auteur) : dividende annuel ÷ nombre de versements, réparti sur les mois de `politiqueDividende.mois`
+// (chaîne « 3,6,9,12 », saisie par pastilles dans la fiche ou ici, ou récupérée avec les chiffres). Aucun mois n'est jamais deviné.
+// ============================================================
+function monthShort(m){ return new Date(2026, m - 1, 1).toLocaleDateString(LOCALE, { month:'short' }); }
+function divMonthList(s){ return Array.from(new Set(String(s || '').split(',').map(Number).filter(n => n >= 1 && n <= 12 && n % 1 === 0))).sort((a, b) => a - b); }
+function divMonths(c){ const d = c.fields.identite.politiqueDividende || {}, l = divMonthList(d.mois); return l.length ? l : (d.frequence === 'Mensuelle' ? [1,2,3,4,5,6,7,8,9,10,11,12] : []); }
+function divMonthPills(c){
+  const on = divMonthList((c.fields.identite.politiqueDividende || {}).mois);
+  return `<div class="dm-row" role="group" aria-label="Mois de versement" data-i18n="off">${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<button type="button" class="dm${on.indexOf(m) >= 0 ? ' on' : ''}" data-dm="${m}" data-dm-c="${escapeHtml(c.id)}" aria-pressed="${on.indexOf(m) >= 0}">${monthShort(m)}</button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-dm]');
+  if(!b || roCompany) return;
+  const c = state.companies.find(x => x.id === b.dataset.dmC);
+  if(!c) return;
+  const d = c.fields.identite.politiqueDividende, m = Number(b.dataset.dm), l = divMonthList(d.mois);
+  d.mois = (l.indexOf(m) >= 0 ? l.filter(x => x !== m) : l.concat(m)).sort((x, y) => x - y).join(',');
+  touchUpdated(c);
+  saveState();
+  const on = divMonthList(d.mois).indexOf(m) >= 0;
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  const ch = document.getElementById('divCalChart');
+  if(ch) ch.innerHTML = divCalChart(portfolioSummary());
+});
+function divCalDevs(pf){ return Object.keys(pf.byDev).filter(d => pf.byDev[d].div > 0).sort((a, b) => (a === pf.main ? -1 : 0) - (b === pf.main ? -1 : 0)); }
+function divCalChart(pf){
+  const now = new Date(), months = Array.from({ length:12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() + i, 1)), devs = divCalDevs(pf);
+  return devs.map(d => {
+    const cols = months.map(dt => ({ dt, sum:0, items:[] }));
+    pf.rows.filter(r => r.m.devise === d && r.m.divAnnual > 0).forEach(({ c, m }) => {
+      const ms = divMonths(c);
+      cols.forEach(col => { if(ms.indexOf(col.dt.getMonth() + 1) >= 0){ const a = m.divAnnual / ms.length; col.sum += a; col.items.push({ c, a }); } });
+    });
+    const max = Math.max(...cols.map(x => x.sum));
+    const title = devs.length > 1 ? `<div class="pf-table-dev-title">Positions en ${d === '$' ? 'dollars' : 'euros'}</div>` : '';
+    if(!(max > 0)) return title + `<div class="s-empty">Indiquez ci-dessous les mois de versement pour voir le calendrier.</div>`;
+    const long = dt => dt.toLocaleDateString(LOCALE, { month:'long', year:'numeric' });
+    const bars = cols.map(x => {
+      const tip = `<div class='tt-header'>${escapeHtml(long(x.dt))}</div>` + (x.items.length ? x.items.sort((a, b) => b.a - a.a).map(i => `<div class='tt-desc'>${escapeHtml(escapeHtml(i.c.name || 'Sans nom'))} : ${fmtMoney(i.a, d)}</div>`).join('') : `<div class='tt-desc'>—</div>`);
+      return `<div class="dc-col${x.sum ? '' : ' none'}" data-tooltip="${tip.replace(/"/g, '&quot;')}"><b>${x.sum ? fmtNum(x.sum, x.sum < 10 ? 2 : 0) : ''}</b><i style="height:${(x.sum / max * 100).toFixed(1)}%"></i><span>${x.dt.toLocaleDateString(LOCALE, { month:'short' })}</span></div>`;
+    }).join('');
+    const next = cols.filter(x => x.sum).slice(0, 3).map(x => `<div class="dc-n"><span>${long(x.dt)}</span><b>${fmtMoney(x.sum, d)}</b><small>${x.items.map(i => escapeHtml(i.c.name || 'Sans nom')).join(', ')}</small></div>`).join('');
+    const tot = cols.reduce((s, x) => s + x.sum, 0);
+    return title + `<div class="dc-tot">Sur 12 mois : <b>${fmtMoney(tot, d)}</b> <span>soit ${fmtMoney(tot / 12, d)} par mois en moyenne</span></div><div class="dc-wrap" data-i18n="off">${bars}</div><div class="dc-next" data-i18n="off">${next}</div>`;
+  }).join('');
+}
+function pfDivCalendar(pf){
+  const pays = pf.rows.filter(r => r.m.divAnnual > 0), miss = pays.filter(r => !divMonths(r.c).length);
+  if(!pays.length) return '';
+  const ask = miss.length ? `<div class="dc-miss"><div class="dc-miss-t">Mois de versement à indiquer</div>${miss.map(({ c }) => `<div class="dc-m">${miniAv(c)}<b data-i18n="off">${escapeHtml(c.name || 'Sans nom')}</b>${divMonthPills(c)}</div>`).join('')}</div>` : '';
+  return spaceCard('s12', 'Calendrier des dividendes', 'Ce que vous devriez recevoir, mois par mois', `<div id="divCalChart">${divCalChart(pf)}</div>${ask}<div class="s-note">Estimation avant impôts : dividende annuel de chaque analyse, à parts égales entre ses mois de versement. Les montants et les dates réels peuvent changer.</div>`);
+}
+
+// ============================================================
+// PORTEFEUILLE FACE À UN INDICE (2026-12-26, demande de l'auteur). Rendement en chaîne à partir des photos quotidiennes (state.history) : un intervalle où le capital
+// investi a changé (achat, vente, correction) est NEUTRALISÉ, compté comme l'indice, car on ne peut pas y séparer le marché des mouvements. Fonds cotés dans la devise
+// des positions, jamais de conversion : SPY / URTH en $ (Twelve Data), SXR8 / EUNL à Francfort en € (Alpha Vantage). Cours gardés sur l'appareil, 12 h.
+// ============================================================
+const BENCH_KEY = 'analytics-bench';
+const BENCH = { '$':[['SPY', 'S&P 500'], ['URTH', 'Monde']], '€':[['SXR8.DEX', 'S&P 500'], ['EUNL.DEX', 'Monde']] };
+let benchIdx = 0, benchMem = null, benchBusy = {};
+function benchGet(){ if(!benchMem){ try{ benchMem = JSON.parse(localStorage.getItem(BENCH_KEY)) || {}; }catch(e){ benchMem = {}; } } return benchMem; }
+function benchDays(cur){ return Object.keys(state.history).filter(d => state.history[d].c[cur]).sort(); }
+async function ensureBench(cur){
+  const sym = BENCH[cur][benchIdx][0], key = cur === '$' ? String(state.settings.twelveDataApiKey || '').trim() : avKeyOf(), days = benchDays(cur), mem = benchGet(), x = mem[sym];
+  if(!key || days.length < 2 || benchBusy[sym] || navigator.onLine === false) return;
+  if(x && Date.now() - x.t < (x.err ? 20 * 60e3 : 12 * 3600e3)) return;
+  benchBusy[sym] = true;
+  const s = Object.assign({}, x && x.s);
+  let err = false;
+  try{
+    if(cur === '$'){
+      for(;;){
+        while(tdCalls.length && Date.now() - tdCalls[0] > 61000) tdCalls.shift();
+        if(tdCalls.length < 8) break;
+        await new Promise(r => setTimeout(r, 2000));
+      }
+      tdCalls.push(Date.now());
+      const n = Math.min(2000, Math.ceil((Date.now() - Date.parse(days[0])) / 864e5 * 0.72) + 15);
+      const j = await (await fetch(`https://api.twelvedata.com/time_series?symbol=${sym}&interval=1day&outputsize=${n}&apikey=${encodeURIComponent(key)}`)).json();
+      if(!Array.isArray(j.values)) throw new Error('bench');
+      j.values.forEach(v => { const c = Number(v.close); if(c > 0) s[String(v.datetime).slice(0, 10)] = c; });
+    }else{
+      const j = await avRequest({ function:'TIME_SERIES_DAILY', symbol:sym, outputsize:'compact' }, key), v = j['Time Series (Daily)'];
+      if(!v) throw new Error('bench');
+      Object.keys(v).forEach(d => { const c = Number(v[d]['4. close']); if(c > 0) s[d] = c; });
+    }
+  }catch(e){ err = true; }
+  mem[sym] = { t:Date.now(), err, s };
+  try{ localStorage.setItem(BENCH_KEY, JSON.stringify(mem)); }catch(e){}
+  delete benchBusy[sym];
+  const box = document.getElementById('benchBox');
+  if(box && currentView === 'portfolio' && portfolioCur === cur) box.innerHTML = benchHtml(cur);
+}
+function benchCompare(cur, s){
+  const span = (PF_RANGES.find(r => r[0] === portfolioRange) || PF_RANGES[4])[2], cutoff = new Date(Date.now() - span * 864e5).toLocaleDateString('sv-SE');
+  const q = Object.keys(s).sort();
+  const at = d => { let lo = 0, hi = q.length - 1, k = -1; while(lo <= hi){ const m = (lo + hi) >> 1; if(q[m] <= d){ k = m; lo = m + 1; }else hi = m - 1; } return k >= 0 && Date.parse(d) - Date.parse(q[k]) < 10 * 864e5 ? s[q[k]] : null; };
+  const h = benchDays(cur).filter(d => d >= cutoff).map(d => ({ d, v:state.history[d].c[cur].v, i:state.history[d].c[cur].i, x:at(d) })).filter(p => p.x && p.v > 0);
+  if(h.length < 2) return null;
+  let p = 1, b = 1, neutral = 0;
+  const pts = [{ d:h[0].d, p:0, b:0 }];
+  for(let k = 1; k < h.length; k++){
+    const r = h[k].x / h[k - 1].x, moved = Math.abs(h[k].i - h[k - 1].i) > Math.max(0.01, h[k - 1].i * 0.0005);
+    if(moved) neutral++;
+    p *= moved ? r : h[k].v / h[k - 1].v;
+    b *= r;
+    pts.push({ d:h[k].d, p:(p - 1) * 100, b:(b - 1) * 100 });
+  }
+  return { pts, neutral };
+}
+function benchHtml(cur){
+  const list = BENCH[cur];
+  if(!list) return '';
+  const [sym, name] = list[benchIdx], key = cur === '$' ? state.settings.twelveDataApiKey : state.settings.alphaVantageApiKey;
+  const chips = `<div class="pf-chips" style="margin-bottom:10px"><span class="pf-chips-l">Indice :</span>${list.map((x, i) => `<button type="button" class="lr-chip${i === benchIdx ? ' on' : ''}" data-bench="${i}">${x[1]}</button>`).join('')}</div>
+    <div class="pf-chips" style="margin-bottom:16px"><span class="pf-chips-l">Période :</span>${PF_RANGES.map(r => `<button type="button" class="lr-chip${r[0] === portfolioRange ? ' on' : ''}" data-bench-range="${r[0]}">${r[1]}</button>`).join('')}</div>`;
+  if(benchDays(cur).length < 2) return `<div class="s-empty">La comparaison démarre avec l'historique de votre portefeuille : elle apparaîtra après deux jours d'utilisation.</div>`;
+  if(!String(key || '').trim()) return `<div class="s-empty">La comparaison utilise les cours d'un fonds indiciel, lus avec votre clé gratuite ${cur === '$' ? 'Twelve Data' : 'Alpha Vantage'}.<br><button type="button" class="btn btn-outline btn-sm" style="margin-top:12px" data-open-price-guide="${cur === '$' ? 'usd' : 'eur'}">Ajouter ma clé</button></div>`;
+  const x = benchGet()[sym], r = x && benchCompare(cur, x.s || {});
+  if(!r) return chips + `<div class="s-empty">${!x || benchBusy[sym] ? 'Chargement des cours de l\'indice…' : x.err ? 'Cours de l\'indice momentanément indisponibles. Nouvel essai automatique un peu plus tard.' : 'Pas encore assez de points sur cette période. Choisissez une période plus longue.'}</div>`;
+  const pts = r.pts, last = pts[pts.length - 1], gap = last.p - last.b, sg = v => (v > 0 ? '+' : '') + fmtNum(v, 1) + ' %';
+  const vals = pts.reduce((a, q) => a.concat(q.p, q.b), [0]), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.12 || 1, ax = niceAxisTicks(lo - pad, hi + pad, 5);
+  const t0 = Date.parse(pts[0].d), t1 = Date.parse(last.d), X = d => t1 === t0 ? 50 : (Date.parse(d) - t0) / (t1 - t0) * 100, Y = v => 100 - (v - ax.min) / (ax.max - ax.min) * 100;
+  const line = k => pts.map(q => X(q.d).toFixed(2) + ',' + Y(q[k]).toFixed(2)).join(' ');
+  const fd = d => new Date(d + 'T12:00:00').toLocaleDateString(LOCALE, { day:'numeric', month:'short', year:'2-digit' });
+  const verdict = Math.abs(gap) < 0.1 ? 'Vous faites jeu égal avec l\'indice.' : gap > 0 ? `Vous faites mieux que l'indice, de ${fmtNum(gap, 1)} points.` : `L'indice fait mieux que vous, de ${fmtNum(-gap, 1)} points.`;
+  return chips + `<div class="bm-sum"><div><span><i class="bm-k"></i>Votre portefeuille</span><b style="color:${pfColor(last.p)}">${sg(last.p)}</b></div><div><span><i class="bm-k b"></i>${name}</span><b style="color:${pfColor(last.b)}">${sg(last.b)}</b></div><p>${verdict}</p></div>
+    <div class="pf-hist"><div class="pf-hist-plot bm-plot" data-pts='${escapeHtml(JSON.stringify(pts.map(q => [q.d, q.p, q.b, X(q.d)])))}' data-name="${escapeHtml(name)}">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ax.ticks.map(t => `<line x1="0" x2="100" y1="${Y(t).toFixed(2)}" y2="${Y(t).toFixed(2)}" class="pf-hist-grid${Math.abs(t) < 1e-9 ? ' bm-zero' : ''}" vector-effect="non-scaling-stroke"/>`).join('')}<polyline points="${line('b')}" class="bm-line b" vector-effect="non-scaling-stroke"/><polyline points="${line('p')}" class="bm-line" vector-effect="non-scaling-stroke"/></svg>
+      ${ax.ticks.map(t => `<span class="pf-hist-y" style="top:${Y(t).toFixed(2)}%">${fmtNum(t, 1)} %</span>`).join('')}<span class="pf-hist-cursor" hidden></span><div class="pf-hist-tip" hidden></div></div>
+      <div class="pf-hist-x" data-i18n="off"><span>${fd(pts[0].d)}</span><span>${fd(last.d)}</span></div></div>
+    <div class="s-note">Compare votre portefeuille à un fonds coté dans la même devise (${sym.split('.')[0]}), hors frais. Les jours d'achat ou de vente sont neutralisés. Sur une courte période, l'écart ne dit presque rien : il devient parlant après plusieurs années.</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-bench], [data-bench-range]');
+  if(!b) return;
+  if(b.dataset.bench !== undefined){ benchIdx = Number(b.dataset.bench); ensureBench(portfolioCur); const box = document.getElementById('benchBox'); if(box) box.innerHTML = benchHtml(portfolioCur); }
+  else{ portfolioRange = b.dataset.benchRange; const y = window.scrollY; renderPortfolioView(); window.scrollTo({ top:y, behavior:'instant' }); }
+});
+['pointermove', 'pointerout', 'pointercancel'].forEach(type => document.addEventListener(type, e => {
+  const plot = e.target.closest && e.target.closest('.bm-plot');
+  if(!plot) return;
+  const tip = plot.querySelector('.pf-hist-tip'), cursor = plot.querySelector('.pf-hist-cursor');
+  if(type !== 'pointermove'){ if(!e.relatedTarget || !plot.contains(e.relatedTarget)){ tip.hidden = true; cursor.hidden = true; } return; }
+  const pts = JSON.parse(plot.dataset.pts), r = plot.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100;
+  const q = pts.reduce((a, p) => Math.abs(p[3] - x) < Math.abs(a[3] - x) ? p : a), sg = v => (v > 0 ? '+' : '') + fmtNum(v, 1) + ' %';
+  tip.innerHTML = `<b>${new Date(q[0] + 'T12:00:00').toLocaleDateString(LOCALE, { day:'numeric', month:'long', year:'numeric' })}</b><div class="pf-hist-tip-row"><span class="pf-hist-tip-key"></span><span>Votre portefeuille</span><b>${sg(q[1])}</b></div><div class="pf-hist-tip-row"><span class="pf-hist-tip-key bm-tk"></span><span>${escapeHtml(plot.dataset.name)}</span><b>${sg(q[2])}</b></div>`;
+  tip.hidden = false; cursor.hidden = false;
+  cursor.style.left = q[3] + '%';
+  tip.style.left = q[3] > 60 ? 'auto' : (q[3] + 2) + '%';
+  tip.style.right = q[3] > 60 ? (102 - q[3]) + '%' : 'auto';
+  clearTimeout(plot._t);
+  plot._t = setTimeout(() => { tip.hidden = true; cursor.hidden = true; }, 1500);
+}));
+
 function renderPortfolioView(){
   const main = document.getElementById('main');
   recordPortfolioSnapshot();
@@ -14781,6 +15418,8 @@ function renderPortfolioView(){
     ${spaceCard('s12', 'Portefeuille théorique', 'Si les cours rejoignaient les estimations', pfTheoretical(pf))}
     ${spaceCard('s7', 'Évolution de la valeur' + (cur ? ` (${cur})` : ''), 'Valeur du portefeuille et capital investi, jour après jour', chipsH + pfHistory(pf, cur))}
     ${spaceCard('s5', 'Dividendes attendus', 'Revenu annuel estimé de vos positions', pfDividends(pf))}
+    ${pfDivCalendar(pf)}
+    ${cur && BENCH[cur] ? spaceCard('s12', 'Face à un indice' + ` (${cur})`, 'Auriez-vous fait mieux avec un simple fonds indiciel ?', chipsH + `<div id="benchBox">${benchHtml(cur)}</div>`) : ''}
     ${spaceCard('s7', 'Performance par position', 'Écart entre le cours et votre prix d\'achat', pfPerformance(pf))}
     ${spaceCard('s5', 'Allocation du capital investi' + (cur ? ` (${cur})` : ''), 'Poids de chaque position', chips + pfAllocation(rowsCur, cur) + pfDiversification(rowsCur, total))}
     ${spaceCard('s6', 'Répartition par secteur', 'Capital investi' + (cur ? ` en ${cur}` : ''), pfBreakdown(rowsCur, i => i.sector, null, `Renseignez le secteur dans la section Identité.`))}
@@ -14790,13 +15429,14 @@ function renderPortfolioView(){
   </div></div>`;
   main.innerHTML = html;
   bindPortfolio();
+  if(cur && BENCH[cur]) ensureBench(cur);
 }
 function bindPortfolio(){
   const main = document.getElementById('main');
   main.querySelectorAll('[data-new-analysis]').forEach(el => el.addEventListener('click', openNewCompanyModal));
   main.querySelectorAll('[data-open-company]').forEach(el => el.addEventListener('click', () => {
-    selectCompany(el.dataset.openCompany);
-    const jump = el.dataset.jump;
+    const jump = el.dataset.jump, co = state.companies.find(x => x.id === el.dataset.openCompany);
+    selectCompany(el.dataset.openCompany, jump === 'position-card' && !(co && isHeld(co)));
     if(jump) setTimeout(() => { const t = document.getElementById(jump); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
   }));
   main.querySelectorAll('[data-pf-cur]').forEach(el => el.addEventListener('click', () => { portfolioCur = el.dataset.pfCur; renderPortfolioView(); }));
@@ -14851,8 +15491,8 @@ const CONTACT_FORM_HTML = `<form id="contactForm" class="contact-form" novalidat
 
 // ---------- Informations légales : confidentialité, conditions, mentions légales ----------
 // Textes rédigés comme base de travail, à faire relire avant une ouverture large au public. Pas de `${` ni de guillemet oblique dans les textes.
-const LEGAL_VERSION = '2026-12-24';
-const LEGAL_DATE_TXT = '24 décembre 2026';
+const LEGAL_VERSION = '2026-12-26';
+const LEGAL_DATE_TXT = '26 décembre 2026';
 // Le nom de l'éditeur n'apparaît plus dans les textes (demande de l'auteur, 2026-10-04) : éditeur anonyme, voir « Éditeur du site » des mentions légales.
 const LEGAL_CONTACT = `<a href="mailto:the.analytics.app@gmail.com">the.analytics.app@gmail.com</a>`;
 const LEGAL_TABS = [
@@ -14883,7 +15523,7 @@ const LEGAL_CONTENT = {
       `<strong>Supabase</strong> (base de données et authentification, serveurs situés en Europe) : reçoit votre adresse e-mail, votre mot de passe chiffré et vos analyses, si vous avez un compte.`,
       `<strong>GitHub Pages</strong> (hébergement du site) : comme tout site web, reçoit votre adresse IP quand vous ouvrez l'application. Les polices d'écriture sont hébergées sur le site lui-même : aucune n'est chargée depuis un service tiers.`,
       `<strong>Wikidata, Wikimedia et le service d'icônes de Google</strong> (recherche d'entreprises et logos) : Wikidata reçoit le texte que vous tapez dans la barre de recherche (nom ou ticker) pour proposer des entreprises, et le nom de l'entreprise analysée pour retrouver son logo. Les logos sont ensuite chargés directement depuis Wikimedia ou Google à chaque affichage : ces services reçoivent alors votre adresse IP et l'adresse du logo demandé.`,
-      `<strong>Twelve Data</strong> (prix actuels en dollars) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
+      `<strong>Twelve Data</strong> (prix actuels en dollars, cours des indices) et <strong>Alpha Vantage</strong> (prix différés en euros, comptes des entreprises américaines quand vous cliquez sur « Récupérer les chiffres ») : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
       `<strong>TradingView</strong> (indices, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
       `<strong>Alternative.me</strong> (indice de peur et d'avidité des cryptomonnaies, sur l'accueil) : seulement si vous affichez les marchés. Reçoit alors votre adresse IP, jamais vos analyses.`,
       `<strong>Resend</strong> (Resend, Inc., États-Unis, envoi depuis des serveurs situés en Europe) : sert à envoyer les e-mails de l'application (confirmation de compte, réinitialisation du mot de passe). Reçoit votre adresse e-mail et le contenu du message.`,
@@ -16171,7 +16811,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 390;
+const APP_BUILD = 391;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -17685,8 +18325,9 @@ function renderInner(){
   if(!roCompany && syncGrowthCalc(c)) saveState();   // croissances calculées à partir des montants
   if(recordScoreToday(c)) saveState(true);   // une note par jour où l'analyse est ouverte (graphique de la section 6)
 
+  const editing = ficheEditing(c);
   let html = `
-    <div class="wrap page">
+    <div class="wrap page${editing ? '' : ' lecture'}">
     <div class="crumbs">
       <button class="back-home-btn" id="backHomeBtn">&larr; Accueil</button>
       <span class="sep">/</span><span>Analyses</span><span class="sep">/</span>
@@ -17700,7 +18341,8 @@ function renderInner(){
           <div class="chead-meta" id="company-meta">${buildCompanyMeta(c)}</div>
         </div>
         <div class="chead-side">
-          <button type="button" class="btn btn-primary btn-sm sx-open" data-summary-open data-tooltip="<div class='tt-desc'>Une carte qui résume toute l'analyse (les 6 sections) sur un seul écran, prête à être capturée pour la partager.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Afficher le résumé</button>
+          ${roCompany ? '' : `<button type="button" class="btn btn-primary btn-sm fiche-pen" data-fiche-edit="${editing ? 0 : 1}">${editing ? HOME_ICONS.check : FICHE_PEN}<span>${editing ? 'Terminer' : 'Modifier'}</span></button>${editing ? `<button type="button" class="btn btn-outline btn-sm" data-fund-open data-tooltip="<div class='tt-desc'>Lire les comptes, le bilan et les estimations de l'entreprise, puis choisir ce qui est écrit dans la fiche (actions américaines).</div>">Récupérer les chiffres</button>` : ''}`}
+          <button type="button" class="btn btn-outline btn-sm sx-open" data-summary-open data-tooltip="<div class='tt-desc'>Une carte qui résume toute l'analyse (les 6 sections) sur un seul écran, prête à être capturée pour la partager.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Afficher le résumé</button>
           ${roCompany ? '' : `<button type="button" class="btn btn-outline btn-sm arch-btn${c.archived ? ' on' : ''}" data-archive-toggle data-tooltip="<div class='tt-desc'>${c.archived ? 'Remettre cette analyse dans vos analyses (barre de gauche et Mon espace).' : 'Ranger cette analyse hors de la vue : elle disparaît de la barre de gauche et de Mon espace, mais reste conservée dans « Archivées » si vous voulez la revoir.'}</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>${c.archived ? 'Désarchiver' : 'Archiver'}</button>`}
                     <button type="button" class="btn btn-outline btn-sm share-btn" data-share-open data-tooltip="<div class='tt-desc'>Envoyer cette analyse à quelqu'un : par lien ou par fichier. Il la reçoit à part de ses analyses et choisit de l'ajouter ou non.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Partager</button>
           <div class="currency-toggle" id="companyCurrencyToggle" data-tooltip="<div class='tt-desc'>Devise de cette analyse : appliquée automatiquement à toutes les valeurs monétaires (prix, chiffres financiers, position...), sans avoir à écrire le symbole. Changer la devise ne convertit pas les montants déjà saisis.</div>">
@@ -17721,7 +18363,7 @@ function renderInner(){
   SECTIONS.forEach(section => {
     const secColor = SECTION_COLORS[section.key] || 'var(--accent)';
     html += `<div class="section" id="sec-${section.key}" style="--sec-c:${secColor}">
-      <div class="section-title"><span class="section-num">${section.num}</span><span class="section-title-text"><span class="st-name">${section.title}</span><span class="st-sub">${SECTION_SUBTITLES[section.key] || ''}</span></span>${progressHtml(c, section)}</div>
+      <div class="section-title"><span class="section-num">${section.num}</span><span class="section-title-text"><span class="st-name">${section.title}</span><span class="st-sub">${SECTION_SUBTITLES[section.key] || ''}</span></span>${progressHtml(c, section)}${editing ? '' : `<button type="button" class="sec-edit" data-fiche-edit="sec-${section.key}" aria-label="Modifier cette section">${FICHE_PEN}<span>Modifier</span></button>`}</div>
       <div class="section-body">`;
 
     const renderField = field => {
@@ -17956,6 +18598,7 @@ function renderInner(){
             <div class="div-cell"><span class="duo-label">Dividende annuel par action</span><div class="value-with-suffix">${numIn('dividendeAction', 3)}<span class="value-suffix">${escapeHtml(c.currency)}</span></div></div>
             <div class="div-cell"><span class="duo-label">Rendement du dividende</span><span class="computed" id="computed-identite-politiqueDividende-yield" data-tooltip="${tipDividendYield(c)}">${y === null ? '—' : fmtNum(y, 2) + ' %'}</span></div>
             <div class="div-cell"><span class="duo-label">Fréquence de versement</span><select ${sub('frequence')}>${freqOpts}</select></div>
+            <div class="div-cell div-wide"><span class="duo-label">Mois de versement</span>${divMonthPills(c)}</div>
             <div class="div-cell"><span class="duo-label">Taux de distribution</span><span class="computed" id="computed-identite-politiqueDividende-payout" data-tooltip="${tipDividendPayout(c)}">${po === null ? '—' : fmtNum(po, 1) + ' %'}</span></div>
             <div class="div-cell div-wide"><span class="duo-label">Croissance du dividende, total sur 5 ans</span>${obj.croissanceMode === 'montant' ? growthCalcInputs(c, 'identite.politiqueDividende') : ''}<div class="div-growth-row">
               <div class="value-with-suffix">${obj.croissanceMode === 'montant' ? `<span class="computed" id="computed-identite-politiqueDividende-cagr" data-tooltip="${tipGrowthCalc(c, 'identite.politiqueDividende')}">${escapeHtml(obj.croissance || '—')}</span>` : numIn('croissance', 2)}<span class="value-suffix">%</span></div>
@@ -18153,7 +18796,7 @@ function renderInner(){
       lastGroup = field.group || lastGroup;
       const start = html.length;
       renderField(field);
-      if(field.span) html = html.slice(0, start) + html.slice(start).replace('<div class="field-row"', `<div class="field-row" data-span="${field.span}"`);
+      html = html.slice(0, start) + html.slice(start).replace(/<div class="field-row( thesis-row)?"/, (_, x) => `<div class="field-row${x || ''}" data-f="${field.key}"${field.span ? ` data-span="${field.span}"` : ''}`);
     });
 
     // champs personnalisés
@@ -18172,7 +18815,8 @@ function renderInner(){
   });
 
   html += buildInsightsSection(c);
-  html += buildPositionBlock(c);
+  if(editing || isHeld(c)) html += buildPositionBlock(c);
+  if(editing && !roCompany) html += `<button type="button" class="fiche-done" data-fiche-edit="0">${HOME_ICONS.check}<span>Terminer</span></button>`;
   html += `</div>`;
 
   main.innerHTML = html;
@@ -18449,6 +19093,7 @@ function renderInner(){
     });
   }
   if(roCompany) applyReadOnlyFiche();
+  else if(!editing) applyReadMode();
 }
 
 document.getElementById('newCompanyCancel').addEventListener('click', closeNewCompanyModal);
