@@ -16790,7 +16790,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 396;
+const APP_BUILD = 397;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -17410,7 +17410,7 @@ function sxCoverSentences(text, maxLines, cls, width){
 
   // ----- Valorisation : le PE face à ses repères -----
   const pe = computePeActuel(c), peF = computePeForward(c), peH = computePeHistorique(c), peS = num(val.peSectoriel);
-  const peRows = [['PE actuel', pe, 'now'], ['PE forward', peF, 'fwd'], ['Secteur', peS, 'sec']].filter(r => r[1] !== null && r[1] > 0);
+  const peRows = [['PE actuel', pe, 'now'], ['PE forward', peF, 'fwd'], ['PE du secteur', peS, 'sec']].filter(r => r[1] !== null && r[1] > 0);
   const peMax = Math.max(1, ...peRows.map(r => r[1]));
   const peHtml = peRows.length ? peRows.map(r => `<div class="ov-pe ${r[2]}"><span>${r[0]}</span><div class="ov-petrack"><i style="width:${Math.max(4, Math.round(r[1] / peMax * 100))}%"></i></div><b>${dec1(r[1])}</b></div>`).join('') : '<div class="ov-empty dark">PE à renseigner</div>';
   const peg = computePeg(c), rFcf = computeRendementFcf(c), ps = computePriceSales(c);
