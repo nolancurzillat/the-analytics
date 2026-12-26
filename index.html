@@ -834,7 +834,7 @@ input.company-name:focus{ outline:none; border-bottom-color:var(--blue); }
   font-size:13px; font-weight:500;
 }
 .chip.mono{ font-family:var(--font-mono); color:var(--blue); background:var(--blue-soft); font-weight:600; }
-/* Signalement « rapport publié » (2026-10-02) : petite cloche orange (#f2994a, même orange que la sécurité du dividende, jamais le rouge du barème) */
+/* Signalement « rapport publié » (2026-10-02) : petite cloche orange (#f2994a, jamais le rouge du barème) */
 .rpt-flag{ display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:19px; height:19px; margin-left:6px; border-radius:50%; color:#f2994a; background:color-mix(in srgb, #f2994a 20%, transparent); vertical-align:middle; }
 .rpt-flag svg{ width:12px; height:12px; }
 .chip-report-due{ gap:6px; color:#f2994a; background:color-mix(in srgb, #f2994a 16%, transparent); font-weight:600; }
@@ -6053,13 +6053,13 @@ function migrateCompany(c){
   if(typeof idn.politiqueDividende === 'string'){
     const plain = idn.politiqueDividende.replace(/<br\s*\/?>|<\/div>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ')
       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-    idn.politiqueDividende = { mode:'', dividendeAction:'', frequence:'', payout:'', croissance:'', securite:'', notes: plain };
+    idn.politiqueDividende = { mode:'', dividendeAction:'', frequence:'', payout:'', croissance:'', notes: plain };
   }
   if(!idn.politiqueDividende || typeof idn.politiqueDividende !== 'object' || Array.isArray(idn.politiqueDividende)){
-    idn.politiqueDividende = { mode:'', dividendeAction:'', frequence:'', payout:'', croissance:'', securite:'', notes:'' };
+    idn.politiqueDividende = { mode:'', dividendeAction:'', frequence:'', payout:'', croissance:'', notes:'' };
   }
   delete idn.politiqueDividende.annees;
-  ['mode','dividendeAction','frequence','payout','croissance','securite','notes','notesHidden'].forEach(k => {
+  ['mode','dividendeAction','frequence','payout','croissance','notes','notesHidden'].forEach(k => {
     const v = idn.politiqueDividende[k];
     idn.politiqueDividende[k] = (typeof v === 'string') ? v : (typeof v === 'number' ? String(v) : '');
   });
@@ -7309,25 +7309,6 @@ function tipDisponible(c){
   const p = computeDisponible(c);
   return `<div class='tt-formula'>Free Float ${n(raw(o.freeFloat))} ÷ (Free Float + Closely Held ${n(raw(o.closelyHeld))})</div>${tipRes('= ' + (p === null ? '—' : fmtNum(p, 1) + ' %'))}<div class='tt-desc'>Repère indicatif, sans bon ni mauvais : moins de 50 % capital très concentré, 50 à 80 % flottant modéré, plus de 80 % flottant large et titre liquide.</div>`;
 }
-// Sécurité du dividende : note saisie de 0 à 100, avec un barème à 4 paliers propre à ce champ
-// (0-25 très dangereux en rouge, 25-50 dangereux en orange, 50-75 sûr en vert pâle, 75-100 très sûr en vert foncé).
-function dividendSecurityTier(v){
-  if(v === null) return null;
-  if(v < 25) return { label:'Très dangereux', color:TIER_COLORS.mauvais, tt:TOOLTIP_TIER_COLORS.mauvais };
-  if(v < 50) return { label:'Dangereux', color:'#f2994a', tt:'#fb923c' };
-  if(v < 75) return { label:'Sûr', color:TIER_COLORS.bon, tt:TOOLTIP_TIER_COLORS.bon };
-  return { label:'Très sûr', color:TIER_COLORS.tresbon, tt:TOOLTIP_TIER_COLORS.tresbon };
-}
-function dividendSecurityTip(v){
-  const t = dividendSecurityTier(v);
-  const header = t ? `<div class='tt-header' style='color:${t.tt}'>${t.label}</div>` : `<div class='tt-header tt-header-empty'>Pas de donnée</div>`;
-  const rows = [['Très dangereux', '0 à 25', '#f87171'], ['Dangereux', '25 à 50', '#fb923c'], ['Sûr', '50 à 75', TOOLTIP_TIER_COLORS.bon], ['Très sûr', '75 à 100', TOOLTIP_TIER_COLORS.tresbon]];
-  return header + `<div class='tt-tiers'>` + rows.map(r => `<div class='tt-row${t && t.label === r[0] ? ' tt-current' : ''}'><span class='tt-dot' style='background:${r[2]}'></span><span style='color:${r[2]}'>${r[0]} : ${r[1]}</span></div>`).join('') + `</div>`;
-}
-function dividendSecurityBadge(v){
-  const t = dividendSecurityTier(v);
-  return `<span id="div-secu-badge" class="scale-badge${t ? '' : ' scale-badge-empty'}" style="background:${t ? t.color : ''}" data-tooltip="${dividendSecurityTip(v)}"></span>`;
-}
 // Rendement du dividende = dividende annuel par action ÷ prix actuel (calculé, non saisi)
 function computeDividendYield(c){
   const d = c.fields.identite.politiqueDividende;
@@ -7719,13 +7700,6 @@ function refreshAllComputed(){
     const g = computeDividendGrowthCagr(c);
     cagrCell.innerHTML = (g === null ? '' : '≈ ' + (g > 0 ? '+' : '') + fmtNum(g, 1) + ' %/an') + renderBadge('croissanceDividende', g, 'badge-identite-croissanceDividendeCagr');
     cagrCell.dataset.tooltip = tipDividendGrowthCagr(c);
-  }
-  const secBadge = document.getElementById('div-secu-badge');
-  if(secBadge){
-    const sv = num((c.fields.identite.politiqueDividende || {}).securite), st = dividendSecurityTier(sv);
-    secBadge.className = 'scale-badge' + (st ? '' : ' scale-badge-empty');
-    secBadge.style.background = st ? st.color : '';
-    secBadge.dataset.tooltip = dividendSecurityTip(sv);
   }
   const dpo = computeDividendPayout(c);
   setText('computed-identite-politiqueDividende-payout', dpo === null ? '—' : fmtNum(dpo, 1) + ' %', tipDividendPayout(c));
@@ -12529,15 +12503,14 @@ function buildDividendsCard(){
     if(!d || d.mode !== 'verse') return null;
     const y = computeDividendYield(c);
     if(y === null) return null;
-    return { c, y, tier: dividendSecurityTier(num(d.securite)) };
+    return { c, y };
   }).filter(Boolean).sort((a, b) => b.y - a.y);
   let body;
   if(rows.length){
     const maxY = Math.max(6, ...rows.map(r => r.y));
     body = `<div class="hbar-list">` + rows.slice(0, 8).map(r => {
       const w = Math.min(100, r.y / maxY * 100);
-      const color = r.tier ? r.tier.color : 'var(--accent)';
-      return `<button class="hbar" data-open-company="${r.c.id}">${miniAv(r.c)}<span class="hbar-name">${escapeHtml(r.c.name || 'Sans nom')}</span><span class="hbar-track"><i style="width:${w}%;background:${color}"></i></span><span class="hbar-val">${fmtNum(r.y, 2)}&nbsp;%</span></button>`;
+      return `<button class="hbar" data-open-company="${r.c.id}">${miniAv(r.c)}<span class="hbar-name">${escapeHtml(r.c.name || 'Sans nom')}</span><span class="hbar-track"><i style="width:${w}%;background:var(--accent)"></i></span><span class="hbar-val">${fmtNum(r.y, 2)}&nbsp;%</span></button>`;
     }).join('') + `</div>`;
   }else{
     body = `<div class="s-empty">Indiquez qu'une entreprise verse des dividendes (section Identité, Politique de dividende) et son montant annuel par action : le classement par rendement apparaîtra ici.</div>`;
@@ -14174,7 +14147,7 @@ const LEARN_INDICATORS = {
   clients: { how:`Qui achète : particuliers, entreprises, États. Une clientèle très concentrée sur un seul gros client est un risque.` },
   detenuInities: { how:`La part du capital que possèdent les dirigeants et les initiés (administrateurs, fondateurs, grands actionnaires proches de la direction). Un dirigeant qui possède une part importante de l'entreprise a son propre argent en jeu : ses intérêts sont proches des vôtres.`, ex:`Un fondateur qui détient 15 % du capital gagne ou perd beaucoup avec l'action, comme vous.`, warn:`À relever sur Yahoo Finance : onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), ligne « % Held by Insiders ». Un chiffre très élevé (plus de 50 %) peut au contraire donner à quelques personnes le contrôle total de l'entreprise. « Closely Held » (section Financier) est plus large : il compte aussi les autres actionnaires stables (grands actionnaires, États, autres entreprises, plans d'actionnariat salarié) et pas seulement les dirigeants ; il est donc en général supérieur ou égal à ce chiffre.` },
   detenuInstitutions: { how:`La part du capital détenue par des investisseurs institutionnels : fonds d'investissement, fonds de pension, assureurs, banques. Une forte présence d'institutions signifie que des professionnels ont étudié l'entreprise et que l'action est facile à acheter ou à vendre.`, ex:`40 % détenus par des institutions : les gérants professionnels possèdent près de la moitié du capital.`, warn:`À relever sur Yahoo Finance : onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), ligne « % Held by Institutions ». Information neutre, sans bon ni mauvais : une forte part institutionnelle rassure sur la qualité de l'entreprise mais peut accentuer les mouvements du cours quand ces investisseurs vendent ensemble. Le chiffre peut dépasser 100 % chez certains sites (comptages qui se recoupent).` },
-  politiqueDividende: { how:`Deux cas : l'entreprise ne verse pas de dividende (elle réinvestit ses bénéfices ou rachète ses actions), ou elle en verse. Dans ce cas, renseignez le dividende annuel par action (le rendement et le taux de distribution se calculent tout seuls, à partir du prix actuel et de l'EPS actuel), la fréquence, la croissance du dividende sur 5 ans et votre note de sécurité du dividende sur 100 (0 à 25 très dangereux, 25 à 50 dangereux, 50 à 75 sûr, 75 à 100 très sûr).`, ex:`Dividende de 2 $ pour un cours de 100 $ : rendement de 2 %. Bénéfice par action de 5 $ et dividende de 2 $ : taux de distribution de 40 %.`, warn:`Un rendement très élevé peut être un piège (cours en chute) et un taux de distribution proche de 100 % ou plus est difficile à tenir. Ne pas verser de dividende n'est pas un défaut : de nombreuses excellentes entreprises réinvestissent leurs bénéfices.` },
+  politiqueDividende: { how:`Deux cas : l'entreprise ne verse pas de dividende (elle réinvestit ses bénéfices ou rachète ses actions), ou elle en verse. Dans ce cas, renseignez le dividende annuel par action (le rendement et le taux de distribution se calculent tout seuls, à partir du prix actuel et de l'EPS actuel), la fréquence et la croissance du dividende sur 5 ans.`, ex:`Dividende de 2 $ pour un cours de 100 $ : rendement de 2 %. Bénéfice par action de 5 $ et dividende de 2 $ : taux de distribution de 40 %.`, warn:`Un rendement très élevé peut être un piège (cours en chute) et un taux de distribution proche de 100 % ou plus est difficile à tenir. Ne pas verser de dividende n'est pas un défaut : de nombreuses excellentes entreprises réinvestissent leurs bénéfices.` },
   chiffreAffaires: { how:`Le total des ventes sur 12 mois, avant toute charge. Regardez surtout son évolution sur plusieurs années.`, ex:`391Md signifie 391 milliards.`, warn:`Saisissez de préférence le chiffre TTM (12 derniers mois), avec la même période que le bénéfice net, le FCF et le Capex : plusieurs indicateurs croisent ces chiffres entre eux. Voir « TTM ou annuel ? » dans le chapitre Remplir chaque section.` },
   beneficeNet: { how:`Ce qui reste une fois toutes les charges, intérêts et impôts payés : le vrai profit des actionnaires.`, warn:`Saisissez de préférence le chiffre TTM (12 derniers mois), sur la même période que le chiffre d'affaires et le FCF.` },
   profitBrut: { how:`Ce qui reste du chiffre d'affaires une fois payé le coût des ventes, en montant. Le schéma en part pour séparer le coût des ventes du bénéfice brut.`, ex:`Chiffre d'affaires de 14,73 Md et profit brut de 11,02 Md : coût des ventes de 3,72 Md.`, warn:`Facultatif, pour le schéma. Prenez la ligne « Profit brut » du COMPTE DE RÉSULTAT (TradingView, colonne TTM), pas la « Marge brute » de la page Statistiques : les deux ne sont pas calculées de la même façon (amortissements, rémunération en actions...) et mélanger les pages fait apparaître des blocs en trop. Cette case ne remplace pas la marge brute en % du score, elle sert seulement au schéma.` },
@@ -16572,7 +16545,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 392;
+const APP_BUILD = 393;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -18364,7 +18337,6 @@ function renderInner(){
               <div class="value-with-suffix">${obj.croissanceMode === 'montant' ? `<span class="computed" id="computed-identite-politiqueDividende-cagr" data-tooltip="${tipGrowthCalc(c, 'identite.politiqueDividende')}">${escapeHtml(obj.croissance || '—')}</span>` : numIn('croissance', 2)}<span class="value-suffix">%</span></div>
               <div class="div-cagr" id="computed-identite-politiqueDividende-croissanceCagr" data-tooltip="${tipDividendGrowthCagr(c)}">${(() => { const g = computeDividendGrowthCagr(c); return g === null ? '' : '≈ ' + (g > 0 ? '+' : '') + fmtNum(g, 1) + ' %/an'; })()}${renderBadge('croissanceDividende', computeDividendGrowthCagr(c), 'badge-identite-croissanceDividendeCagr')}</div>
             </div>${growthCalcToggle(c, 'identite.politiqueDividende')}</div>
-            <div class="div-cell"><span class="duo-label">Sécurité du dividende</span><div class="value-with-badge">${numIn('securite', 2)}<span class="value-suffix">/100</span>${dividendSecurityBadge(num(obj.securite))}</div></div>
             ${notesCell('Précisions (historique, dates, particularités)')}
           </div>` : (mode === 'aucun' ? `<div class="div-grid">${notesCell("Précisions (ex : réinvestit ses bénéfices, rachats d'actions)")}</div>` : (obj.notes ? `<div class="div-grid"><div class="div-cell div-wide"><span class="duo-label">Ancien texte conservé, choisissez une option ci-dessus</span><input type="text" ${sub('notes')} value="${escapeHtml(obj.notes || '')}"></div></div>` : ''));
         html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div>
