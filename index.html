@@ -39,6 +39,7 @@
     else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
   }catch(e){}
   document.documentElement.setAttribute('data-theme', theme);
+  try{ if(localStorage.getItem('analytics-side-off') === '1') document.documentElement.classList.add('side-off'); }catch(e){}   // barre de gauche masquée
 })();
 </script>
 <script>
@@ -3624,16 +3625,14 @@ a.btn{ text-decoration:none; }
 .guide-sub{ margin:14px 0 8px 0; font-size:15px; font-weight:700; }
 .home-install{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 16px; margin:44px auto 0 auto; padding:16px 22px; max-width:760px; border:1px solid var(--border); border-radius:14px; background:var(--card); text-align:center; font-size:14.5px; color:var(--ink-soft); }
 .home-install strong{ color:var(--ink); }
-/* Largeur de la barre de gauche réglable par l'utilisateur (ordinateur seulement) : la variable --side-w, déjà lue par la barre et le contenu, prend la valeur choisie */
-@media (min-width:901px){ :root{ --side-w:var(--side-w-user, 268px); } }
-.side-resizer{ position:absolute; top:0; right:-5px; width:10px; height:100%; z-index:70; cursor:col-resize; touch-action:none; }
-/* Aucune ligne visible au survol ni pendant le glissement (demande de l'auteur, 2026-10-04) : seul le curseur change */
-
-.side-resizer:focus-visible{ outline:none; }
-body.side-resizing{ cursor:col-resize; user-select:none; -webkit-user-select:none; }
-@media (max-width:900px){ .side-resizer{ display:none; } }
-@media print{ .side-resizer{ display:none; } }
-
+/* Barre de gauche, deux positions au choix (2026-12-27, demande de l'auteur) : affichée (largeur fixe) ou masquée (`html.side-off`), bouton #sideToggle de la barre du haut */
+@media (min-width:901px){ :root{ --side-w:240px; } html.side-off{ --side-w:0px; } html.side-off .sidebar{ display:none; } }
+@media (min-width:1200px){ :root{ --side-w:304px; } }
+.side-toggle{ flex:0 0 auto; width:38px; height:38px; border-radius:11px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#c6d1e6; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.side-toggle:hover{ background:rgba(255,255,255,.13); color:#fff; }
+.side-toggle .st-in{ fill:currentColor; opacity:.55; } html.side-off .side-toggle .st-in{ opacity:0; }
+@media (max-width:900px){ .side-toggle{ display:none; } }
+@media (min-width:1200px){ html.side-off .topbar .brand-name{ display:block; margin-right:6px; } }
 /* Anneau de score dans la barre de gauche : visible seulement quand la barre est assez large (classe side-wide posée par applySideWidth) */
 .si-ring-wrap{ display:none; flex:0 0 auto; align-items:center; }
 body.side-wide .si-ring-wrap{ display:inline-flex; }
@@ -4445,7 +4444,7 @@ body.side-wide .si-px{ display:inline; }
   .search-btn{ flex:0 0 38px; width:38px; padding:0; justify-content:center; } .search-btn-label{ display:none; }
 }
 @media (min-width:901px) and (max-width:1400px){ .topbar{ padding:11px 14px; gap:10px; } .main-nav-item, .main-nav-item:hover{ padding:0 10px; gap:6px; font-size:13.5px; } }
-@media (min-width:901px) and (max-width:1250px){ .main-nav-item, .main-nav-item:hover{ padding:0 9px; font-size:13px; } .main-nav-item .mn-ico{ display:none; } }
+@media (min-width:901px) and (max-width:1300px){ .main-nav-item, .main-nav-item:hover{ padding:0 9px; font-size:13px; } .main-nav-item .mn-ico{ display:none; } }
 @media (min-width:901px) and (max-width:1060px){ .main-nav-item, .main-nav-item:hover{ padding:0 7px; font-size:12.5px; } .topbar-nav{ gap:1px; } .topbar-actions{ gap:7px; } }
 @media (max-width:900px){
   .topbar-nav{ grid-template-columns:repeat(6, auto); justify-content:space-between; }
@@ -4537,6 +4536,7 @@ body.side-wide .si-px{ display:inline; }
 
 <div class="content">
   <div class="topbar">
+    <button type="button" class="side-toggle" id="sideToggle" aria-controls="sidebar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="st-in" x="4" y="5" width="5" height="14" stroke="none"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg></button>
     <button class="menu-btn" id="menuBtn" aria-label="Ouvrir le menu">&#9776;</button>
     <div class="brand-name">The Analytics</div>
     <div class="topbar-nav">
@@ -17119,7 +17119,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 403;
+const APP_BUILD = 404;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -17333,62 +17333,26 @@ function initInstall(){
 }
 
 // ============================================================
-// BARRE DE GAUCHE REDIMENSIONNABLE (2026-10-04, demande de l'auteur : « extensible et rétractable jusqu'à une certaine limite »). Une poignée verticale au bord
-// droit de la barre (glisser, flèches gauche/droite, double-clic pour revenir à la largeur d'origine). Largeur entre 220 et 440 px (au plus 40 % de
-// l'écran), mémorisée sur l'appareil. Ordinateur seulement : sur téléphone la barre est un tiroir de largeur fixe.
+// BARRE DE GAUCHE : AFFICHÉE OU MASQUÉE (2026-12-27, demande de l'auteur ; remplace la largeur réglable à la souris). Choix fait avec le bouton #sideToggle, mémorisé
+// sur l'appareil et relu dès le <head> pour éviter un clignotement. Ordinateur seulement : sur téléphone la barre reste un tiroir.
 // ============================================================
-const SIDE_W_KEY = 'analytics-side-w', SIDE_W_MIN = 220, SIDE_W_MAX = 440, SIDE_W_DEFAULT = 268;
-const SIDE_IND_MIN = 390;    // largeur à partir de laquelle l'industrie s'affiche sous le nom (après le ticker)
-const SIDE_RING_MIN = 330;   // largeur à partir de laquelle l'anneau de score apparaît dans la barre de gauche
-function sideWidthLimits(){ return { min:SIDE_W_MIN, max:Math.max(SIDE_W_MIN, Math.min(SIDE_W_MAX, Math.round(window.innerWidth * 0.4))) }; }
-let sideDesired = SIDE_W_DEFAULT;   // la largeur VOULUE par la personne ; la largeur affichée en est une version limitée à 40 % de l'écran
-function applySideWidth(w, save){
-  sideDesired = w;
-  const lim = sideWidthLimits();
-  const v = Math.max(lim.min, Math.min(lim.max, Math.round(w)));
-  document.documentElement.style.setProperty('--side-w-user', v + 'px');
-  const h = document.getElementById('sideResizer');
-  if(h) h.setAttribute('aria-valuenow', String(v));
-  // Au-delà d'une certaine largeur la barre affiche le SCORE en anneau pour chaque analyse (demande de l'auteur : sinon agrandir ne sert à rien)
-  document.body.classList.toggle('side-wide', v >= SIDE_RING_MIN && window.innerWidth > 900);
-  document.body.classList.toggle('side-wider', v >= SIDE_IND_MIN && window.innerWidth > 900);   // industrie en plus du ticker
-  if(save){ try{ localStorage.setItem(SIDE_W_KEY, String(v)); }catch(e){} }
-  return v;
+const SIDE_OFF_KEY = 'analytics-side-off';
+function paintSideToggle(){
+  const b = document.getElementById('sideToggle'), off = document.documentElement.classList.contains('side-off');
+  const txt = LANG === 'en' ? (off ? 'Show my analyses' : 'Hide my analyses') : (off ? 'Afficher mes analyses' : 'Masquer mes analyses');
+  b.setAttribute('aria-expanded', String(!off));
+  b.setAttribute('aria-label', txt);
+  b.title = txt;
 }
-function initSideResizer(){
-  const side = document.getElementById('sidebar');
-  if(!side || document.getElementById('sideResizer')) return;
-  const h = document.createElement('div');
-  h.id = 'sideResizer';
-  h.className = 'side-resizer';
-  h.setAttribute('role', 'separator');
-  h.setAttribute('aria-orientation', 'vertical');
-  h.setAttribute('aria-label', 'Largeur de la liste des analyses : glissez, ou utilisez les flèches');
-  h.setAttribute('aria-valuemin', String(SIDE_W_MIN));
-  h.setAttribute('aria-valuemax', String(SIDE_W_MAX));
-  h.setAttribute('tabindex', '0');
-  h.setAttribute('data-tooltip', "<div class='tt-desc'>Double-cliquez pour rendre la taille d'origine</div>");
-  side.appendChild(h);
-  let saved = null;
-  try{ saved = Number(localStorage.getItem(SIDE_W_KEY)); }catch(e){}
-  applySideWidth(saved && isFinite(saved) ? saved : SIDE_W_DEFAULT, false);
-  let drag = false;
-  h.addEventListener('pointerdown', e => { drag = true; h.setPointerCapture(e.pointerId); document.body.classList.add('side-resizing'); e.preventDefault(); });
-  h.addEventListener('pointermove', e => { if(drag) applySideWidth(e.clientX, false); });
-  const stop = e => { if(!drag) return; drag = false; document.body.classList.remove('side-resizing'); applySideWidth(e.clientX, true); };
-  h.addEventListener('pointerup', stop);
-  h.addEventListener('pointercancel', () => { drag = false; document.body.classList.remove('side-resizing'); });
-  h.addEventListener('dblclick', () => applySideWidth(SIDE_W_DEFAULT, true));
-  h.addEventListener('keydown', e => {
-    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home') return;
-    e.preventDefault();
-    const cur = parseInt(getComputedStyle(side).width, 10) || SIDE_W_DEFAULT;
-    applySideWidth(e.key === 'Home' ? SIDE_W_DEFAULT : cur + (e.key === 'ArrowRight' ? 16 : -16), true);
+function initSideToggle(){
+  paintSideToggle();
+  document.getElementById('sideToggle').addEventListener('click', () => {
+    const off = document.documentElement.classList.toggle('side-off');
+    try{ if(off) localStorage.setItem(SIDE_OFF_KEY, '1'); else localStorage.removeItem(SIDE_OFF_KEY); }catch(e){}
+    paintSideToggle();
+    window.dispatchEvent(new Event('resize'));   // le calendrier et les visuels mesurés s'adaptent à la nouvelle largeur
   });
-  // Fenêtre rétrécie : la largeur choisie est ramenée dans les limites (40 % de l'écran)
-  window.addEventListener('resize', () => applySideWidth(sideDesired, false));
 }
-
 // ============================================================
 // BOUTON « RETOUR » DU NAVIGATEUR ET DE LA SOURIS (2026-10-11, demande de l'auteur : « touche de retour en arrière via la souris,
 // revenir à la page d'avant au lieu de quitter l'app »). Chaque changement de page (vue, analyse ouverte, chapitre d'Apprentissage,
@@ -19516,7 +19480,7 @@ initFileBackup();
 bindAuth();
 bindShare();
 initUpdateCheck();
-initSideResizer();
+initSideToggle();
 initInstall();
 paintInstallButtons();
 initDecisionPicker();
