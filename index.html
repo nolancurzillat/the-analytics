@@ -4425,6 +4425,88 @@ body.side-wide .si-px{ display:inline; }
   .lecture .lv-panel .pie-svg{ width:104px; height:104px; flex-basis:104px; } .lecture .section-body .div-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; } .lecture .section-body .div-grid > .div-cell:not(:has(textarea, .rich-textarea)){ min-height:88px; padding:11px 8px; gap:5px; } .lecture .section-body .div-cell :is(.lv, .computed, .value-suffix){ font-size:20px; } .lecture .section-body .div-cell .lv.lv-word{ font-size:16px; }
   .lecture .section-body .ws-col .lv{ font-size:18px; } .lecture #position-card .field-row{ min-height:88px; padding:11px 8px; } .lecture #position-card .section-body :is(.lv, .computed, .value-suffix){ font-size:19px; }
 }
+/* ---------- Barre du haut redessinée et page Calendrier (2026-12-27, build 401, demande de l'auteur) ---------- */
+.topbar{ background:linear-gradient(180deg, color-mix(in srgb, var(--navy) 90%, #5b8cf7), var(--navy)); box-shadow:0 1px 0 rgba(255,255,255,.07), 0 8px 24px rgba(5,12,30,.18); }
+@media (min-width:901px){
+  .topbar{ padding:11px 20px; gap:16px; }
+  .topbar-nav{ gap:3px; flex:0 1 auto; padding:4px; border-radius:14px; background:rgba(4,10,26,.32); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+  .main-nav-item, .main-nav-item:hover{ height:36px; padding:0 14px; gap:8px; border-radius:10px; font-size:14px; }
+  .main-nav-item .mn-ico{ color:#8fa6d6; transition:color .12s ease; }
+  .main-nav-item:hover .mn-ico{ color:#dfe8fb; }
+  .main-nav-item.active, .main-nav-item.active:hover{ background:linear-gradient(180deg, #4577ff, #2a5bea); box-shadow:0 3px 10px rgba(30,80,220,.45), inset 0 1px 0 rgba(255,255,255,.25); color:#fff; }
+  .main-nav-item.active .mn-ico{ color:#ffd98a; }
+  .search-btn, .notif-btn, .profile-btn{ height:38px; }
+  .notif-btn, .profile-btn{ width:38px; }
+  .notif-btn, .search-btn{ margin-right:0; border-radius:11px; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); }
+  .search-btn:hover, .notif-btn:hover, .notif-btn[aria-expanded="true"]{ background:rgba(255,255,255,.13); }
+}
+@media (min-width:1701px){ .topbar-actions{ flex:0 1 auto; min-width:0; } }
+@media (min-width:901px) and (max-width:1700px){
+  .search-btn{ flex:0 0 38px; width:38px; padding:0; justify-content:center; } .search-btn-label{ display:none; }
+}
+@media (min-width:901px) and (max-width:1400px){ .topbar{ padding:11px 14px; gap:10px; } .main-nav-item, .main-nav-item:hover{ padding:0 10px; gap:6px; font-size:13.5px; } }
+@media (min-width:901px) and (max-width:1250px){ .main-nav-item, .main-nav-item:hover{ padding:0 9px; font-size:13px; } .main-nav-item .mn-ico{ display:none; } }
+@media (min-width:901px) and (max-width:1060px){ .main-nav-item, .main-nav-item:hover{ padding:0 7px; font-size:12.5px; } .topbar-nav{ gap:1px; } .topbar-actions{ gap:7px; } }
+@media (max-width:900px){
+  .topbar-nav{ grid-template-columns:repeat(6, auto); justify-content:space-between; }
+  .main-nav-item, .main-nav-item:hover{ position:relative; padding:0 3px; font-size:10px; }
+  .main-nav-item .mn-ico{ padding:3px 11px; border-radius:999px; }
+  .main-nav-item.active, .main-nav-item.active:hover{ background:none; }
+  .main-nav-item.active .mn-ico{ background:var(--accent); color:#fff; }
+}
+@media (min-width:600px) and (max-width:900px){ .topbar-nav{ grid-template-columns:repeat(6, minmax(0,1fr)); } .main-nav-item, .main-nav-item:hover{ font-size:11.5px; } }
+@media (min-width:901px) and (max-width:985px){ .main-nav-item, .main-nav-item:hover{ padding:0 4px; font-size:11.5px; } .topbar{ padding:11px 10px; gap:8px; } }
+@media (min-width:375px) and (max-width:430px){ .main-nav-item, .main-nav-item:hover{ font-size:9.7px; padding:0 1px; letter-spacing:-.02em; } }
+@media (max-width:374px){ .main-nav-item, .main-nav-item:hover{ font-size:8.8px; padding:0 1px; } .main-nav-item .mn-ico{ padding:3px 8px; } }
+
+.cal-grid2{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start; }
+.cal-main{ padding:20px; }
+.cal-bar{ display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+.cal-month{ flex:1 1 auto; min-width:0; }
+.cal-month b{ display:block; font-family:var(--font-serif); font-size:27px; line-height:1.15; }
+.cal-month b:first-letter{ text-transform:uppercase; }
+.cal-month span{ font-size:14px; color:var(--ink-soft); }
+.cal-arrow{ width:40px; height:40px; border-radius:11px; border:1px solid var(--border-strong); background:var(--field); color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.cal-arrow:hover{ border-color:var(--blue); color:var(--blue); }
+.cal-days{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)) repeat(2, minmax(0,.55fr)); gap:6px; }
+.cal-wd{ font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); text-align:center; padding:2px 0 4px; }
+.cal-d{ min-height:112px; min-width:0; border-radius:12px; border:1px solid var(--border); background:var(--field); padding:7px; display:flex; flex-direction:column; gap:6px; }
+.cal-d.we{ background:transparent; }
+.cal-d.out{ visibility:hidden; }
+.cal-n{ font-size:14px; font-weight:600; color:var(--ink-soft); line-height:24px; min-width:24px; align-self:flex-start; text-align:center; }
+.cal-d.has{ border-color:color-mix(in srgb, var(--blue) 45%, var(--border)); background:color-mix(in srgb, var(--blue) 8%, var(--card)); }
+.cal-d.has .cal-n{ color:var(--ink); font-weight:700; }
+.cal-d.today{ box-shadow:0 0 0 2px var(--accent); border-color:transparent; }
+.cal-d.today .cal-n{ background:var(--accent); color:#fff; border-radius:999px; }
+.cal-evs{ flex:1 1 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(42px, 1fr)); gap:8px 3px; align-content:center; justify-items:center; }
+.cal-ev{ min-width:0; max-width:100%; border:none; background:none; padding:0; font:inherit; color:var(--ink); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.cal-ev .mini-av{ width:42px; height:42px; flex:0 0 42px; border-radius:11px; font-size:14px; box-shadow:0 0 0 2px var(--ev), 0 3px 8px rgba(10,20,50,.16); transition:transform .12s ease; }
+.cal-ev:hover .mini-av{ transform:translateY(-2px) scale(1.05); }
+.cal-ev small{ max-width:100%; font-size:12px; font-weight:600; line-height:1.2; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cal-evs.one .cal-ev .mini-av{ width:54px; height:54px; flex-basis:54px; }
+.cal-evs.one .cal-ev small{ font-size:13px; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.ev-next{ --ev:var(--blue); } .ev-due{ --ev:#f2994a; } .ev-done{ --ev:var(--green); }
+.cal-ev.ev-done .mini-av{ opacity:.75; }
+.cal-more{ width:44px; height:44px; border-radius:11px; border:1px dashed var(--border-strong); background:none; color:var(--ink); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.cal-more:hover{ border-color:var(--blue); color:var(--blue); }
+.cal-leg{ display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:14px; font-size:13px; color:var(--ink-soft); }
+.cal-leg span{ display:inline-flex; align-items:center; gap:7px; }
+.cal-leg i{ width:11px; height:11px; border-radius:4px; background:var(--ev); }
+.cal-side{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+.cal-side .scard{ padding:18px; } .cal-side .scard-t{ font-size:18px; margin-bottom:8px; } .cal-side .scard-t em{ font-style:normal; color:var(--ink-soft); font-family:var(--font-ui); font-size:14px; font-weight:600; }
+.cal-side .tg-row{ border:none; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; } .cal-side .tg-row:hover{ background:color-mix(in srgb, var(--blue) 8%, transparent); }
+.cal-side .mini-av{ width:40px; height:40px; flex-basis:40px; }
+.cal-nodate{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.cal-nodate button{ border:none; background:none; padding:0; cursor:pointer; border-radius:10px; } .cal-nodate button:hover .mini-av{ box-shadow:0 0 0 2px var(--blue); }
+@media (max-width:1180px){ .cal-grid2{ grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px){
+  .cal-main{ padding:12px 9px; } .cal-bar{ margin-bottom:10px; gap:6px; } .cal-month b{ font-size:20px; } .cal-month span{ font-size:12.5px; } .cal-arrow{ width:36px; height:36px; }
+  .cal-days{ gap:3px; } .cal-wd{ font-size:11px; letter-spacing:0; } .cal-d{ min-height:66px; padding:3px 2px; border-radius:9px; gap:2px; } .cal-n{ font-size:12px; line-height:19px; min-width:19px; }
+  .cal-evs{ grid-template-columns:repeat(auto-fit, minmax(22px, 1fr)); gap:5px 1px; } .cal-ev small, .cal-evs.one .cal-ev small{ display:none; }
+  .cal-ev .mini-av{ width:22px; height:22px; flex-basis:22px; border-radius:6px; font-size:8.5px; box-shadow:0 0 0 1.5px var(--ev); } .cal-evs.one .cal-ev .mini-av{ width:36px; height:36px; flex-basis:36px; border-radius:9px; font-size:12px; }
+  .cal-more{ width:23px; height:23px; border-radius:6px; font-size:10.5px; padding:0; }
+  .cal-leg{ font-size:12px; gap:5px 13px; margin-top:10px; } .cal-side{ gap:12px; } .cal-side .scard{ padding:13px 12px; }
+}
 </style>
 </head>
 <body>
@@ -4458,6 +4540,7 @@ body.side-wide .si-px{ display:inline; }
       <button type="button" class="main-nav-item" id="navHome" aria-label="Accueil"><span class="mn-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span>Accueil</span></button>
       <button type="button" class="main-nav-item" id="navSpace" aria-label="Mon espace"><span class="mn-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span>Mon espace</span></button>
       <button type="button" class="main-nav-item" id="navPortfolio" aria-label="Portefeuille"><span class="mn-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 1 1 9 3.5"/></svg></span><span>Portefeuille</span></button>
+      <button type="button" class="main-nav-item" id="navCalendar" aria-label="Calendrier"><span class="mn-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span>Calendrier</span></button>
       <button type="button" class="main-nav-item" id="navCompare" aria-label="Comparateur"><span class="mn-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V10M12 20V4M18 20v-7"/></svg></span><span>Comparateur</span></button>
       <button type="button" class="main-nav-item" id="navLearn" aria-label="Apprentissage"><span class="mn-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5"/><path d="M9 8h7M9 12h5"/></svg></span><span>Apprentissage</span></button>
     </div>
@@ -12101,6 +12184,7 @@ function renderTabs(){
   document.getElementById('navHome').classList.toggle('active', currentView === 'home');
   document.getElementById('navSpace').classList.toggle('active', currentView === 'space' || currentView === 'journal' || currentView === 'review');
   document.getElementById('navCompare').classList.toggle('active', currentView === 'compare');
+  document.getElementById('navCalendar').classList.toggle('active', currentView === 'calendar');
   document.getElementById('navPortfolio').classList.toggle('active', currentView === 'portfolio');
   document.getElementById('navLearn').classList.toggle('active', currentView === 'learn');
   document.getElementById('sideCount').textContent = liveCompanies().length ? String(liveCompanies().length) : '';
@@ -13638,6 +13722,95 @@ function cmpPartText(p){
   if(p.key === 'conversionFcf' && p.val <= CONVERSION_NON_SIGNIFICATIVE) return 'n.s.';
   if(FCF_NEG_KEYS.has(p.key) && p.val < 0) return FCF_NEGATIF_TXT;
   return fmtNum(p.val, 2) + (SCORE_PART_UNITS[p.key] || '');
+}
+// ============================================================
+// CALENDRIER DES RAPPORTS (2026-12-27, demande de l'auteur) : un mois à la fois, le logo de chaque entreprise au jour de son rapport.
+// 100 % dérivé : dates saisies dans les fiches (`identite.prochainRapport`) et, pour le passé, relevés enregistrés après un rapport (`reportSnaps`).
+// ============================================================
+let calMonth = null;       // 'AAAA-MM' affiché (null = mois en cours)
+let calOpenDay = '';       // jour déplié quand il compte plus de CAL_MAX entreprises
+const CAL_MAX = 8;
+const calIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function goCalendar(){
+  currentView = 'calendar';
+  calMonth = null; calOpenDay = '';
+  render();
+  window.scrollTo(0, 0);
+  closeMenu();
+}
+function calEvents(){
+  const by = {};
+  const add = (iso, c, st) => { (by[iso] = by[iso] || []).push({ c, st }); };
+  liveCompanies().forEach(c => {
+    const r = reportInfo(c);
+    if(r) add(r.iso, c, r.due ? 'due' : 'next');
+    reportSnapList(c).forEach(s => { if(!s.est && !(r && r.iso === s.d)) add(s.d, c, 'done'); });
+  });
+  const rank = { due:0, next:1, done:2 };
+  Object.values(by).forEach(l => l.sort((a, b) => rank[a.st] - rank[b.st] || (a.c.name || '').localeCompare(b.c.name || '', LANG)));
+  return by;
+}
+function calEventHtml(x, iso, one){
+  const name = x.c.name || 'Sans nom', tick = x.c.fields.identite.ticker;
+  const what = x.st === 'due' ? 'Rapport publié, chiffres à mettre à jour' : (x.st === 'next' ? 'Rapport attendu' : 'Chiffres mis à jour');
+  return `<button type="button" class="cal-ev ev-${x.st}" data-cal-open="${escapeHtml(x.c.id)}" aria-label="${escapeHtml(name)}, ${escapeHtml(formatDateFr(iso))}" data-tooltip="<b>${escapeHtml(escapeHtml(name))}</b><div class='tt-desc'>${what}</div>">${miniAv(x.c)}<small data-i18n="off">${escapeHtml(one ? name : (tick || name))}</small></button>`;
+}
+function calRow({ c, r }){
+  return `<button type="button" class="tg-row" data-cal-open="${escapeHtml(c.id)}">${miniAv(c)}<span class="tg-id"><span class="tg-name" data-i18n="off">${escapeHtml(c.name || 'Sans nom')}</span><span class="tg-vals" data-i18n="off">${escapeHtml(new Date(r.iso + 'T12:00:00').toLocaleDateString(LOCALE, { weekday:'short', day:'numeric', month:'short' }))}</span></span><span class="pill ${r.due ? 'pill-hold' : (r.days <= 7 ? 'pill-watch' : 'pill-none')}">${reportWhen(r)}</span></button>`;
+}
+function renderCalendarView(){
+  const main = document.getElementById('main');
+  const now = new Date(), today = calIso(now);
+  const cur = calMonth || today.slice(0, 7);
+  const [y, m] = cur.split('-').map(Number);
+  const by = calEvents();
+  const nDays = new Date(y, m, 0).getDate(), lead = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const cells = [];
+  for(let i = 0; i < lead; i++) cells.push('<div class="cal-d out"></div>');
+  let total = 0;
+  for(let d = 1; d <= nDays; d++){
+    const iso = `${cur}-${String(d).padStart(2, '0')}`, evs = by[iso] || [], we = (lead + d - 1) % 7 > 4;
+    total += evs.length;
+    const all = evs.length <= CAL_MAX || calOpenDay === iso;
+    const shown = all ? evs : evs.slice(0, CAL_MAX - 1);
+    cells.push(`<div class="cal-d${we ? ' we' : ''}${evs.length ? ' has' : ''}${iso === today ? ' today' : ''}"><span class="cal-n" data-i18n="off">${d}</span>${evs.length ? `<div class="cal-evs${evs.length === 1 ? ' one' : ''}">${shown.map(x => calEventHtml(x, iso, evs.length === 1)).join('')}${all ? '' : `<button type="button" class="cal-more" data-cal-day="${iso}" aria-label="Voir toutes les entreprises de ce jour">+${evs.length - shown.length}</button>`}</div>` : ''}</div>`);
+  }
+  const wd = Array.from({ length:7 }, (_, i) => `<div class="cal-wd" data-i18n="off">${escapeHtml(new Date(2024, 0, 1 + i).toLocaleDateString(LOCALE, { weekday:'short' }).replace('.', ''))}</div>`).join('');
+  const list = liveCompanies().map(c => ({ c, r:reportInfo(c) }));
+  const dated = list.filter(x => x.r).sort((a, b) => a.r.days - b.r.days || (a.c.name || '').localeCompare(b.c.name || '', LANG));
+  const due = dated.filter(x => x.r.due), next = dated.filter(x => !x.r.due), none = list.filter(x => !x.r).sort((a, b) => (a.c.name || '').localeCompare(b.c.name || '', LANG));
+  const nextMax = 6;
+  const arrow = (dir, label, path) => `<button type="button" class="cal-arrow" data-cal-go="${dir}" aria-label="${label}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></button>`;
+  main.innerHTML = `<div class="wrap page space cal-page">
+    <div class="space-head"><div><div class="kicker">Calendrier</div><h1 class="space-title">Calendrier des rapports</h1></div></div>
+    <div class="cal-grid2">
+      <section class="scard cal-main">
+        <div class="cal-bar"><div class="cal-month"><b data-i18n="off">${escapeHtml(MOIS_FR[m - 1])} ${y}</b><span>${total ? `${total} rapport${total > 1 ? 's' : ''} ce mois-ci` : 'Aucun rapport ce mois-ci'}</span></div>
+          ${cur !== today.slice(0, 7) ? '<button type="button" class="btn btn-outline btn-sm" data-cal-go="0">Mois en cours</button>' : ''}${arrow(-1, 'Mois précédent', 'M15 5l-7 7 7 7')}${arrow(1, 'Mois suivant', 'M9 5l7 7-7 7')}</div>
+        <div class="cal-days">${wd}${cells.join('')}</div>
+        <div class="cal-leg"><span class="ev-next"><i></i>Rapport attendu</span><span class="ev-due"><i></i>Publié, à mettre à jour</span><span class="ev-done"><i></i>Chiffres mis à jour</span></div>
+      </section>
+      <div class="cal-side">
+        ${due.length ? `<section class="scard"><div class="scard-t">À mettre à jour</div>${due.map(calRow).join('')}</section>` : ''}
+        <section class="scard"><div class="scard-t">Prochains rapports</div>${next.length ? (spaceMore.cal ? next : next.slice(0, nextMax)).map(calRow).join('') + (next.length > nextMax ? `<button type="button" class="link-btn" data-cal-more>${spaceMore.cal ? 'Voir moins' : 'Voir plus'}</button>` : '') : '<div class="s-empty">Aucune date à venir. Ajoutez la date du prochain rapport dans la section Identité de vos fiches.</div>'}</section>
+        ${none.length ? `<section class="scard"><div class="scard-t">Sans date <em data-i18n="off">${none.length}</em></div><div class="s-note" style="margin-top:0">Cliquez sur un logo pour ajouter la date du prochain rapport.</div><div class="cal-nodate">${none.map(({ c }) => `<button type="button" data-cal-open="${escapeHtml(c.id)}" data-cal-edit="1" aria-label="${escapeHtml(c.name || 'Sans nom')}" data-tooltip="<b>${escapeHtml(escapeHtml(c.name || 'Sans nom'))}</b>">${miniAv(c)}</button>`).join('')}</div></section>` : ''}
+      </div>
+    </div></div>`;
+  const redo = () => { const y0 = window.scrollY; renderCalendarView(); window.scrollTo(0, y0); };
+  main.querySelectorAll('[data-cal-go]').forEach(b => b.addEventListener('click', () => {
+    const n = Number(b.dataset.calGo);
+    calMonth = n ? calIso(new Date(y, m - 1 + n, 1)).slice(0, 7) : null;
+    calOpenDay = '';
+    redo();
+    const again = n && main.querySelector(`[data-cal-go="${n}"]`); if(again) again.focus({ preventScroll:true });
+  }));
+  main.querySelectorAll('[data-cal-day]').forEach(b => b.addEventListener('click', () => { calOpenDay = b.dataset.calDay; redo(); }));
+  main.querySelectorAll('[data-cal-more]').forEach(b => b.addEventListener('click', () => { spaceMore.cal = !spaceMore.cal; redo(); }));
+  main.querySelectorAll('[data-cal-open]').forEach(b => b.addEventListener('click', () => {
+    const edit = b.dataset.calEdit === '1';
+    selectCompany(b.dataset.calOpen, edit);
+    if(edit) setTimeout(() => { const t = document.querySelector('[data-field="prochainRapport"]'); if(t){ t.scrollIntoView({ behavior:'smooth', block:'center' }); t.focus({ preventScroll:true }); } }, 80);
+  }));
 }
 function goCompare(){
   currentView = 'compare';
@@ -15732,7 +15905,7 @@ function renderLegalView(){
 const TOUR_STEPS = [
   { sel:null, title:'Bienvenue sur The Analytics', text:"Une visite rapide, 30 secondes : voici où trouver l'essentiel. Vous pouvez la passer et la relancer plus tard depuis Mon espace, Préférences." },
   { sel:'#globalSearchBtn', title:'Créez votre première analyse', text:"Commencez ici : tapez le nom d'une entreprise ou son ticker, puis remplissez sa fiche, section par section. Les ratios se calculent et se colorent tout seuls." },
-  { sel:'#navSpace', title:'Mon espace et Portefeuille', text:"L'accueil vous montre ce qu'il y a à faire aujourd'hui, Mon espace rassemble toutes vos analyses. Le Portefeuille, juste à côté, suit vos vrais investissements : résultat, dividendes et évolution dans le temps." },
+  { sel:'#navSpace', title:'Mon espace et Portefeuille', text:"L'accueil vous montre ce qu'il y a à faire aujourd'hui, Mon espace rassemble toutes vos analyses. Le Portefeuille, juste à côté, suit vos vrais investissements, et le Calendrier montre les dates des prochains rapports." },
   { sel:'#navLearn', title:'Apprentissage', text:"Débutant ? Cette section explique chaque indicateur avec des exemples et un quiz. Vous n'avez rien à savoir avant de commencer." },
   // #accountBtn vit désormais dans la barre du haut, toujours visible (2026-09-29) : pas besoin d'ouvrir le tiroir mobile pour cette étape.
   { sel:'#accountBtn', title:'Un compte, si vous le souhaitez', text:"Sans compte, tout reste sur cet appareil. Avec un compte gratuit, vos analyses vous suivent sur tous vos appareils." },
@@ -16298,7 +16471,7 @@ function buildAgendaCard(){
     const [y, m, d] = r.iso.split('-').map(Number), dt = new Date(y, m - 1, d);
     return `<button type="button" class="tg-row" data-rec-open="${escapeHtml(c.id)}" data-rec-jump="sec-identite"><span class="ag-day" data-i18n="off"><b>${d}</b><small>${dt.toLocaleDateString(LOCALE, { month:'short' })}</small></span><span class="tg-id"><span class="tg-name">${escapeHtml(c.name || 'Sans nom')}</span><span class="tg-vals">Publication des résultats</span></span><span class="pill ${r.days <= 7 ? 'pill-hold' : 'pill-none'}">${reportWhen(r)}</span></button>`;
   }).join('');
-  return spaceCard('s5', 'Agenda', btn, `${spaceMore.dates ? reportDatesPanelHtml() : ''}${rows ? `<div class="tg-list">${rows}</div>${spaceMoreBtn('agenda', list.length)}` : `<div class="s-empty">Aucun rapport attendu dans les ${REPORT_SOON_DAYS} prochains jours</div>`}`);
+  return spaceCard('s5', 'Agenda', btn, `${spaceMore.dates ? reportDatesPanelHtml() : ''}${rows ? `<div class="tg-list">${rows}</div>${spaceMoreBtn('agenda', list.length)}` : `<div class="s-empty">Aucun rapport attendu dans les ${REPORT_SOON_DAYS} prochains jours</div>`}<button type="button" class="link-btn ag-cal" data-go-calendar>Ouvrir le calendrier</button>`);
 }
 function renderHomeDash(){
   const main = document.getElementById('main');
@@ -16909,7 +17082,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 400;
+const APP_BUILD = 401;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -18407,6 +18580,10 @@ function renderInner(){
     renderReviewView();
     return;
   }
+  if(currentView === 'calendar'){
+    renderCalendarView();
+    return;
+  }
   if(currentView === 'compare'){
     renderCompareView();
     return;
@@ -19269,6 +19446,8 @@ document.getElementById('brandHome').addEventListener('click', goHome);
 document.getElementById('navHome').addEventListener('click', goHome);
 document.getElementById('navSpace').addEventListener('click', goSpace);
 document.getElementById('navCompare').addEventListener('click', goCompare);
+document.getElementById('navCalendar').addEventListener('click', goCalendar);
+document.addEventListener('click', e => { if(e.target.closest('[data-go-calendar]')) goCalendar(); });
 document.getElementById('navPortfolio').addEventListener('click', goPortfolio);
 document.getElementById('navLearn').addEventListener('click', () => goLearn());
 document.addEventListener('click', e => { const b = e.target.closest('[data-go-learn]'); if(b) goLearn(b.dataset.goLearn || undefined); });
