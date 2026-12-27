@@ -4509,6 +4509,23 @@ body.side-wide .si-px{ display:inline; }
   .cal-days .cal-evs{ gap:3px; } .cal-days .cal-ev small{ display:none; }
   .cal-days .cal-ev .mini-av{ border-radius:6px; font-size:8.5px; box-shadow:0 0 0 1.5px var(--ev); } .cal-more{ border-radius:6px; font-size:10.5px; }  .cal-leg{ font-size:11px; gap:3px 10px; margin-top:7px; } .cal-leg span{ gap:4px; } .cal-side{ gap:12px; grid-template-columns:minmax(0,1fr); } .cal-side .scard{ padding:13px 12px; }
 }
+/* ---------- Barre de gauche masquée : les pages occupent la largeur libérée (2026-12-27, build 405, demande de l'auteur : « ça fait vide ») ---------- */
+@media (min-width:1300px){
+  html.side-off .wrap{ max-width:1640px; } html.side-off .wrap.page.space:not(.jr-wrap), html.side-off .cmp-page{ max-width:1800px; }
+  html.side-off .jr-wrap:not(.rv-page){ max-width:1000px; } html.side-off .jr-wrap.rv-page{ max-width:1640px; }
+}
+@media (min-width:1600px){
+  /* Accueil : portefeuille, à faire et agenda côte à côte, puis À acheter et la liste de suivi (sur deux colonnes) */
+  html.side-off .home-dash .sgrid > :nth-child(1), html.side-off .home-dash .sgrid > :nth-child(2), html.side-off .home-dash .sgrid > :nth-child(5){ grid-column:span 4; order:-1; }
+  html.side-off .home-dash .sgrid > :nth-child(4){ grid-column:1 / -1; }
+  html.side-off .home-dash .sgrid > :nth-child(4) .tg-list{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:44px; }
+  html.side-off .buy-grid{ grid-template-columns:repeat(auto-fill, minmax(255px, 1fr)); }
+  /* Fiche en lecture : chiffres un peu plus grands dans des cases plus larges */
+  html.side-off .lecture .section-body .lv-tile :is(.lv, .computed, .value-suffix){ font-size:34px; }
+  html.side-off .lecture .section-body .lv-tile :is(.lv.lv-word, .computed.lv-word, .country-picker-display, .cur-opt.active){ font-size:22px; }
+  html.side-off .lecture .section-body .lv-tile .duo-item + .duo-item :is(.lv, .computed, .value-suffix){ font-size:16px; }
+  html.side-off .lecture .section-body .lv-tile > .field-label{ font-size:15px; }
+}
 </style>
 </head>
 <body>
@@ -17119,7 +17136,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 404;
+const APP_BUILD = 405;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
