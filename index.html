@@ -4356,6 +4356,80 @@ body.side-wide .si-px{ display:inline; }
   .fiche-done{ padding:10px 17px; font-size:14px; }
 }
 @media (max-width:360px){ .lv-panel{ grid-template-columns:repeat(2, minmax(0,1fr)); } .space-kpis, .kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); } .valuation-summary{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+/* ---------- Mode lecture, version épurée (build 399) : une fiche = un document. Un seul cadre par section, des filets fins entre les groupes,
+   le titre du groupe dans la marge de gauche, aucune case dans la case ---------- */
+.lecture .chead{ background:var(--card); }
+.lecture :is(.chip-progress b, .company-dates, .kpi-v, .chip.mono, .snav .n, .buffett-score, .lv-panel .dn-row, .synthesis-box, .insight-card, .recap){ font-family:var(--font-ui); font-variant-numeric:tabular-nums; }
+.lecture .chip{ background:none; border:0; padding-left:0; padding-right:0; font-size:14px; color:var(--ink-soft); } .lecture .chip.mono{ color:var(--ink); }
+.lecture .chead-meta{ gap:4px 18px; } .chead-side .btn{ margin:0; }
+.lecture .kpis{ gap:1px; border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--border); }
+.lecture .kpi{ border:0; border-radius:0; background:var(--card); box-shadow:none; padding:16px 18px; }
+.lecture .snav{ border-bottom:0; } .lecture .snav button{ background:none; border-color:transparent; } .lecture .snav button:hover{ border-color:var(--border-strong); }
+
+.lecture .section:is([id^="sec-"], .insights-section, .position-section){ border:1px solid var(--border); border-radius:18px; background:var(--card); box-shadow:none; overflow:hidden; margin-bottom:28px; }
+.lecture .section > .section-title{ background:none; border-bottom:0; padding:28px 32px 6px; }
+.lecture .section .section-num{ width:auto; height:auto; flex:0 0 auto; background:none; box-shadow:none; border:0; font-family:var(--font-serif); font-size:30px; font-weight:700; line-height:1; color:color-mix(in srgb, var(--sec-c) 78%, var(--ink)); }
+.lecture .section .st-name{ font-size:28px; color:var(--ink); } .lecture .section .st-sub{ color:var(--ink-soft); }
+.lecture .sec-edit{ border-color:transparent; background:none; color:var(--ink-soft); } .lecture .sec-edit:hover{ color:var(--ink); border-color:var(--border-strong); }
+.lecture [id^="sec-"] > .section-body{ gap:0; padding:0 32px 10px; background:none; container-type:inline-size; }
+.lecture .insights-section > .section-body, .lecture #position-card > .section-body{ padding:22px 32px 30px; }
+
+.lecture .lv-panel{ position:relative; grid-template-columns:repeat(4, minmax(0,1fr)); gap:26px 24px; padding:28px 0 30px; border:0; border-top:1px solid var(--border); border-radius:0; background:none; }
+.lecture .lv-panel:first-child, .lecture .lv-panel.lv-first{ border-top:0; }
+.lecture .lv-panel > .field-group{ font-size:16px; margin:0; } .lecture .lv-panel > .field-group::before{ display:none; }
+.lecture .lv-panel > .field-row, .lecture #position-card .field-row{ padding:0; border-left:0; }
+.lecture .section-body .field-label{ font-size:13.5px; }
+.lecture .lv, .lecture .section-body :is(.computed, .value-suffix){ font-size:24px; font-weight:650; }
+.lecture .section-body .scale-badge{ font-size:13.5px; font-weight:500; color:var(--ink-soft); }
+.lecture .section-body .scale-badge::before{ width:8px; height:8px; }
+.lecture .lv-panel > :is([data-f="pointsForts"], [data-f="pointsFaibles"]){ padding:0 !important; border-left:0 !important; }
+.lecture .section-body :is([data-f="pointsForts"], [data-f="pointsFaibles"]) > .field-label::before{ content:''; width:9px; height:9px; margin-right:9px; border-radius:50%; background:var(--pc); }
+.lecture .section-body .lv-panel > .field-row.thesis-row{ padding:4px 0 6px 24px !important; border:0 !important; border-left:3px solid #f0b400 !important; border-radius:0; background:none; }
+.lecture .duo-item:has(> .lv-yr) > .duo-label{ display:none; } .lecture .lv-yr{ font-size:14px; font-weight:500; color:var(--ink-soft); }
+/* Blocs autrefois encadrés : plus de cadre ni de fond */
+.lecture .section-body .field-row .pev, .lecture .rh-card, .lecture .ws-cols, .lecture .ws-lt, .lecture .checklist-item, .lecture .client-item{ border:0; background:none; box-shadow:none; border-radius:0; }
+.lecture .section-body .field-row .pev{ padding:0; margin:0; width:100%; } .lecture .rh-card{ padding:0; }
+.lecture [data-f="reportHistory"] .rh-head{ display:none; } .lecture .rh-grid{ margin-top:0; gap:30px 34px; }
+.lecture .lv-panel > .field-row:has(> .field-label:first-child + .field-value:last-child):not(:has(.rich-textarea, .pie-wrap, .checklist, .ws-top, .pev, #sharesViz, .chart-image-wrap, .div-grid, .client-list)){ display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:7px; justify-items:start; } .lecture .lv-panel > .field-row:has(> .field-label:first-child + .field-value:last-child):not(:has(.rich-textarea, .pie-wrap, .checklist, .ws-top, .pev, #sharesViz, .chart-image-wrap, .div-grid, .client-list)) > .field-label{ align-self:end; }
+.lecture .lv.lv-word, .lecture .section-body .computed.lv-word, .lecture .section-body :is(.country-picker-display, .dp-btn){ font-size:17px; } .lecture .snav .n{ color:color-mix(in srgb, var(--sec-c) 72%, var(--ink)); } .lecture [data-f="ceo"] .field-value > *{ gap:2px 14px; } .lecture #scoreHistory .rh-ct{ visibility:hidden; }
+:root[data-theme="dark"] .lecture .skv-tg :is(b, .skv-v){ color:#62cf78; } :root[data-theme="dark"] .lecture .skv-tr :is(b, .skv-v){ color:#ff8076; }
+.lecture .rh-bar.last{ box-shadow:none; } .lecture .rh-dot.last{ box-shadow:none; }
+.lecture .checklist{ gap:4px 28px; } .lecture .checklist-item{ padding:7px 0; } .lecture .checklist-auto-tag{ display:none; }
+.lecture .client-item{ padding:5px 13px; border-radius:99px; background:color-mix(in srgb, var(--ink) 7%, transparent); } .lecture .client-item .lv{ font-size:14.5px; }
+.lecture .ws-lt{ padding:0; } .lecture .ws-col{ padding:0 18px; } .lecture .ws-col:first-child{ padding-left:0; }
+.lecture .valuation-summary-wrap{ display:none; }   /* répète des chiffres déjà affichés juste au-dessus */
+.lecture .pie-row{ border-bottom:0; padding-bottom:0; } .lecture .pie-row .lv:last-of-type{ white-space:nowrap; } .lecture .founder-box{ margin-left:0; } .lecture .value-with-note:has(.founder-box){ column-gap:14px !important; } .lecture .section-body .skv-card{ margin:0 !important; width:100% !important; } .lecture .skv-card .pev-h{ padding-left:0; margin-left:0; } .lecture .lv-panel > .field-row:has(.pie-wrap){ grid-column:span 2 !important; }
+.lecture .lv-panel .pie-wrap{ gap:24px; flex-wrap:nowrap; align-items:center; } .lecture .lv-panel .pie-svg{ width:132px; height:132px; flex-basis:132px; } .lecture .lv-panel .pie-legend{ min-width:0; flex:1 1 0; }
+.lecture .lecture-note{ padding:16px 0 18px; border-top:1px solid var(--border); }
+.lecture #alertsBlock{ margin:0 32px 28px; padding:22px 0 0; border:0; border-top:1px solid var(--border); border-radius:0; background:none; }
+.lecture .insights-section :is(.insight-card, .synthesis-box){ border:0; background:none; box-shadow:none; border-radius:0; }
+.lecture .insights-grid{ margin:26px 0 0; gap:26px 44px; } .lecture .insights-section .insight-card{ padding:0; } .lecture .insights-section .insights-side{ gap:26px; } .lecture .insights-side .insight-card{ flex:0 0 auto; }
+.lecture .insights-section .synthesis-box{ margin:26px 0 0; padding:24px 0 0; border-top:1px solid var(--border); }
+.lecture .recap{ border:0; border-radius:16px; } .lecture .recap .pchip{ border:0; background:none; padding:7px 10px; }
+.lecture :is(.kpi-ring span, .note10-box .suffix, .dn-val, .ws-axis-tick, .ws-ray-price, .buffett-count, .preview-sub, .preview-ring-val, .pbar-num, .pchip-v, .pnl-sub, .risk-key){ font-family:var(--font-ui); font-variant-numeric:tabular-nums; }
+.lecture .section-body .value-suffix{ line-height:1.2; }
+.lecture [data-f="conclusionValorisation"] > .field-label{ display:none; }   /* le titre du groupe dit déjà « Conclusion » */
+.lecture .lv-panel:has(> [data-f="valeurIntrinseque"]){ grid-template-columns:repeat(3, minmax(0,1fr)); }
+
+@container (min-width:860px){
+  .lecture .lv-panel:has(> .field-group):not(:has(.skv-scroll, .rh, .pie-wrap, #sharesViz, .ws-top)){ padding-left:212px; min-height:86px; }
+  .lecture .lv-panel:has(> .field-group):not(:has(.skv-scroll, .rh, .pie-wrap, #sharesViz, .ws-top)) > .field-group{ position:absolute; grid-column:auto; left:0; top:27px; width:180px; line-height:1.3; }
+  .lecture .rh-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+}
+@container (max-width:640px){ .lecture .lv-panel{ grid-template-columns:repeat(2, minmax(0,1fr)); } .lecture .lv-panel > .field-row:has(.pie-wrap){ grid-column:1 / -1 !important; } }
+@media (max-width:640px){
+  .lecture .section:is([id^="sec-"], .insights-section, .position-section){ border-radius:14px; margin-bottom:16px; }
+  .lecture .section > .section-title{ padding:16px 14px 2px; } .lecture .section .section-num{ font-size:21px; } .lecture .section .st-name{ font-size:20px; }
+  .lecture [id^="sec-"] > .section-body{ padding:0 14px 4px; } .lecture .insights-section > .section-body, .lecture #position-card > .section-body{ padding:12px 14px 16px; }
+  .lecture .lv-panel{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px 12px; padding:15px 0 17px; } .lecture .lv-panel:has(.duo-row, .ecart-slot, .country-picker, .dp){ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .lecture .lv-panel > .field-group{ font-size:15px; } .lecture .section-body .field-label{ font-size:12px; }
+  .lecture .lv, .lecture .section-body :is(.computed, .value-suffix){ font-size:17px; } .lecture .lv.lv-word, .lecture .section-body .computed.lv-word, .lecture .section-body :is(.country-picker-display, .dp-btn){ font-size:15px; } .lecture .section-body .scale-badge{ font-size:12px; } .lecture .lv-yr{ font-size:12px; }
+  .lecture .kpi{ padding:10px; } .lecture .chip{ font-size:12.5px; } .lecture .chead-meta{ gap:4px 12px; }
+  .lecture .section-body .lv-panel > .field-row.thesis-row{ padding:2px 0 2px 14px !important; }
+  .lecture .lv-panel .pie-svg{ width:104px; height:104px; flex-basis:104px; } .lecture .ws-col{ padding:0 8px; }
+  .lecture .section-body .field-label[data-tooltip]:after{ opacity:.4; } .lecture .client-item{ padding:3px 10px; } .lecture .client-item .lv{ font-size:13px; }
+  .lecture #alertsBlock{ margin:0 14px 16px; padding-top:14px; } .lecture .rh-grid{ gap:22px; }
+}
 </style>
 </head>
 <body>
@@ -15113,6 +15187,7 @@ function lvNice(s){
   let t = String(s);
   if(!/\d/.test(t)) return t;
   if(LANG === 'fr') t = t.replace(/(\d)\.(\d)/g, '$1,$2');
+  t = t.replace(/(\d)[.,]0+(?=\s*(?:%|Mds?\b|[MKTB$€]|$))/g, '$1');   // « 41,0 % » devient « 41 % », « 64,00 Md » devient « 64 Md »
   return t.replace(/(\d)%/g, '$1 %').replace(/(\d)\s?(Mds?|M|K|T|B)([$€])/g, '$1 $2 $3');
 }
 function lectureShown(c, section, f, row){
@@ -15168,6 +15243,13 @@ function paintReadMode(){
       const x = b.querySelector('.computed');
       if(x && !b.querySelector('.lv')) b.classList.toggle('lv-none', x.textContent.trim() === '—' || x.textContent.trim() === '');
     });
+    // Croissance annuelle : « 15 % par an » (l'étiquette CAGR est masquée, le total sur la période reste dessous)
+    body.querySelectorAll('.duo-item:first-child').forEach(b => {
+      const l = b.querySelector('.duo-label'), s = b.querySelector('.value-suffix');
+      if(!l || !s || l.textContent.trim() !== 'CAGR' || b.querySelector('.lv-yr')) return;
+      const y = document.createElement('span'); y.className = 'lv-yr'; y.dataset.i18n = 'off'; y.textContent = LANG === 'fr' ? 'par an' : 'per year';
+      s.insertAdjacentElement('afterend', y);
+    });
     body.querySelectorAll('.computed, .ecart-text, .div-cagr, .vs-value > span').forEach(x => {
       const n = x.firstChild;
       if(n && n.nodeType === 3 && lvNice(n.data) !== n.data) n.data = lvNice(n.data);
@@ -15192,6 +15274,12 @@ function paintReadMode(){
     body.querySelectorAll('.ws-reco').forEach(t => t.classList.toggle('lv-none', wsRecoValue(c) === null));
     body.querySelectorAll('.ws-lt').forEach(t => t.classList.toggle('lv-none', !t.querySelector('.ws-lt-in:not(.lv-none)')));
     body.querySelectorAll('.ws-cols').forEach(t => t.classList.toggle('lv-none', !t.querySelector('.ws-col:not(.lv-none)')));
+  });
+  // En-tête et synthèse : même écriture des nombres (« 452,1 $ » et non « 452.1 $ »)
+  if(document.documentElement.dataset.theme !== 'dark') page.querySelectorAll('#company-kpis .kpi-v').forEach(x => { if(x.style.color === LV_PALE()) x.style.color = '#3f8f58'; });
+  page.querySelectorAll('#company-kpis, .insights-section > .section-body').forEach(z => {
+    const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT);
+    while(w.nextNode()){ const n = w.currentNode, s = /\d[.,]\d|\d%/.test(n.data) ? lvNice(n.data) : n.data; if(s !== n.data) n.data = s; }
   });
   SECTIONS.forEach(section => {
     const body = page.querySelector('#sec-' + section.key + ' > .section-body');
@@ -16791,7 +16879,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 398;
+const APP_BUILD = 399;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
