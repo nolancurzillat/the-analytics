@@ -4460,17 +4460,18 @@ body.side-wide .si-px{ display:inline; }
 @media (max-width:374px){ .main-nav-item, .main-nav-item:hover{ font-size:8.8px; padding:0 1px; } .main-nav-item .mn-ico{ padding:3px 8px; } }
 
 .cal-grid2{ display:grid; gap:20px; }
-.cal-main{ padding:20px; }
-.cal-bar{ display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+.cal-page{ padding-top:14px !important; } .cal-main{ position:relative; padding:14px 18px; }
+.cal-bar{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
 .cal-month{ flex:1 1 auto; min-width:0; }
-.cal-month b{ display:block; font-family:var(--font-serif); font-size:27px; line-height:1.15; }
-.cal-month b:first-letter{ text-transform:uppercase; }
-.cal-month span{ font-size:14px; color:var(--ink-soft); }
+.cal-month .kicker{ font-size:12px; }
+.cal-month h1{ margin:0; font-family:var(--font-serif); font-size:27px; line-height:1.15; }
+.cal-month h1:first-letter{ text-transform:uppercase; }
+.cal-count{ font-size:14px; color:var(--ink-soft); margin-right:8px; }
 .cal-arrow{ width:40px; height:40px; border-radius:11px; border:1px solid var(--border-strong); background:var(--field); color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; }
 .cal-arrow:hover{ border-color:var(--blue); color:var(--blue); }
-.cal-days{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); grid-template-rows:auto; grid-auto-rows:1fr; gap:7px; }   /* 1fr : toutes les cases du mois ont la hauteur de la plus remplie */
+.cal-days{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); grid-template-rows:auto; grid-auto-rows:var(--h, 112px); gap:6px; }   /* --h et --s : posées par calFit() */
 .cal-wd{ font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); text-align:center; padding:2px 0 4px; }
-.cal-d{ min-height:112px; min-width:0; border-radius:12px; border:1px solid var(--border); background:var(--field); padding:7px; display:flex; flex-direction:column; gap:6px; }
+.cal-d{ min-height:0; min-width:0; overflow:hidden; border-radius:12px; border:1px solid var(--border); background:var(--field); padding:4px 6px; display:flex; flex-direction:column; gap:2px; }
 .cal-d.we{ background:transparent; }
 .cal-d.out{ visibility:hidden; }
 .cal-n{ font-size:14px; font-weight:600; color:var(--ink-soft); line-height:24px; min-width:24px; align-self:flex-start; text-align:center; }
@@ -4478,19 +4479,22 @@ body.side-wide .si-px{ display:inline; }
 .cal-d.has .cal-n{ color:var(--ink); font-weight:700; }
 .cal-d.today{ box-shadow:0 0 0 2px var(--accent); border-color:transparent; }
 .cal-d.today .cal-n{ background:var(--accent); color:#fff; border-radius:999px; }
-.cal-evs{ --per:3; flex:1 1 auto; display:flex; flex-wrap:wrap; gap:8px 5px; justify-content:center; align-content:center; }
-.cal-ev, .cal-more{ flex:0 0 calc((100% - (var(--per) - 1) * 5px) / var(--per)); max-width:48px; min-width:0; }
-.cal-ev{ border:none; background:none; padding:0; font:inherit; color:var(--ink); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.cal-evs{ flex:1 1 auto; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-content:center; }
+.cal-ev, .cal-more{ flex:0 0 auto; width:var(--s, 44px); min-width:0; } .cal-ev[hidden], .cal-more[hidden]{ display:none; }
+.cal-ev{ border:none; background:none; padding:0; font:inherit; color:var(--ink); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
 .cal-ev .mini-av{ width:100%; height:auto; aspect-ratio:1; flex:0 0 auto; border-radius:11px; font-size:13px; box-shadow:0 0 0 2px var(--ev), 0 3px 8px rgba(10,20,50,.16); transition:transform .12s ease; }
 .cal-ev:hover .mini-av{ transform:translateY(-2px) scale(1.05); }
-.cal-ev small{ max-width:100%; font-size:12px; font-weight:600; line-height:1.2; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.cal-open{ margin-top:12px; padding:14px; border-radius:12px; border:1px solid color-mix(in srgb, var(--blue) 45%, var(--border)); background:color-mix(in srgb, var(--blue) 8%, var(--card)); }
+.cal-ev small{ max-width:calc(100% + 6px); font-size:11.5px; font-weight:600; line-height:14px; letter-spacing:-.01em; text-align:center; overflow:hidden; text-overflow:clip; white-space:nowrap; }
+.cal-x{ position:absolute; top:8px; right:10px; width:32px; height:32px; border:none; background:none; color:var(--ink); font-size:22px; line-height:1; cursor:pointer; }
+.cal-open{ --s:48px; position:absolute; left:18px; right:18px; bottom:16px; z-index:3; box-shadow:0 12px 34px rgba(5,12,30,.4); padding:14px; border-radius:12px; border:1px solid color-mix(in srgb, var(--blue) 45%, var(--border)); background:color-mix(in srgb, var(--blue) 8%, var(--card)); }
 .cal-open > b{ display:block; margin-bottom:12px; font-size:15px; } .cal-open > b:first-letter{ text-transform:uppercase; }
-.cal-open .cal-evs{ justify-content:flex-start; gap:12px; } .cal-open .cal-ev{ flex:0 0 48px; }.ev-next{ --ev:var(--blue); } .ev-due{ --ev:#f2994a; } .ev-done{ --ev:var(--green); }
+.cal-open .cal-evs{ justify-content:flex-start; gap:12px; }.cal-days.petit .cal-ev small{ font-size:10px; letter-spacing:-.03em; }
+.cal-days.side .cal-d.has{ flex-direction:row; gap:0; } .cal-days.side .cal-d.has .cal-n{ flex:0 0 26px; }
+.ev-next{ --ev:var(--blue); } .ev-due{ --ev:#f2994a; } .ev-done{ --ev:var(--green); }
 .cal-ev.ev-done .mini-av{ opacity:.75; }
 .cal-more{ aspect-ratio:1; align-self:flex-start; padding:0; border-radius:11px; border:1px dashed var(--border-strong); background:none; color:var(--ink); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
 .cal-more:hover{ border-color:var(--blue); color:var(--blue); }
-.cal-leg{ display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:14px; font-size:13px; color:var(--ink-soft); }
+.cal-leg{ display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:10px; font-size:13px; color:var(--ink-soft); }
 .cal-leg span{ display:inline-flex; align-items:center; gap:7px; }
 .cal-leg i{ width:11px; height:11px; border-radius:4px; background:var(--ev); }
 .cal-side{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; min-width:0; align-items:start; }
@@ -4499,12 +4503,12 @@ body.side-wide .si-px{ display:inline; }
 .cal-side .mini-av{ width:40px; height:40px; flex-basis:40px; }
 .cal-nodate{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
 .cal-nodate button{ border:none; background:none; padding:0; cursor:pointer; border-radius:10px; } .cal-nodate button:hover .mini-av{ box-shadow:0 0 0 2px var(--blue); }
-@media (max-width:1250px){ .cal-days .cal-evs{ --per:2; } .cal-days .cal-ev small{ font-size:10.5px; letter-spacing:-.02em; max-width:none; overflow:visible; } }
+@media (max-width:1250px){ .cal-days .cal-ev small{ font-size:10.5px; letter-spacing:-.02em; } }
 @media (max-width:640px){
-  .cal-main{ padding:12px 9px; } .cal-bar{ margin-bottom:10px; gap:6px; } .cal-month b{ font-size:20px; } .cal-month span{ font-size:12.5px; } .cal-arrow{ width:36px; height:36px; }
-  .cal-days{ gap:3px; } .cal-wd{ font-size:11px; letter-spacing:0; } .cal-d{ min-height:62px; padding:3px 2px; border-radius:9px; gap:3px; } .cal-n{ font-size:12px; line-height:19px; min-width:19px; }
-  .cal-days .cal-evs{ gap:4px 3px; } .cal-days .cal-ev, .cal-days .cal-more{ flex-basis:calc((100% - 3px) / 2); } .cal-days .cal-ev small{ display:none; }
-  .cal-days .cal-ev .mini-av{ border-radius:6px; font-size:8.5px; box-shadow:0 0 0 1.5px var(--ev); } .cal-more{ border-radius:6px; font-size:10.5px; }  .cal-leg{ font-size:12px; gap:5px 13px; margin-top:10px; } .cal-side{ gap:12px; grid-template-columns:minmax(0,1fr); } .cal-side .scard{ padding:13px 12px; }
+  .cal-page{ padding-top:8px !important; } .cal-main{ padding:9px 8px; } .cal-bar{ margin-bottom:6px; gap:6px; } .cal-month .kicker{ font-size:10px; } .cal-month h1{ font-size:20px; } .cal-count{ display:none; } .cal-bar .btn{ white-space:nowrap; font-size:12px; padding:8px 10px; } .cal-arrow{ width:36px; height:36px; }
+  .cal-days{ gap:3px; } .cal-wd{ font-size:11px; letter-spacing:0; } .cal-d{ padding:2px 1px; border-radius:9px; gap:0; } .cal-n{ font-size:12px; line-height:19px; min-width:19px; }
+  .cal-days .cal-evs{ gap:3px; } .cal-days .cal-ev small{ display:none; }
+  .cal-days .cal-ev .mini-av{ border-radius:6px; font-size:8.5px; box-shadow:0 0 0 1.5px var(--ev); } .cal-more{ border-radius:6px; font-size:10.5px; }  .cal-leg{ font-size:11px; gap:3px 10px; margin-top:7px; } .cal-leg span{ gap:4px; } .cal-side{ gap:12px; grid-template-columns:minmax(0,1fr); } .cal-side .scard{ padding:13px 12px; }
 }
 </style>
 </head>
@@ -13727,8 +13731,42 @@ function cmpPartText(p){
 // 100 % dérivé : dates saisies dans les fiches (`identite.prochainRapport`) et, pour le passé, relevés enregistrés après un rapport (`reportSnaps`).
 // ============================================================
 let calMonth = null;       // 'AAAA-MM' affiché (null = mois en cours)
-let calOpenDay = '';       // jour détaillé sous le calendrier quand il compte plus de CAL_MAX entreprises (les cases gardent toutes la même taille)
-const CAL_MAX = 6;
+let calOpenDay = '';       // jour détaillé par-dessus le calendrier (bouton « +N »)
+// Le mois tient toujours dans la fenêtre, sans défiler (2026-12-27, demande de l'auteur) : la hauteur des cases vient de la place disponible, puis on prend le plus grand
+// logo (26 à 44 px, le même partout) qui laisse entrer la journée la plus chargée ; à défaut les logos en trop passent derrière « +N ».
+function calFit(){
+  const days = document.querySelector('.cal-days');
+  if(!days || currentView !== 'calendar') return;
+  const cells = [...days.querySelectorAll('.cal-d')], weeks = Math.ceil(cells.length / 7), gap = parseFloat(getComputedStyle(days).rowGap) || 0;
+  const card = days.closest('.cal-main'), first = cells.find(x => !x.classList.contains('out'));
+  const top = first.getBoundingClientRect().top + window.scrollY;
+  const below = document.querySelector('.cal-leg').offsetHeight + 12 + parseFloat(getComputedStyle(card).paddingBottom) + 14 + (parseFloat(getComputedStyle(document.querySelector('.content')).paddingBottom) || 0);
+  const h = Math.max(58, Math.floor((window.innerHeight - top - below - gap * (weeks - 1)) / weeks));
+  days.style.setProperty('--h', h + 'px');
+  const phone = window.innerWidth <= 640, label = phone ? 0 : 17, g = phone ? 3 : 6;
+  const side = !phone && h < 130 && first.clientWidth > 120;   // cases basses : le numéro du jour passe à gauche des logos
+  days.classList.toggle('side', side);
+  const iw = first.clientWidth - (phone ? 4 : 14) - (side ? 26 : 0), ih = h - (phone ? 26 : (side ? 12 : 36));
+  const need = Math.max(1, ...Object.values(calEvents()).map(l => l.length));
+  const capAt = x => Math.floor((iw + g) / (x + g)) * Math.floor((ih + g) / (x + label + g));
+  const min = phone ? 19 : 26;
+  let s = 0;
+  // si toute la journée la plus chargée ne rentre pas, on vise un peu moins plutôt que de réduire les logos à l'excès
+  for(let n = need; n > 0 && !s; n--) for(let x = phone ? 32 : 44; x >= min; x--) if(capAt(x) >= n){ s = x; break; }
+  s = s || min;
+  const cap = Math.max(1, capAt(s));
+  days.style.setProperty('--s', s + 'px');
+  days.classList.toggle('petit', s < 32);
+  days.querySelectorAll('.cal-evs').forEach(box => {
+    const evs = [...box.querySelectorAll('.cal-ev')], more = box.querySelector('.cal-more');
+    const n = evs.length <= cap ? evs.length : cap - 1;
+    evs.forEach((e, i) => { e.hidden = i >= n; });
+    more.hidden = n === evs.length;
+    more.textContent = '+' + (evs.length - n);
+  });
+}
+let calFitT = 0;
+window.addEventListener('resize', () => { calFit(); clearTimeout(calFitT); calFitT = setTimeout(calFit, 250); });   // second passage une fois la mise en page stabilisée
 const calIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function goCalendar(){
   currentView = 'calendar';
@@ -13770,22 +13808,20 @@ function renderCalendarView(){
   for(let d = 1; d <= nDays; d++){
     const iso = `${cur}-${String(d).padStart(2, '0')}`, evs = by[iso] || [], we = (lead + d - 1) % 7 > 4;
     total += evs.length;
-    const all = evs.length <= CAL_MAX;
-    const shown = all ? evs : evs.slice(0, CAL_MAX - 1);
-    cells.push(`<div class="cal-d${we ? ' we' : ''}${evs.length ? ' has' : ''}${iso === today ? ' today' : ''}"><span class="cal-n" data-i18n="off">${d}</span>${evs.length ? `<div class="cal-evs">${shown.map(x => calEventHtml(x, iso)).join('')}${all ? '' : `<button type="button" class="cal-more" data-cal-day="${iso}" aria-label="Voir toutes les entreprises de ce jour">+${evs.length - shown.length}</button>`}</div>` : ''}</div>`);
+    // tous les logos sont écrits, calFit() masque ceux qui ne tiennent pas et affiche « +N »
+    cells.push(`<div class="cal-d${we ? ' we' : ''}${evs.length ? ' has' : ''}${iso === today ? ' today' : ''}"><span class="cal-n" data-i18n="off">${d}</span>${evs.length ? `<div class="cal-evs">${evs.map(x => calEventHtml(x, iso)).join('')}<button type="button" class="cal-more" data-cal-day="${iso}" aria-label="Voir toutes les entreprises de ce jour" hidden></button></div>` : ''}</div>`);
   }
   const wd = Array.from({ length:7 }, (_, i) => `<div class="cal-wd" data-i18n="off">${escapeHtml(new Date(2024, 0, 1 + i).toLocaleDateString(LOCALE, { weekday:'short' }).replace('.', ''))}</div>`).join('');
   const list = liveCompanies().map(c => ({ c, r:reportInfo(c) }));
   const dated = list.filter(x => x.r).sort((a, b) => a.r.days - b.r.days || (a.c.name || '').localeCompare(b.c.name || '', LANG));
   const due = dated.filter(x => x.r.due), next = dated.filter(x => !x.r.due), none = list.filter(x => !x.r).sort((a, b) => (a.c.name || '').localeCompare(b.c.name || '', LANG));
   const nextMax = 6;
-  const openHtml = calOpenDay && by[calOpenDay] ? `<div class="cal-open"><b data-i18n="off">${escapeHtml(new Date(calOpenDay + 'T12:00:00').toLocaleDateString(LOCALE, { weekday:'long', day:'numeric', month:'long' }))}</b><div class="cal-evs">${by[calOpenDay].map(x => calEventHtml(x, calOpenDay)).join('')}</div></div>` : '';
+  const openHtml = calOpenDay && by[calOpenDay] ? `<div class="cal-open"><button type="button" class="cal-x" data-cal-day="${calOpenDay}" aria-label="Fermer">×</button><b data-i18n="off">${escapeHtml(new Date(calOpenDay + 'T12:00:00').toLocaleDateString(LOCALE, { weekday:'long', day:'numeric', month:'long' }))}</b><div class="cal-evs">${by[calOpenDay].map(x => calEventHtml(x, calOpenDay)).join('')}</div></div>` : '';
   const arrow = (dir, label, path) => `<button type="button" class="cal-arrow" data-cal-go="${dir}" aria-label="${label}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></button>`;
   main.innerHTML = `<div class="wrap page space cal-page">
-    <div class="space-head"><div><div class="kicker">Calendrier</div><h1 class="space-title">Calendrier des rapports</h1></div></div>
     <div class="cal-grid2">
       <section class="scard cal-main">
-        <div class="cal-bar"><div class="cal-month"><b data-i18n="off">${escapeHtml(MOIS_FR[m - 1])} ${y}</b><span>${total ? `${total} rapport${total > 1 ? 's' : ''} ce mois-ci` : 'Aucun rapport ce mois-ci'}</span></div>
+        <div class="cal-bar"><div class="cal-month"><div class="kicker">Calendrier des rapports</div><h1 data-i18n="off">${escapeHtml(MOIS_FR[m - 1])} ${y}</h1></div><span class="cal-count">${total ? `${total} rapport${total > 1 ? 's' : ''} ce mois-ci` : 'Aucun rapport ce mois-ci'}</span>
           ${cur !== today.slice(0, 7) ? '<button type="button" class="btn btn-outline btn-sm" data-cal-go="0">Mois en cours</button>' : ''}${arrow(-1, 'Mois précédent', 'M15 5l-7 7 7 7')}${arrow(1, 'Mois suivant', 'M9 5l7 7-7 7')}</div>
         <div class="cal-days">${wd}${cells.join('')}</div>${openHtml}
         <div class="cal-leg"><span class="ev-next"><i></i>Rapport attendu</span><span class="ev-due"><i></i>Publié, à mettre à jour</span><span class="ev-done"><i></i>Chiffres mis à jour</span></div>
@@ -13796,6 +13832,7 @@ function renderCalendarView(){
         ${none.length ? `<section class="scard"><div class="scard-t">Sans date <em data-i18n="off">${none.length}</em></div><div class="s-note" style="margin-top:0">Cliquez sur un logo pour ajouter la date du prochain rapport.</div><div class="cal-nodate">${none.map(({ c }) => `<button type="button" data-cal-open="${escapeHtml(c.id)}" data-cal-edit="1" aria-label="${escapeHtml(c.name || 'Sans nom')}" data-tooltip="<b>${escapeHtml(escapeHtml(c.name || 'Sans nom'))}</b>">${miniAv(c)}</button>`).join('')}</div></section>` : ''}
       </div>
     </div></div>`;
+  calFit();
   const redo = () => { const y0 = window.scrollY; renderCalendarView(); window.scrollTo(0, y0); };
   main.querySelectorAll('[data-cal-go]').forEach(b => b.addEventListener('click', () => {
     const n = Number(b.dataset.calGo);
@@ -17082,7 +17119,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 402;
+const APP_BUILD = 403;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
