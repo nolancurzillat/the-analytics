@@ -4356,79 +4356,74 @@ body.side-wide .si-px{ display:inline; }
   .fiche-done{ padding:10px 17px; font-size:14px; }
 }
 @media (max-width:360px){ .lv-panel{ grid-template-columns:repeat(2, minmax(0,1fr)); } .space-kpis, .kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); } .valuation-summary{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
-/* ---------- Mode lecture, version épurée (build 399) : une fiche = un document. Un seul cadre par section, des filets fins entre les groupes,
-   le titre du groupe dans la marge de gauche, aucune case dans la case ---------- */
-.lecture .chead{ background:var(--card); }
-.lecture :is(.chip-progress b, .company-dates, .kpi-v, .chip.mono, .snav .n, .buffett-score, .lv-panel .dn-row, .synthesis-box, .insight-card, .recap){ font-family:var(--font-ui); font-variant-numeric:tabular-nums; }
-.lecture .chip{ background:none; border:0; padding-left:0; padding-right:0; font-size:14px; color:var(--ink-soft); } .lecture .chip.mono{ color:var(--ink); }
-.lecture .chead-meta{ gap:4px 18px; } .chead-side .btn{ margin:0; }
-.lecture .kpis{ gap:1px; border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--border); }
-.lecture .kpi{ border:0; border-radius:0; background:var(--card); box-shadow:none; padding:16px 18px; }
-.lecture .snav{ border-bottom:0; } .lecture .snav button{ background:none; border-color:transparent; } .lecture .snav button:hover{ border-color:var(--border-strong); }
+/* ---------- Mode lecture en TUILES (build 400) : une case centrée par chiffre, teintée selon son barème ; les textes dans leurs cartes ;
+   groupes propres à la lecture (LV_LAYOUT), le formulaire garde les siens ---------- */
+.lecture :is(.chip-progress b, .company-dates, .kpi-v, .chip.mono, .kpi-ring span, .note10-box .suffix, .dn-val, .ws-axis-tick, .ws-ray-price, .buffett-count, .preview-sub, .preview-ring-val, .pbar-num, .pchip-v, .pnl-sub, .risk-key){ font-family:var(--font-ui); font-variant-numeric:tabular-nums; }
+.lecture .kpi:not(.kpi-score){ text-align:center; } .lecture .kpi:not(.kpi-score) .stars{ justify-content:center; } .lecture .kpi-score{ justify-content:center; }
+.chead-side .btn{ margin:0; }
+.lecture [id^="sec-"]{ margin-bottom:44px; } .lecture .section > .section-title{ padding:24px 30px; } .lecture .section .st-name{ font-size:28px; }
+.lecture [id^="sec-"] > .section-body{ gap:42px; padding:34px 30px 32px; background:color-mix(in srgb, var(--bg) 45%, var(--card)); container-type:inline-size; }
+.lecture .section-body .lv-panel{ display:grid; grid-template-columns:repeat(var(--n, 4), minmax(0,1fr)); gap:16px; padding:0; border:0; border-radius:0; background:none; align-items:stretch; }
+.lecture .section-body .lv-panel > .field-group{ display:flex; align-items:center; gap:12px; margin:0 0 4px; font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--ink); text-transform:none; }
+.lecture .section-body .lv-panel > .field-group::before{ display:none; }
+.lecture .section-body .lv-panel > .field-group::after{ display:block; content:''; flex:1 1 auto; height:1px; background:var(--border); }
+.lv-ico{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:10px; color:color-mix(in srgb, var(--sec-c) 65%, var(--ink)); background:color-mix(in srgb, var(--sec-c) 20%, transparent); }
 
-.lecture .section:is([id^="sec-"], .insights-section, .position-section){ border:1px solid var(--border); border-radius:18px; background:var(--card); box-shadow:none; overflow:hidden; margin-bottom:28px; }
-.lecture .section > .section-title{ background:none; border-bottom:0; padding:28px 32px 6px; }
-.lecture .section .section-num{ width:auto; height:auto; flex:0 0 auto; background:none; box-shadow:none; border:0; font-family:var(--font-serif); font-size:30px; font-weight:700; line-height:1; color:color-mix(in srgb, var(--sec-c) 78%, var(--ink)); }
-.lecture .section .st-name{ font-size:28px; color:var(--ink); } .lecture .section .st-sub{ color:var(--ink-soft); }
-.lecture .sec-edit{ border-color:transparent; background:none; color:var(--ink-soft); } .lecture .sec-edit:hover{ color:var(--ink); border-color:var(--border-strong); }
-.lecture [id^="sec-"] > .section-body{ gap:0; padding:0 32px 10px; background:none; container-type:inline-size; }
-.lecture .insights-section > .section-body, .lecture #position-card > .section-body{ padding:22px 32px 30px; }
+.lecture .section-body .lv-panel > .field-row.lv-tile{ --t:var(--tile, var(--border-strong)); grid-column:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:128px; padding:18px 14px; text-align:center; border:1px solid color-mix(in srgb, var(--tile, var(--border)) 45%, var(--border)); border-radius:16px; background:color-mix(in srgb, var(--tile, var(--card)) 16%, var(--card)); }
+.lecture .section-body .lv-tile > .field-label{ align-self:center; justify-content:center; text-align:center; font-size:14px; font-weight:500; color:color-mix(in srgb, var(--ink-soft) 70%, var(--ink)); }
+.lecture .section-body .lv-tile > .field-label[data-tooltip]{ position:relative; } .lecture .section-body .lv-tile > .field-label[data-tooltip]::after{ position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:5px; }
+.lecture .section-body .lv-tile > .field-value{ width:100%; min-width:0; text-align:center; }
+.lecture .section-body .lv-tile :is(.lv, .computed, .value-suffix){ font-size:30px; font-weight:750; line-height:1.15; letter-spacing:-.02em; }
+.lecture .section-body .lv-tile :is(.lv.lv-word, .computed.lv-word, .country-picker-display, .cur-opt.active){ font-size:20px; font-weight:700; letter-spacing:-.005em; line-height:1.25; }
+.lecture .section-body .lv-tile :is(.value-with-suffix, .value-with-badge, .value-with-ecart, .value-with-note, .price-auto-row){ justify-content:center; text-align:center; } .lecture .lv-tile .ecart-slot{ text-align:center; }
+.lecture .section-body .lv-tile :is(.country-picker, .country-picker-display, .dp, .dp-btn, .stars, .founder-box){ width:auto; justify-content:center; margin-left:auto; margin-right:auto; }
+.lecture .section-body .lv-tile .duo-row{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.lecture .section-body .lv-tile .duo-item{ justify-content:center; flex-wrap:wrap; gap:3px 6px; } .lecture .duo-item:has(> .lv-yr) > .duo-label{ display:none; } .lecture .lv-yr{ font-size:15px; font-weight:500; color:var(--ink-soft); }
+.lecture .section-body .lv-tile .duo-item + .duo-item :is(.lv, .computed, .value-suffix){ font-size:15px; font-weight:600; letter-spacing:0; }
+.lecture .section-body .lv-tile .scale-badge{ flex:0 0 100%; justify-content:center; margin:2px 0 0; font-size:14.5px; font-weight:700; color:color-mix(in srgb, var(--tile, var(--tc)) 68%, var(--ink)); } .lecture .section-body .lv-tile .scale-badge::before{ display:none; }
+.lecture .section-body .lv-tile .ecart-text{ font-size:14.5px; font-weight:700; }
+.lecture .section-body .lv-tile .value-with-note{ flex-direction:column; align-items:center; } .lecture .lv-tile .value-with-note > .computed{ font-size:15px !important; font-weight:600 !important; letter-spacing:0 !important; color:var(--ink-soft) !important; } .lecture .lv-tile .field-value *{ text-align:center; } .lecture .lv-tile .founder-box .lv{ font-size:16px !important; }
 
-.lecture .lv-panel{ position:relative; grid-template-columns:repeat(4, minmax(0,1fr)); gap:26px 24px; padding:28px 0 30px; border:0; border-top:1px solid var(--border); border-radius:0; background:none; }
-.lecture .lv-panel:first-child, .lecture .lv-panel.lv-first{ border-top:0; }
-.lecture .lv-panel > .field-group{ font-size:16px; margin:0; } .lecture .lv-panel > .field-group::before{ display:none; }
-.lecture .lv-panel > .field-row, .lecture #position-card .field-row{ padding:0; border-left:0; }
-.lecture .section-body .field-label{ font-size:13.5px; }
-.lecture .lv, .lecture .section-body :is(.computed, .value-suffix){ font-size:24px; font-weight:650; }
-.lecture .section-body .scale-badge{ font-size:13.5px; font-weight:500; color:var(--ink-soft); }
-.lecture .section-body .scale-badge::before{ width:8px; height:8px; }
-.lecture .lv-panel > :is([data-f="pointsForts"], [data-f="pointsFaibles"]){ padding:0 !important; border-left:0 !important; }
-.lecture .section-body :is([data-f="pointsForts"], [data-f="pointsFaibles"]) > .field-label::before{ content:''; width:9px; height:9px; margin-right:9px; border-radius:50%; background:var(--pc); }
-.lecture .section-body .lv-panel > .field-row.thesis-row{ padding:4px 0 6px 24px !important; border:0 !important; border-left:3px solid #f0b400 !important; border-radius:0; background:none; }
-.lecture .duo-item:has(> .lv-yr) > .duo-label{ display:none; } .lecture .lv-yr{ font-size:14px; font-weight:500; color:var(--ink-soft); }
-/* Blocs autrefois encadrés : plus de cadre ni de fond */
-.lecture .section-body .field-row .pev, .lecture .rh-card, .lecture .ws-cols, .lecture .ws-lt, .lecture .checklist-item, .lecture .client-item{ border:0; background:none; box-shadow:none; border-radius:0; }
-.lecture .section-body .field-row .pev{ padding:0; margin:0; width:100%; } .lecture .rh-card{ padding:0; }
-.lecture [data-f="reportHistory"] .rh-head{ display:none; } .lecture .rh-grid{ margin-top:0; gap:30px 34px; }
-.lecture .lv-panel > .field-row:has(> .field-label:first-child + .field-value:last-child):not(:has(.rich-textarea, .pie-wrap, .checklist, .ws-top, .pev, #sharesViz, .chart-image-wrap, .div-grid, .client-list)){ display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:7px; justify-items:start; } .lecture .lv-panel > .field-row:has(> .field-label:first-child + .field-value:last-child):not(:has(.rich-textarea, .pie-wrap, .checklist, .ws-top, .pev, #sharesViz, .chart-image-wrap, .div-grid, .client-list)) > .field-label{ align-self:end; }
-.lecture .lv.lv-word, .lecture .section-body .computed.lv-word, .lecture .section-body :is(.country-picker-display, .dp-btn){ font-size:17px; } .lecture .snav .n{ color:color-mix(in srgb, var(--sec-c) 72%, var(--ink)); } .lecture [data-f="ceo"] .field-value > *{ gap:2px 14px; } .lecture #scoreHistory .rh-ct{ visibility:hidden; }
+.lecture .section-body .lv-panel > .field-row:is(.lv-text, .lv-wide){ display:block; min-width:0; padding:22px 24px 24px !important; border:1px solid var(--border) !important; border-radius:16px; background:var(--card); }
+.lecture .section-body .lv-panel > .field-row.lv-text{ grid-column:auto !important; } .lecture .section-body .lv-panel > .field-row.lv-wide{ grid-column:1 / -1 !important; }
+.lecture .section-body .lv-panel > .field-row.lv-odd.lv-text{ grid-column:1 / -1 !important; }
+.lecture .section-body :is(.lv-text, .lv-wide) > .field-label{ margin-bottom:11px; font-size:17px; font-weight:700; color:var(--ink); }
+.lecture .section-body .lv-text .rich-textarea{ font-size:16.5px; line-height:1.7; max-width:none; }
+.lecture .section-body .lv-panel > .field-row.lv-text:is([data-f="pointsForts"], [data-f="pointsFaibles"]){ border:1px solid color-mix(in srgb, var(--pc) 42%, var(--border)) !important; background:color-mix(in srgb, var(--pc) 8%, var(--card)); }
+.lecture .section-body .lv-panel > .field-row.lv-text.thesis-row{ padding:26px 28px 28px !important; border:1px solid color-mix(in srgb, #f0b400 60%, var(--border)) !important; border-radius:16px; background:color-mix(in srgb, #f0b400 8%, var(--card)); }
+.lecture .section-body .lv-panel > .field-row.lv-wide:has(> .pev, > .field-value > .pev){ padding:0 !important; border:0 !important; background:none; } .lecture .section-body .field-row .pev{ margin:0 !important; width:100% !important; border-radius:16px; }
+.lecture [data-f="reportHistory"] .rh-head{ display:none; } .lecture .rh-grid{ margin-top:0; }
+.lecture [data-f="regleBuffett"] .checklist-auto-tag{ display:none; }
+.lecture :is([data-f="conclusionValorisation"], [data-f="moatDescription"], [data-f="these"], [data-f="graphique"], [data-f="politiqueDividende"], [data-f="nbActions"]) > .field-label{ display:none !important; } .lecture .section-body .thesis-row .field-label{ display:none !important; } .lecture .lv-tile .rpt-note{ justify-content:center; text-align:center; }
+@media (max-width:1180px){ .lecture .chead-top{ flex-wrap:wrap; } .lecture .chead-side{ flex:1 1 100%; max-width:none; justify-content:flex-start; } .lecture .chead-side .company-dates{ text-align:left; } }   /* déjà dit par le titre du groupe */
+.lecture .valuation-summary-wrap{ display:none; }   /* répète des chiffres déjà affichés */
+.lecture .client-item{ border:0; background:color-mix(in srgb, var(--ink) 8%, transparent); }
+.lecture .lv-panel .pie-wrap{ gap:24px; flex-wrap:nowrap; align-items:center; } .lecture .lv-panel .pie-svg{ width:140px; height:140px; flex-basis:140px; } .lecture .lv-panel .pie-legend{ min-width:0; flex:1 1 0; } .lecture .pie-row .lv:last-of-type{ white-space:nowrap; }
+.lecture .section-body .lv-panel > .field-row.lv-wide[data-f="politiqueDividende"]{ padding:0 !important; border:0 !important; background:none; } .lecture [data-f="politiqueDividende"] .cur-opt.active{ margin:0; }
+.lecture .section-body .div-grid{ grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:16px; margin-top:12px; }
+.lecture .section-body .div-grid > .div-cell:not(:has(textarea, .rich-textarea)){ grid-column:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:118px; padding:16px 12px; text-align:center; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+.lecture .section-body .div-cell :is(.lv, .computed, .value-suffix){ font-size:26px; font-weight:750; } .lecture .section-body .div-cell .lv.lv-word{ font-size:20px; } .lecture .div-cell .duo-label{ font-size:14px; } .lecture .section-body .div-cell :is(.div-growth-row, .div-cagr, .value-with-suffix){ justify-content:center; } .lecture .section-body .div-cell .scale-badge{ justify-content:center; }
+.lecture .ws-cols .ws-col{ align-items:center; text-align:center; } .lecture .ws-col > *{ justify-content:center; } .lecture .section-body .ws-col .lv{ font-size:26px; }
+.lecture #position-card .field-row{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:118px; padding:16px 12px; text-align:center; border:1px solid var(--border); border-radius:16px; background:var(--card); } .lecture #position-card .section-body :is(.lv, .computed, .value-suffix){ font-size:27px; } .lecture #position-card .field-row > *{ align-self:center; justify-content:center; }
+.lecture #scoreHistory .rh-ct{ visibility:hidden; } .lecture .snav .n{ color:color-mix(in srgb, var(--sec-c) 72%, var(--ink)); }
 :root[data-theme="dark"] .lecture .skv-tg :is(b, .skv-v){ color:#62cf78; } :root[data-theme="dark"] .lecture .skv-tr :is(b, .skv-v){ color:#ff8076; }
-.lecture .rh-bar.last{ box-shadow:none; } .lecture .rh-dot.last{ box-shadow:none; }
-.lecture .checklist{ gap:4px 28px; } .lecture .checklist-item{ padding:7px 0; } .lecture .checklist-auto-tag{ display:none; }
-.lecture .client-item{ padding:5px 13px; border-radius:99px; background:color-mix(in srgb, var(--ink) 7%, transparent); } .lecture .client-item .lv{ font-size:14.5px; }
-.lecture .ws-lt{ padding:0; } .lecture .ws-col{ padding:0 18px; } .lecture .ws-col:first-child{ padding-left:0; }
-.lecture .valuation-summary-wrap{ display:none; }   /* répète des chiffres déjà affichés juste au-dessus */
-.lecture .pie-row{ border-bottom:0; padding-bottom:0; } .lecture .pie-row .lv:last-of-type{ white-space:nowrap; } .lecture .founder-box{ margin-left:0; } .lecture .value-with-note:has(.founder-box){ column-gap:14px !important; } .lecture .section-body .skv-card{ margin:0 !important; width:100% !important; } .lecture .skv-card .pev-h{ padding-left:0; margin-left:0; } .lecture .lv-panel > .field-row:has(.pie-wrap){ grid-column:span 2 !important; }
-.lecture .lv-panel .pie-wrap{ gap:24px; flex-wrap:nowrap; align-items:center; } .lecture .lv-panel .pie-svg{ width:132px; height:132px; flex-basis:132px; } .lecture .lv-panel .pie-legend{ min-width:0; flex:1 1 0; }
-.lecture .lecture-note{ padding:16px 0 18px; border-top:1px solid var(--border); }
-.lecture #alertsBlock{ margin:0 32px 28px; padding:22px 0 0; border:0; border-top:1px solid var(--border); border-radius:0; background:none; }
-.lecture .insights-section :is(.insight-card, .synthesis-box){ border:0; background:none; box-shadow:none; border-radius:0; }
-.lecture .insights-grid{ margin:26px 0 0; gap:26px 44px; } .lecture .insights-section .insight-card{ padding:0; } .lecture .insights-section .insights-side{ gap:26px; } .lecture .insights-side .insight-card{ flex:0 0 auto; }
-.lecture .insights-section .synthesis-box{ margin:26px 0 0; padding:24px 0 0; border-top:1px solid var(--border); }
-.lecture .recap{ border:0; border-radius:16px; } .lecture .recap .pchip{ border:0; background:none; padding:7px 10px; }
-.lecture :is(.kpi-ring span, .note10-box .suffix, .dn-val, .ws-axis-tick, .ws-ray-price, .buffett-count, .preview-sub, .preview-ring-val, .pbar-num, .pchip-v, .pnl-sub, .risk-key){ font-family:var(--font-ui); font-variant-numeric:tabular-nums; }
-.lecture .section-body .value-suffix{ line-height:1.2; }
-.lecture [data-f="conclusionValorisation"] > .field-label{ display:none; }   /* le titre du groupe dit déjà « Conclusion » */
-.lecture .lv-panel:has(> [data-f="valeurIntrinseque"]){ grid-template-columns:repeat(3, minmax(0,1fr)); }
-
-@container (min-width:860px){
-  .lecture .lv-panel:has(> .field-group):not(:has(.skv-scroll, .rh, .pie-wrap, #sharesViz, .ws-top)){ padding-left:212px; min-height:86px; }
-  .lecture .lv-panel:has(> .field-group):not(:has(.skv-scroll, .rh, .pie-wrap, #sharesViz, .ws-top)) > .field-group{ position:absolute; grid-column:auto; left:0; top:27px; width:180px; line-height:1.3; }
-  .lecture .rh-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+@container (min-width:700px){ .lecture .rh-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@container (max-width:860px){ .lecture .section-body .lv-tile :is(.lv.lv-word, .computed.lv-word){ font-size:17px; } .lecture .section-body .lv-panel{ grid-template-columns:repeat(var(--m, 3), minmax(0,1fr)); } .lecture .section-body .lv-panel > .field-row.lv-text:has(.pie-wrap){ grid-column:1 / -1 !important; } }
+@container (max-width:560px){
+  .lecture .section-body .lv-panel{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; } .lecture .section-body .lv-panel > .field-row.lv-odd{ grid-column:1 / -1; }
+  .lecture .section-body .lv-panel > .field-row.lv-text{ grid-column:1 / -1 !important; }
 }
-@container (max-width:640px){ .lecture .lv-panel{ grid-template-columns:repeat(2, minmax(0,1fr)); } .lecture .lv-panel > .field-row:has(.pie-wrap){ grid-column:1 / -1 !important; } }
 @media (max-width:640px){
-  .lecture .section:is([id^="sec-"], .insights-section, .position-section){ border-radius:14px; margin-bottom:16px; }
-  .lecture .section > .section-title{ padding:16px 14px 2px; } .lecture .section .section-num{ font-size:21px; } .lecture .section .st-name{ font-size:20px; }
-  .lecture [id^="sec-"] > .section-body{ padding:0 14px 4px; } .lecture .insights-section > .section-body, .lecture #position-card > .section-body{ padding:12px 14px 16px; }
-  .lecture .lv-panel{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px 12px; padding:15px 0 17px; } .lecture .lv-panel:has(.duo-row, .ecart-slot, .country-picker, .dp){ grid-template-columns:repeat(2, minmax(0,1fr)); }
-  .lecture .lv-panel > .field-group{ font-size:15px; } .lecture .section-body .field-label{ font-size:12px; }
-  .lecture .lv, .lecture .section-body :is(.computed, .value-suffix){ font-size:17px; } .lecture .lv.lv-word, .lecture .section-body .computed.lv-word, .lecture .section-body :is(.country-picker-display, .dp-btn){ font-size:15px; } .lecture .section-body .scale-badge{ font-size:12px; } .lecture .lv-yr{ font-size:12px; }
-  .lecture .kpi{ padding:10px; } .lecture .chip{ font-size:12.5px; } .lecture .chead-meta{ gap:4px 12px; }
-  .lecture .section-body .lv-panel > .field-row.thesis-row{ padding:2px 0 2px 14px !important; }
-  .lecture .lv-panel .pie-svg{ width:104px; height:104px; flex-basis:104px; } .lecture .ws-col{ padding:0 8px; }
-  .lecture .section-body .field-label[data-tooltip]:after{ opacity:.4; } .lecture .client-item{ padding:3px 10px; } .lecture .client-item .lv{ font-size:13px; }
-  .lecture #alertsBlock{ margin:0 14px 16px; padding-top:14px; } .lecture .rh-grid{ gap:22px; }
+  .lecture [id^="sec-"]{ margin-bottom:22px !important; } .lecture .section > .section-title{ padding:13px 14px; } .lecture .section .st-name{ font-size:20px; }
+  .lecture [id^="sec-"] > .section-body{ gap:26px; padding:18px 12px 18px; }
+  .lecture .section-body .lv-panel > .field-group{ font-size:16.5px; gap:9px; margin:0 0 2px; } .lv-ico{ width:28px; height:28px; border-radius:8px; } .lv-ico svg{ width:16px; height:16px; }
+  .lecture .section-body .lv-panel > .field-row.lv-tile{ min-height:92px; padding:12px 8px; gap:5px; border-radius:13px; }
+  .lecture .section-body .lv-tile > .field-label{ font-size:12.5px; line-height:1.25; } .lecture .section-body .lv-tile > .field-label[data-tooltip]::after{ display:none; }
+  .lecture .section-body .lv-tile :is(.lv, .computed, .value-suffix){ font-size:22px; } .lecture .section-body .lv-tile :is(.lv.lv-word, .computed.lv-word, .country-picker-display){ font-size:16px; } .lecture .lv-yr{ font-size:12.5px; }
+  .lecture .section-body .lv-tile .duo-item + .duo-item :is(.lv, .computed, .value-suffix){ font-size:13px; } .lecture .section-body .lv-tile :is(.scale-badge, .ecart-text){ font-size:12.5px; }
+  .lecture .section-body .lv-panel > .field-row:is(.lv-text, .lv-wide){ padding:14px; border-radius:13px; } .lecture .section-body .lv-panel > :is([data-f="pointsForts"], [data-f="pointsFaibles"], .thesis-row){ padding:14px !important; } .lecture .section-body :is(.lv-text, .lv-wide) > .field-label{ font-size:15px; margin-bottom:6px; }
+  .lecture .lv-panel .pie-svg{ width:104px; height:104px; flex-basis:104px; } .lecture .section-body .div-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; } .lecture .section-body .div-grid > .div-cell:not(:has(textarea, .rich-textarea)){ min-height:88px; padding:11px 8px; gap:5px; } .lecture .section-body .div-cell :is(.lv, .computed, .value-suffix){ font-size:20px; } .lecture .section-body .div-cell .lv.lv-word{ font-size:16px; }
+  .lecture .section-body .ws-col .lv{ font-size:18px; } .lecture #position-card .field-row{ min-height:88px; padding:11px 8px; } .lecture #position-card .section-body :is(.lv, .computed, .value-suffix){ font-size:19px; }
 }
 </style>
 </head>
@@ -15205,7 +15200,46 @@ function lectureShown(c, section, f, row){
   if(f.type === 'image') return !!v;
   return !!isFieldFilled(c, section, f);
 }
-function paintReadMode(){
+// Groupes de la fiche en LECTURE (le formulaire garde ceux de SECTIONS) : [titre, icône, champs dans l'ordre]. Un champ absent d'ici tombe dans « Autres informations ».
+const LV_LAYOUT = {
+  identite:[['Carte d\'identité','id',['ticker','cotation','secteur','paysSiege','ceo','dateCreation','dateIPO','prochainRapport']], ['Taille','size',['marketCap','tailleCapi','nbEmployes']], ['Activité','work',['activitePrincipale','autresActivites','clients']], ['Avantage concurrentiel (MOAT)','shield',['moatDescription']], ['Dividende','coin',['politiqueDividende']]],
+  financier:[['Résultats et croissance','bars',['chiffreAffaires','beneficeNet','croissanceCA','croissanceBenef']], ['Rentabilité','target',['margeBrute','margeNette','margeFcf','roe','roic','roa']], ['Cash et investissements','coin',['fcf','conversionFcf','capex','capexRatio']], ['Bilan','size',['totalActif','tresorerie','detteTotal','detteNette']], ['Solidité','shield',['detteActif','detteTotalActif','tresorerieDette','scoreSolvabilite','probaFaillite']], ['Compte de résultat','flow',['profitBrut','operatingIncome','impotsResultat','chargesVentes','sankeyVisuel']], ['Origine du chiffre d\'affaires','pie',['revenuSource','revenuPays']], ['Actionnariat','people',['nbActions']], ['Évolution dans le temps','trend',['reportHistory']]],
+  croissance:[['Perspectives chiffrées','trend',['croissanceAttendueCA','croissanceAttendueBenef']], ['Marché et concurrence','work',['marcheEnCroissance','partMarche','concurrents','diversificationSecteur']], ['Leviers et risques','flow',['innovationTech','catalyseurs','risque']]],
+  valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps']], ['Valeur estimée','target',['valeurIntrinseque','bearCase','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales']], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel']], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort','ratioVenteADecouvert']], ['Graphique du cours','trend',['graphique']], ['Conclusion','check',['conclusionValorisation']]],
+  personnelle:[['Décision','target',['conviction','decision','prixAchatCible']], ['Thèse d\'investissement','work',['these']], ['Forces et faiblesses','shield',['pointsForts','pointsFaibles']], ['Checklist Buffett','check',['regleBuffett']]]
+};
+const LV_ICONS = {
+  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.5 5.4-1.5 6 0M15 10h3M15 14h3"/>', size:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9a3 3 0 0 0-2.8-1.5c-3.8 0-3.8 4.5 0 4.5s3.8 4.5 0 4.5A3 3 0 0 1 9.2 15M12 5.5v2M12 16.5v2"/>', bars:'<rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', flow:'<path d="M3 6h5c5 0 4 6 9 6h4M3 18h5c5 0 4-6 9-6M18 9l3 3-3 3"/>', pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>', people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>', trend:'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>', check:'<path d="M9 6h12M9 12h12M9 18h12M3 6l1.2 1.2L6.5 5M3 12l1.2 1.2L6.5 11M3 18l1.2 1.2L6.5 17"/>'
+};
+function lvIcon(k){ return `<span class="lv-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LV_ICONS[k] || LV_ICONS.id}</svg></span>`; }
+function lvPanels(body, key){
+  const kids = Array.from(body.children).filter(ch => !ch.classList.contains('add-field-btn')), used = new Set();
+  const add = (title, icon, els) => {
+    if(!els.length) return;
+    const p = document.createElement('div'); p.className = 'lv-panel';
+    const h = document.createElement('div'); h.className = 'field-group'; h.innerHTML = lvIcon(icon) + `<span>${title}</span>`; p.appendChild(h);
+    els.forEach(el => {
+      used.add(el);
+      if(el.classList.contains('field-row')) el.classList.add(el.querySelector('.rich-textarea, .client-list, .pie-wrap') ? 'lv-text' : (el.querySelector('.checklist, .chart-image-wrap, .ws-top, .pev, #sharesViz, .div-grid, .trio-row') || el.dataset.f === 'politiqueDividende' ? 'lv-wide' : 'lv-tile'));
+      p.appendChild(el);
+    });
+    body.appendChild(p);
+  };
+  (LV_LAYOUT[key] || []).forEach(g => add(g[0], g[1], g[2].map(k => kids.find(ch => ch.dataset.f === k)).filter(Boolean)));
+  add('Autres informations', 'id', kids.filter(ch => !used.has(ch) && ch.classList.contains('field-row')));
+  kids.forEach(ch => { if(!used.has(ch)) ch.remove(); });   // titres de groupe du formulaire et résumé répété ; la page est redessinée en modification
+}
+// Nombre de colonnes selon le nombre de cases visibles : jamais de ligne à trous quand on peut l'éviter
+function lvColumns(panel){
+  const vis = Array.from(panel.querySelectorAll(':scope > .field-row:not(.lv-hide)')), tiles = vis.filter(r => r.classList.contains('lv-tile')), texts = vis.filter(r => r.classList.contains('lv-text')), n = tiles.length;
+  panel.style.setProperty('--n', n ? ({ 1:1, 2:2, 3:3, 4:4, 5:5, 6:3, 9:3 }[n] || 4) : 2);
+  panel.style.setProperty('--m', n ? ({ 1:1, 2:2, 4:2, 8:2 }[n] || 3) : 2);
+  vis.forEach(r => r.classList.remove('lv-odd'));
+  if(n % 2) tiles[n - 1].classList.add('lv-odd');
+  if(texts.length % 2) texts[texts.length - 1].classList.add('lv-odd');
+}function paintReadMode(){
   const page = document.querySelector('#main .wrap.page.lecture'), c = getActive();
   if(!page || !c) return;
   const bodies = page.querySelectorAll('[id^="sec-"] > .section-body, #position-card > .section-body');
@@ -15213,13 +15247,7 @@ function paintReadMode(){
   SECTIONS.forEach(section => {
     const body = page.querySelector('#sec-' + section.key + ' > .section-body');
     if(!body || body.querySelector(':scope > .lv-panel')) return;
-    let panel = null;
-    Array.from(body.children).forEach(ch => {
-      if(ch.classList.contains('add-field-btn')) return;
-      if(!panel || ch.classList.contains('field-group')){ panel = document.createElement('div'); panel.className = 'lv-panel'; body.insertBefore(panel, ch); }
-      if(ch.classList.contains('field-group')) ch.textContent = ch.textContent.replace(/ \(facultatif.*\)$/, '');
-      panel.appendChild(ch);
-    });
+    lvPanels(body, section.key);
   });
   bodies.forEach(body => {
     body.querySelectorAll('input, textarea, select').forEach(el => {
@@ -15250,6 +15278,7 @@ function paintReadMode(){
       const y = document.createElement('span'); y.className = 'lv-yr'; y.dataset.i18n = 'off'; y.textContent = LANG === 'fr' ? 'par an' : 'per year';
       s.insertAdjacentElement('afterend', y);
     });
+    body.querySelectorAll('.div-grid > .div-cell').forEach(b => { if(!b.querySelector('.lv, .computed, .rich-textarea')) b.classList.add('lv-none'); });
     body.querySelectorAll('.computed, .ecart-text, .div-cagr, .vs-value > span').forEach(x => {
       const n = x.firstChild;
       if(n && n.nodeType === 3 && lvNice(n.data) !== n.data) n.data = lvNice(n.data);
@@ -15265,7 +15294,7 @@ function paintReadMode(){
       if(b.dataset.w !== w){ b.dataset.w = w; b.textContent = w; }
       b.style.setProperty('--tc', col || 'var(--border)');
       const row = b.closest('.field-row');
-      if(row && row.querySelectorAll('.scale-badge').length === 1) row.style.setProperty('--tc', col || 'var(--border)');
+      if(row && row.querySelectorAll('.scale-badge').length === 1){ row.style.setProperty('--tc', col || 'var(--border)'); if(col) row.style.setProperty('--tile', w === 'Bon' || w === 'Good' ? '#62b57f' : col); else row.style.removeProperty('--tile'); }
     });
     body.querySelectorAll('.duo-item-country').forEach(b => b.classList.toggle('lv-none', !!b.querySelector('.country-picker-placeholder')));
     body.querySelectorAll('.rich-textarea').forEach(t => t.classList.toggle('lv-none', !t.textContent.trim()));
@@ -15285,7 +15314,7 @@ function paintReadMode(){
     const body = page.querySelector('#sec-' + section.key + ' > .section-body');
     if(!body) return;
     let group = null, n = 0, total = 0;
-    const closeGroup = () => { if(group) group.classList.toggle('lv-hide', !n); };
+    const closeGroup = () => { if(group){ group.classList.toggle('lv-hide', !n); if(n) lvColumns(group); } };
     body.querySelectorAll(':scope > .lv-panel > *').forEach(ch => {
       if(ch.parentNode !== group){ closeGroup(); group = ch.parentNode; n = 0; }
       if(ch.classList.contains('field-group')) return;
@@ -15294,6 +15323,7 @@ function paintReadMode(){
       if(ch.dataset.f){ const f = section.fields.find(x => x.key === ch.dataset.f); show = !f || lectureShown(c, section, f, ch); }
       else if(ch.classList.contains('custom')) show = Array.from(ch.querySelectorAll('input')).some(i => i.value.trim());
       ch.classList.toggle('lv-hide', !show);
+      if(show && ['valeurIntrinseque','bearCase','bullCase'].includes(ch.dataset.f)){ const ec = computeEcart(c, ch.dataset.f); if(ec === null) ch.style.removeProperty('--tile'); else ch.style.setProperty('--tile', ec < 0 ? 'var(--green)' : 'var(--red)'); }
       if(show){ n++; total++; }
     });
     closeGroup();
@@ -16879,7 +16909,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 399;
+const APP_BUILD = 400;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
