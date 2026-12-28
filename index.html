@@ -264,19 +264,7 @@ svg{display:block;}
 .side-item-arch:hover, .side-item-arch.active{ opacity:1; }
 .side-arch-un{ flex:0 0 auto; margin-left:6px; padding:3px 9px; border:1px solid rgba(255,255,255,.22); border-radius:999px; background:transparent; color:#c6d1e6; font:inherit; font-size:11.5px; cursor:pointer; }
 .side-arch-un:hover{ background:rgba(255,255,255,.12); color:#fff; }
-.tour-layer{ position:fixed; inset:0; z-index:9000; }
-.tour-layer.dim{ background:rgba(7,12,24,.62); }
-.tour-hi{ position:fixed; border-radius:12px; box-shadow:0 0 0 9999px rgba(7,12,24,.62), 0 0 0 3px #5b8cf7; pointer-events:none; transition:all .22s ease; }
-.tour-pop{ position:fixed; width:340px; max-width:calc(100vw - 32px); background:var(--card); color:var(--ink); border:1px solid var(--border-strong); border-radius:16px; padding:20px 22px 18px 22px; box-shadow:var(--shadow-lg); }
-.tour-pop.center{ left:50%; top:50%; transform:translate(-50%,-50%); width:420px; }
-.tour-pop.mob{ left:12px; right:12px; width:auto; max-width:none; }
-.tour-count{ font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--blue); margin-bottom:6px; }
-.tour-pop h3{ font-family:var(--font-serif); font-size:20px; line-height:1.25; margin:0 0 8px 0; }
-.tour-pop p{ font-size:14.5px; line-height:1.6; margin:0 0 16px 0; color:var(--ink); }
-.tour-actions{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.tour-ex{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0 0 16px 0; padding:12px 14px; border:1px dashed var(--border-strong); border-radius:12px; font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
 .side-empty .link-btn{ margin-top:6px; display:inline-block; font-size:13px; color:#9db7ff; }
-.tour-btns{ display:flex; gap:8px; }
 /* Liens légaux : uniquement en pied de l'accueil depuis le 2026-09-29 (demande de l'auteur), plus dans la barre latérale */
 .home-legal-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 18px; margin-top:14px; padding-bottom:56px; }
 .home-legal-links button{ background:none; border:none; padding:0; cursor:pointer; font:inherit; font-size:12.5px; color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px; }
@@ -3005,7 +2993,7 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .rd-row .rd-none{ color:var(--ink-soft); font-weight:500; font-family:inherit; }
 .rd-row .pill{ flex:0 0 auto; }
 /* Accueil, tableau de bord (2026-12-24) */
-@media (max-width:1180px){ #dashBody > .sgrid > .scard:nth-child(2){ order:-1; } }   /* une seule colonne : « À faire » en premier */
+@media (max-width:1180px){ #dashBody > .sgrid:not(.no-todo) > .scard:nth-child(2){ order:-1; } }   /* une seule colonne : « À faire » en premier */
 .day-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
 .day-chip{ --tc:var(--ink-soft); display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; font-size:13.5px; font-weight:600; background:color-mix(in srgb, var(--tc) 13%, transparent); color:color-mix(in srgb, var(--tc) 62%, var(--ink)); }
 .day-chip:before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--tc); }
@@ -4502,6 +4490,12 @@ body.side-wide .si-px{ display:inline; }
   .lecture .section-body .lv-facts .div-cell > .duo-label{ flex:1 1 0; min-width:0; white-space:normal; } .lecture .section-body .lv-facts .div-cell > :not(.duo-label){ flex:0 0 auto; } .lecture .section-body .lv-facts .div-growth-row{ flex-direction:column; align-items:flex-end; }
   .lecture .section-body .lv-panel > .field-row.lv-facts > .field-value{ flex:0 1 auto !important; } .lecture .section-body .lv-facts .duo-item{ display:block; max-width:100%; } .lecture .section-body .lv-facts .duo-item .lv{ display:block; }
 }
+@media (min-width:1181px){ #dashBody > .no-todo > :nth-child(-n+2){ grid-column:span 6; } #dashBody > .no-todo > :nth-child(4){ grid-column:1 / -1; } #dashBody > .no-todo > :nth-child(4) .tg-list{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:44px; } }
+.picto{ display:inline-block !important; flex:0 0 auto; vertical-align:middle; } .kpi-l .picto{ margin:-4px 6px -2px 0; } .val-marker-label{ white-space:nowrap; } .val-marker-label .picto{ width:17px; height:17px; margin:-4px 4px -1px 0; } .sx-fl-n .picto{ margin:-3px 4px 0 0; } #buffett-checklist-row .picto{ margin-right:8px; }
+.field-label > .picto{ margin:-4px 0; } .lecture .section-body .lv-ico.lv-pic{ width:34px; height:34px; border-radius:50%; overflow:hidden; background:color-mix(in srgb, var(--sec-c) 22%, var(--card)); } .lecture .section-body .lv-ico.lv-pic svg{ width:34px; height:34px; } .lecture #buffett-checklist-row .field-label .picto{ display:none; }
+.card-ico{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; margin-right:10px; border-radius:9px; vertical-align:middle; color:var(--blue); background:color-mix(in srgb, var(--blue) 14%, transparent); }
+@media (max-width:640px){ .card-ico{ width:25px; height:25px; margin-right:8px; border-radius:7px; } .card-ico svg{ width:14px; height:14px; } }
+.vix-k{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin:12px 0; text-align:center; font-size:12.5px; } .vix-k span{ padding-top:7px; border-top:5px solid var(--c); color:var(--ink-soft); } .vix-k b{ display:block; color:var(--ink); font-size:13.5px; }
 /* ---------- Barre du haut redessinée et page Calendrier (2026-12-27, build 401, demande de l'auteur) ---------- */
 .topbar{ background:linear-gradient(180deg, color-mix(in srgb, var(--navy) 90%, #5b8cf7), var(--navy)); box-shadow:0 1px 0 rgba(255,255,255,.07), 0 8px 24px rgba(5,12,30,.18); }
 @media (min-width:901px){
@@ -4594,9 +4588,9 @@ body.side-wide .si-px{ display:inline; }
 }
 @media (min-width:1600px){
   /* Accueil : portefeuille, à faire et agenda côte à côte, puis À acheter et la liste de suivi (sur deux colonnes) */
-  html.side-off .home-dash .sgrid > :nth-child(1), html.side-off .home-dash .sgrid > :nth-child(2), html.side-off .home-dash .sgrid > :nth-child(5){ grid-column:span 4; order:-1; }
-  html.side-off .home-dash .sgrid > :nth-child(4){ grid-column:1 / -1; }
-  html.side-off .home-dash .sgrid > :nth-child(4) .tg-list{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:44px; }
+  html.side-off #dashBody > .sgrid:not(.no-todo) > :is(:nth-child(1), :nth-child(2), :nth-child(5)){ grid-column:span 4; order:-1; }
+  html.side-off #dashBody > .sgrid > :nth-child(4){ grid-column:1 / -1; }
+  html.side-off #dashBody > .sgrid > :nth-child(4) .tg-list{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:44px; }
   html.side-off .buy-grid{ grid-template-columns:repeat(auto-fill, minmax(255px, 1fr)); }
   /* Fiche en lecture : chiffres un peu plus grands dans des cases plus larges */
   html.side-off .lecture .section-body .lv-tile :is(.lv, .computed, .value-suffix){ font-size:28px; } html.side-off .lecture .section-body .lv-hero :is(.lv, .computed, .value-suffix){ font-size:36px; } html.side-off .lecture .section-body .lv-hero .duo-item + .duo-item :is(.lv, .computed, .value-suffix), html.side-off .lecture .section-body .lv-hero .value-with-note > .computed{ font-size:15.5px; }
@@ -5711,7 +5705,7 @@ async function logoutAndWipe(){
     if(unsent && !window.confirm("Certaines modifications n'ont pas pu être envoyées sur votre compte (connexion indisponible ?). Si vous vous déconnectez maintenant, elles seront perdues. Se déconnecter quand même ?")) return false;
   }
   await cloudLogout();
-  const keep = { tourDone:true, defaultCurrency:(state.settings && state.settings.defaultCurrency) === '€' ? '€' : '$' };
+  const keep = { defaultCurrency:(state.settings && state.settings.defaultCurrency) === '€' ? '€' : '$' };
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ companies:[], activeId:null, deleted:{}, history:{}, settings:keep }));
     localStorage.removeItem(OWNER_KEY); localStorage.removeItem(DIRTY_KEY); localStorage.removeItem(SOFT_KEY); localStorage.removeItem(PUSH_AT_KEY);
@@ -6343,7 +6337,6 @@ state.companies.forEach(migrateCompany);
 state.settings = Object.assign({ firstName:'', defaultCurrency:'$', twelveDataApiKey:'', alphaVantageApiKey:'', sortKey:'created', sortDir:'asc', tableSortKey:'score', tableSortDir:'desc', learnRead:[], lastBackupAt:0, backupSnoozeUntil:0, recentSearchIds:[] },(state.settings && typeof state.settings === 'object') ? state.settings : {});
 if(!Array.isArray(state.settings.recentSearchIds)) state.settings.recentSearchIds = [];
 if(typeof state.settings.firstName !== 'string') state.settings.firstName = '';   // prénom rétabli le 2026-10-04, modifiable depuis le menu du profil (demande de l'auteur)
-if(state.settings.tourDone === undefined) state.settings.tourDone = state.companies.length > 0;
 if(['created','name','stars','updated','marketCap'].indexOf(state.settings.sortKey) < 0) state.settings.sortKey = 'created';
 if(state.settings.sortDir !== 'desc') state.settings.sortDir = 'asc';
 // Tri de "Toutes vos analyses" (Mon espace), indépendant du tri de la barre latérale (demande de l'auteur le 2026-09-27) : mêmes critères, plus le Score composite.
@@ -7412,7 +7405,7 @@ const BUFFETT_RULES = [
   { key:'endettement', label:"Endettement maîtrisé" },
   { key:'margeSecurite', label:"Marge de sécurité sur le prix" },
   { key:'pegRaisonnable', label:"PEG raisonnable" },
-  { key:'durable', label:"Bâtie pour durer 10 ans" },   // remplace « Prêt à la garder 10 ans », coché à la main (2026-12-28) ; l'ancienne clé longterme est ignorée
+  { key:'durable', label:"Solidité financière" },   // remplace « Prêt à la garder 10 ans », coché à la main (2026-12-28) ; l'ancienne clé longterme est ignorée
 ];
 
 // Déduction automatique de chaque critère à partir des données déjà saisies ailleurs dans l'analyse.
@@ -7445,12 +7438,11 @@ const BUFFETT_AUTO_RULES = {
     return null;
   },
   pegRaisonnable: c => ruleFromTier(getScaleTier('peg', computePeg(c))),
-  // Solidité d'au moins 60 sur 100 (moyenne des mêmes indicateurs que l'axe Solidité, sans passer par computeRadarAxes qui a besoin de la checklist) ET chiffre d'affaires en croissance, passé comme attendu
+  // Solidité d'au moins 60 sur 100 (moyenne des mêmes indicateurs que l'axe Solidité, sans passer par computeRadarAxes qui a besoin de la checklist)
   durable: c => {
     const s = SCORE_AXES.find(a => a.id === 'solidite').parts.map(k => scorePartScore(k, scorePartValue(c, k))).filter(x => x !== null);
-    const g = ['croissanceCA', 'croissanceAttendueCA'].map(k => scorePartValue(c, k)).filter(x => x !== null);
-    if(s.length < 3 || !g.length) return null;
-    return s.reduce((a, b) => a + b, 0) / s.length >= 60 && g.every(x => x > 0);
+    if(s.length < 3) return null;
+    return s.reduce((a, b) => a + b, 0) / s.length >= 60;
   },
 };
 function computeBuffettScore(c){
@@ -7484,7 +7476,7 @@ function buildBuffettChecklistRow(c){
   const total = BUFFETT_RULES.length;
   const pct = total > 0 ? (checkedCount / total) * 100 : 0;
   const gaugeColor = TIER_COLORS[scaleTier(pct, [80,60,40])];
-  return `<div class="field-row" id="buffett-checklist-row"><div class="field-label" data-tooltip="${fieldDescTooltip('regleBuffett')}">Règle de Buffett
+  return `<div class="field-row" id="buffett-checklist-row"><div class="field-label" data-tooltip="${fieldDescTooltip('regleBuffett')}">${picto('buffett', 30)}Règle de Buffett
     <div class="buffett-score">
       <div class="buffett-gauge"><div class="buffett-gauge-fill" style="width:${pct}%;background:${gaugeColor}"></div></div>
       <span class="buffett-count" style="color:${gaugeColor}">${checkedCount}/${total}</span>
@@ -9709,7 +9701,7 @@ function buildValuationLine(c){
   })() : '';
   const markers = sorted.map(p => {
     return `<div class="val-marker row${p.row} ${p.cls}" style="left:${p.pct}%">
-      <div class="val-marker-label">${p.label}<br><b>${fmtMoney(p.val, cur)}</b></div>
+      <div class="val-marker-label">${/val-(bear|bull)/.test(p.cls) ? picto(RegExp.$1, 17) : ''}${p.label}<br><b>${fmtMoney(p.val, cur)}</b></div>
       <div class="val-marker-tick"></div>
       <div class="val-dot"></div>
     </div>`;
@@ -9746,42 +9738,6 @@ function buildTargetPriceCard(c){
   return `<div class="insight-card-title">Objectif d'achat</div>
     <div class="target-value" style="color:${color}">${reached ? '✓' : ''} ${reached ? Math.abs(diff).toFixed(1)+'% sous ton objectif' : diff.toFixed(1)+'% au-dessus de ton objectif'}</div>
     <div class="pnl-sub">Objectif : ${escapeHtml(String(c.fields.personnelle.prixAchatCible))} ${escapeHtml(c.currency)} · Actuel : ${cur} ${escapeHtml(c.currency)}</div>`;
-}
-function buildSynthesisText(c){
-  const name = c.name || 'Cette entreprise';
-  const secteurObj = c.fields.identite.secteur;
-  const secteur = secteurObj && secteurObj.secteur;
-  const industrie = secteurObj && secteurObj.industrie;
-  const prix = c.fields.valorisation.prixActuel;
-  const peg = computePeg(c);
-  const pegTier = getScaleTier('peg', peg);
-  const moatNote = num(c.fields.identite.moatNote);
-  const buffett = computeBuffettScore(c);
-  const conviction = c.fields.personnelle.conviction;
-  const wsT = computeWallStreetTargets(c);
-  const wsMoy = wsT ? wsT.pct.moy : null;
-  const ecartIntr = computeEcart(c, 'valeurIntrinseque');
-
-  const parts = [];
-  parts.push(`<b>${escapeHtml(name)}</b>${secteur ? ` évolue dans le secteur ${escapeHtml(secteur)}${industrie ? ` (${escapeHtml(industrie)})` : ''}` : ''}.`);
-  if(prix) parts.push(`Le titre se traite actuellement à ${escapeHtml(String(prix))} ${escapeHtml(c.currency)}.`);
-  if(peg !== null){
-    const good = pegTier === 'tresbon' || pegTier === 'bon';
-    if(peg <= 0) parts.push(`Son PEG n'est pas significatif (bénéfice ou croissance estimée négatifs) : la croissance ne justifie pas le prix.`);
-    else parts.push(`Avec un PEG de ${peg.toFixed(2)}, il se paie à ${good ? 'un prix raisonnable' : 'un prix élevé'} par rapport à sa croissance.`);
-  }
-  if(ecartIntr !== null){
-    if(ecartIntr < -0.05) parts.push(`Il semble sous-évalué de ${Math.abs(ecartIntr).toFixed(1)}% par rapport à ta valeur intrinsèque.`);
-    else if(ecartIntr > 0.05) parts.push(`Il semble surévalué : le cours devrait baisser de ${ecartIntr.toFixed(1)}% pour rejoindre ta valeur intrinsèque.`);
-  }
-  if(moatNote !== null) parts.push(`La note MOAT de ${moatNote}/10 reflète ${moatNote >= 7 ? 'un avantage concurrentiel solide' : 'un avantage concurrentiel à surveiller'}.`);
-  if(buffett.checked > 0) parts.push(`La checklist Buffett valide ${buffett.checked}/${buffett.total} critères.`);
-  if(wsMoy !== null) parts.push(`Les analystes de Wall Street anticipent en moyenne ${wsFmtPct(wsMoy).replace(' %', '%')} sur 12 mois.`);
-  const reco = wsRecoValue(c);
-  if(reco !== null) parts.push(`Leur recommandation moyenne est « ${WS_RECO[wsRecoIndex(reco)].label} » (${fmtNum(reco, 1)}/5).`);
-  if(conviction) parts.push(`Ta conviction personnelle est actuellement de ${String(conviction).replace('.', ',')}/5.`);
-  if(parts.length <= 1) parts.push(`Complète les sections ci-dessus pour générer une synthèse plus riche.`);
-  return parts.join(' ');
 }
 function buildKeyHighlights(c){
   const items = [
@@ -9838,7 +9794,6 @@ function buildInsightsSection(c){
     return `<div class="radar-legend-row" data-tooltip="${axisTooltip(a).replace(/"/g, '&quot;')}"><span class="radar-legend-dot" style="background:${color}"></span><span class="radar-legend-name">${a.label}</span><span class="radar-legend-value" style="color:${color}">${label}</span></div>`;
   }).join('') + reliab + `</div>`;
   const targetCardHtml = buildTargetPriceCard(c);
-  const synthesis = buildSynthesisText(c);
 
   const riskHtml = buildRiskCard(c);
   const valLineHtml = buildValuationLine(c);
@@ -9863,10 +9818,6 @@ function buildInsightsSection(c){
       ${scoreHistoryBox(c)}
       ${valLineHtml ? `<div class="synthesis-box"><div class="insight-card-title">Fourchette de valorisation</div>${valLineHtml}</div>` : ''}
       ${(() => { const hl = buildKeyHighlights(c); return hl ? `<div class="synthesis-box highlights-box">${hl}</div>` : ''; })()}
-      <div class="synthesis-box">
-        <div class="insight-card-title">Résumé rédigé</div>
-        <p>${synthesis}</p>
-      </div>
     </div>
   </div>`;
 }
@@ -12498,7 +12449,7 @@ function buildCompanyKpis(c){
     kpi('Conviction', `<div class="kpi-v" style="color:var(--star)">${conviction ? String(conviction).replace('.', ',') + '<small> / 5</small>' : '—'}</div>${starsRowHtml(conviction, 'kpi-stars')}`, conviction ? 'votre niveau de conviction' : 'À renseigner', 'var(--star)'),
     kpi('PEG', `<div class="kpi-v" style="color:${pegColor}">${fmtRatioPos(peg)}</div>`, pegTier ? TIER_LABELS[pegTier] : 'Pas assez de données', pegTier ? pegColor : null),
     kpi('PE', `<div class="kpi-v">${pe === null ? '—' : (pe <= 0 ? 'n.s.' : fmtNum(pe, 1))}</div>`, peSub, 'var(--blue)'),
-    kpi('Checklist Buffett', `<div class="kpi-v" style="color:${buffColor}">${buff.checked}<small> / ${buff.total}</small></div>`, buffTier ? `critères validés · ${TIER_LABELS[buffTier]}` : 'critères validés', buffTier ? buffColor : null),
+    kpi(picto('buffett', 22) + 'Checklist Buffett', `<div class="kpi-v" style="color:${buffColor}">${buff.checked}<small> / ${buff.total}</small></div>`, buffTier ? `critères validés · ${TIER_LABELS[buffTier]}` : 'critères validés', buffTier ? buffColor : null),
     kpi('Prix actuel', `<div class="kpi-v">${val.prixActuel ? escapeHtml(String(val.prixActuel)) + '<small> ' + devise + '</small>' : '—'}</div>`, priceSub, priceColor),
   ].join('');
 }function refreshCompanySummary(){
@@ -12606,6 +12557,20 @@ function fieldInput(sectionKey, field, value){
   return `<input type="text" data-section="${sectionKey}" data-field="${field.key}" data-type="text" value="${escapeHtml(v)}">`;
 }
 
+// ---------- Petits dessins (2026-12-28, demande de l'auteur) : ours et taureau (Bear / Bull case), portrait dessiné pour la checklist de Buffett. SVG en ligne, donc nets partout, images téléchargées comprises.
+const PICTO = {
+  bear:`<circle cx="6.2" cy="6.4" r="3.4" fill="#8a4b32"/><circle cx="17.8" cy="6.4" r="3.4" fill="#8a4b32"/><circle cx="6.2" cy="6.4" r="1.6" fill="#d99a7c"/><circle cx="17.8" cy="6.4" r="1.6" fill="#d99a7c"/><ellipse cx="12" cy="13" rx="8.6" ry="8.2" fill="#a65f40"/><ellipse cx="12" cy="16.6" rx="4.3" ry="3.5" fill="#efc9b2"/><ellipse cx="12" cy="14.9" rx="1.7" ry="1.2" fill="#2b1a14"/><path d="M12 16v1.3M10 18.2c1.2.9 2.8.9 4 0" fill="none" stroke="#2b1a14" stroke-width=".9" stroke-linecap="round"/><circle cx="8.6" cy="11.4" r="1.15" fill="#2b1a14"/><circle cx="15.4" cy="11.4" r="1.15" fill="#2b1a14"/>`,
+  bull:`<path d="M7.4 9.2C3.6 9.4 1.2 6.7 1.8 2.6c1.5 2.6 3.5 3.5 7 3.6zM16.6 9.2c3.8.2 6.2-2.5 5.6-6.6-1.5 2.6-3.5 3.5-7 3.6z" fill="#d9b36c" stroke="#7d5a26" stroke-width=".8" stroke-linejoin="round"/><path d="M6.4 9.6 2.6 11.6c.9 1.6 2.7 2 4.4 1.3zM17.6 9.6l3.8 2c-.9 1.6-2.7 2-4.4 1.3z" fill="#7a4a2a"/><path d="M12 4.6c3.8 0 6 2.2 6 5.8 0 3.4-1.5 5-1.7 7.4-.2 2.6-2 4-4.3 4s-4.1-1.4-4.3-4C7.500 15.400 6 13.800 6 10.400c0-3.600 2.200-5.800 6-5.800z" fill="#96602f"/><path d="M12 4.600c1.700 0 3 .5 4 1.300-1.200 1.500-2.400 2.100-4 2.100s-2.800-.6-4-2.100c1-.8 2.300-1.300 4-1.300z" fill="#6b3f1f"/><ellipse cx="12" cy="18.100" rx="4.200" ry="3.200" fill="#f0cfae"/><ellipse cx="10.300" cy="17.600" rx=".8" ry="1" fill="#2b1a14"/><ellipse cx="13.700" cy="17.600" rx=".8" ry="1" fill="#2b1a14"/><path d="M10.600 19.400c0 2.600 2.800 2.600 2.800 0" fill="none" stroke="#f2c230" stroke-width="1.100" stroke-linecap="round"/><circle cx="8.900" cy="11.700" r="1.100" fill="#2b1a14"/><circle cx="15.100" cy="11.700" r="1.100" fill="#2b1a14"/>`,
+  buffett:`<path d="M2.600 24c.4-3.500 3.500-5 9.400-5s9 1.500 9.400 5z" fill="#24407c"/><path d="M9.300 18.500h5.400L12 23.200z" fill="#fff"/><path d="M11.200 19.600h1.600l.9 4.400h-3.400z" fill="#c8453b"/><ellipse cx="12" cy="11.600" rx="6.700" ry="7.700" fill="#f3c9a8"/><path d="M5 12.200C3.400 6.200 6.300 1.900 12.200 1.900c5.700 0 8.400 4.300 6.800 10.300-.5-2.500-1.100-4.100-2.200-5.200-3.200.9-6.300.6-8.800-.6C6.500 7.700 5.600 9.500 5 12.200z" fill="#e9edf3"/><path d="M7.200 9.700c.9-.7 2-.8 3-.3M13.800 9.400c1-.5 2.100-.4 3 .3" fill="none" stroke="#c3cad6" stroke-width="1" stroke-linecap="round"/><rect x="6.600" y="10.500" width="4.500" height="3.400" rx="1.300" fill="#fff" fill-opacity=".55" stroke="#3a3f4a" stroke-width=".9"/><rect x="12.900" y="10.500" width="4.500" height="3.400" rx="1.300" fill="#fff" fill-opacity=".55" stroke="#3a3f4a" stroke-width=".9"/><path d="M11.100 11.900h1.800" stroke="#3a3f4a" stroke-width=".9"/><circle cx="8.900" cy="12.200" r=".75" fill="#2b2f38"/><circle cx="15.100" cy="12.200" r=".75" fill="#2b2f38"/><path d="M11.300 15h1.400M9.300 16.300c1.700 1.500 3.700 1.500 5.400 0" fill="none" stroke="#a9694a" stroke-width=".9" stroke-linecap="round"/>`
+};
+function picto(k, size){ return `<svg class="picto" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${PICTO[k]}</svg>`; }
+// Icône du titre des cartes d'Accueil et de Mon espace, d'après leur titre (spaceCard)
+const CARD_ICONS = {
+  'Mon portefeuille':'portfolio', 'À faire':'check2', 'À acheter':'cart', 'Ma liste de suivi':'eye', 'Agenda':'cal', 'Toutes vos analyses':'method', 'Recommandations':'bulb', 'Classement par score':'cup',
+  'Cours vs valeur intrinsèque':'score', 'Cours vs prix cible':'score', 'Rendement du dividende':'coins', 'Répartition par secteur':'portfolio', 'Répartition par pays':'globe', 'Vos idées par décision':'decide',
+  'Peur et avidité : actions américaines':'gauge', 'VIX, l\'indice de la peur':'pulse', 'Carte du marché':'grid', 'Actualités':'news', 'Agenda économique':'cal'
+};
+
 // ---------- Page d'accueil ----------
 function svgIcon(paths, size){
   const s = size || 22;
@@ -12623,6 +12588,18 @@ const HOME_ICONS = {
   image: `<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>`,
   lock: `<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`,
   portfolio: `<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>`,
+  check2: `<path d="M9 6h12M9 12h12M9 18h12M3 6l1.200 1.200L6.500 5M3 12l1.200 1.200L6.500 11M3 18l1.200 1.200L6.500 17"/>`,
+  cart: `<circle cx="9" cy="20" r="1.400"/><circle cx="18" cy="20" r="1.400"/><path d="M2 3h3l2.600 12.200h11L21 7H6"/>`,
+  eye: `<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>`,
+  cal: `<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>`,
+  bulb: `<path d="M9 18h6M10 21.500h4"/><path d="M12 2.500a6.500 6.500 0 0 0-4 11.600c.7.600 1 1.200 1 1.900h6c0-.7.3-1.300 1-1.900a6.500 6.500 0 0 0-4-11.600z"/>`,
+  cup: `<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.500A3.500 3.500 0 0 0 7.500 11M17 6h3v1.500a3.500 3.500 0 0 1-3.500 3.500"/>`,
+  coins: `<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.700 2.700 3 6 3M3 12v5c0 1.700 2.700 3 6 3"/><ellipse cx="16" cy="14" rx="5.500" ry="2.700"/><path d="M10.500 14v4.500c0 1.500 2.500 2.700 5.500 2.700s5.500-1.200 5.500-2.700V14"/>`,
+  globe: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>`,
+  gauge: `<path d="M3 18a9 9 0 1 1 18 0"/><path d="M12 18l4-6"/>`,
+  pulse: `<path d="M2 12h4l3-8 5 16 3-8h5"/>`,
+  grid: `<rect x="3" y="3" width="10" height="11" rx="1"/><rect x="16" y="3" width="5" height="6" rx="1"/><rect x="16" y="12" width="5" height="9" rx="1"/><rect x="3" y="17" width="10" height="4" rx="1"/>`,
+  news: `<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h10M7 16h10"/>`,
   compare: `<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><line x1="6.5" y1="14" x2="6.5" y2="17"/><line x1="17.5" y1="9" x2="17.5" y2="17"/>`,
 };
 
@@ -12875,7 +12852,7 @@ function spaceMoreBtn(key, total){
   return `<div class="sp-more"><button type="button" class="btn btn-outline btn-sm" data-sp-more="${key}">${spaceMore[key] ? 'Voir moins' : `Voir plus (${total - SPACE_LIST_MAX} de plus)`}</button></div>`;
 }
 function spaceCard(cls, title, sub, body){
-  return `<section class="scard ${cls}"><div class="scard-h"><div class="scard-t">${title}</div>${sub ? `<div class="scard-s">${sub}</div>` : ''}</div>${body}</section>`;
+  return `<section class="scard ${cls}"><div class="scard-h"><div class="scard-t">${CARD_ICONS[title] ? `<span class="card-ico" aria-hidden="true">${svgIcon(HOME_ICONS[CARD_ICONS[title]], 17)}</span>` : ''}${title}</div>${sub ? `<div class="scard-s">${sub}</div>` : ''}</div>${body}</section>`;
 }
 function buildDonut(items){
   const total = items.reduce((s, i) => s + i.value, 0);
@@ -14451,7 +14428,7 @@ const LEARN_RULE_TEXT = {
   endettement: `Peut-elle rembourser sa dette sans effort ? Se coche tout seul quand le ratio dette nette / FCF est bon ou très bon.`,
   margeSecurite: `Le prix est-il nettement sous la valeur estimée ? Se coche tout seul dès que le cours est sous la valeur intrinsèque, et reste décoché s'il est au-dessus. À vous de juger si l'écart est assez grand pour être une vraie marge.`,
   pegRaisonnable: `Paie-t-on un prix raisonnable pour la croissance ? Se coche tout seul quand le PEG est bon ou très bon.`,
-  durable: `L'entreprise a-t-elle de quoi traverser 10 ans ? Se coche tout seul quand sa solidité (dette, trésorerie, risque de faillite, taille) atteint au moins 60 sur 100 et que son chiffre d'affaires progresse, sur les 5 dernières années comme sur les 3 prochaines.`,
+  durable: `L'entreprise peut-elle encaisser une crise ? Se coche tout seul quand sa note de solidité (dette, trésorerie, risque de faillite, taille) atteint au moins 60 sur 100. Plus large que « Endettement maîtrisé », qui ne regarde que la dette face au cash.`,
 };
 
 const LEARN_CHAPTERS = [
@@ -15530,7 +15507,7 @@ const LV_LAYOUT = {
   financier:[['Résultats et croissance','bars',['chiffreAffaires','beneficeNet','croissanceCA','croissanceBenef'],'hero'], ['Rentabilité','target',['margeBrute','margeNette','margeFcf','roe','roic','roa'],'bars half'], ['Solidité','shield',['conversionFcf','detteActif','detteTotalActif','tresorerieDette','scoreSolvabilite','probaFaillite'],'bars half'], ['Cash et investissements','coin',['fcf','capex','capexRatio'],'facts half'], ['Bilan','size',['totalActif','tresorerie','detteTotal','detteNette'],'facts half'], ['Compte de résultat','flow',['profitBrut','operatingIncome','impotsResultat','chargesVentes'],'hero'], ['Du chiffre d\'affaires au bénéfice','flow',['sankeyVisuel']], ['Origine du chiffre d\'affaires','pie',['revenuSource','revenuPays']], ['Actionnariat','people',['nbActions']], ['Évolution dans le temps','trend',['reportHistory']]],
   croissance:[['Perspectives chiffrées','trend',['croissanceAttendueCA','croissanceAttendueBenef'],'hero'], ['Marché et concurrence','work',['marcheEnCroissance','partMarche','concurrents','diversificationSecteur','innovationTech'],'story'], ['Catalyseurs et risques','flow',['catalyseurs','risque']]],
   valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps'],'hero'], ['Valeur estimée','target',['bearCase','valeurIntrinseque','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales'],'bars'], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel'],'facts'], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort'],'facts half'], ['Conclusion','check',['conclusionValorisation'],'story half'], ['Graphique du cours','trend',['graphique']]],
-  personnelle:[['Décision','target',['conviction','decision','prixAchatCible']], ['Thèse d\'investissement','work',['these']], ['Forces et faiblesses','shield',['pointsForts','pointsFaibles']], ['Checklist Buffett','check',['regleBuffett']]]
+  personnelle:[['Décision','target',['conviction','decision','prixAchatCible']], ['Thèse d\'investissement','work',['these']], ['Forces et faiblesses','shield',['pointsForts','pointsFaibles']], ['Checklist Buffett','buffett',['regleBuffett']]]
 };
 // Répètent une information déjà visible : ticker (en-tête), taille (se lit dans le Market Cap) ; le PE est déjà dans le graphique des PE, le compte de résultat dans son schéma (voir lvRepeats)
 const LV_SKIP = ['ticker', 'tailleCapi'];
@@ -15543,7 +15520,7 @@ function lvRepeats(body, key){
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9a3 3 0 0 0-2.8-1.5c-3.8 0-3.8 4.5 0 4.5s3.8 4.5 0 4.5A3 3 0 0 1 9.2 15M12 5.5v2M12 16.5v2"/>', bars:'<rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/>',
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', flow:'<path d="M3 6h5c5 0 4 6 9 6h4M3 18h5c5 0 4-6 9-6M18 9l3 3-3 3"/>', pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>', people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>', trend:'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>', check:'<path d="M9 6h12M9 12h12M9 18h12M3 6l1.2 1.2L6.5 5M3 12l1.2 1.2L6.5 11M3 18l1.2 1.2L6.5 17"/>'
 };
-function lvIcon(k){ return `<span class="lv-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LV_ICONS[k] || LV_ICONS.id}</svg></span>`; }
+function lvIcon(k){ if(PICTO[k]) return `<span class="lv-ico lv-pic" aria-hidden="true">${picto(k, 34)}</span>`; return `<span class="lv-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LV_ICONS[k] || LV_ICONS.id}</svg></span>`; }
 function lvPanels(body, key){
   const kids = Array.from(body.children).filter(ch => !ch.classList.contains('add-field-btn')), used = new Set();
   const add = (title, icon, els, form) => {
@@ -15938,8 +15915,8 @@ const CONTACT_FORM_HTML = `<form id="contactForm" class="contact-form" novalidat
 
 // ---------- Informations légales : confidentialité, conditions, mentions légales ----------
 // Textes rédigés comme base de travail, à faire relire avant une ouverture large au public. Pas de `${` ni de guillemet oblique dans les textes.
-const LEGAL_VERSION = '2026-12-26';
-const LEGAL_DATE_TXT = '26 décembre 2026';
+const LEGAL_VERSION = '2026-12-28';
+const LEGAL_DATE_TXT = '28 décembre 2026';
 // Le nom de l'éditeur n'apparaît plus dans les textes (demande de l'auteur, 2026-10-04) : éditeur anonyme, voir « Éditeur du site » des mentions légales.
 const LEGAL_CONTACT = `<a href="mailto:the.analytics.app@gmail.com">the.analytics.app@gmail.com</a>`;
 const LEGAL_TABS = [
@@ -15972,7 +15949,6 @@ const LEGAL_CONTENT = {
       `<strong>Wikidata, Wikimedia et le service d'icônes de Google</strong> (recherche d'entreprises et logos) : Wikidata reçoit le texte que vous tapez dans la barre de recherche (nom ou ticker) pour proposer des entreprises, et le nom de l'entreprise analysée pour retrouver son logo. Les logos sont ensuite chargés directement depuis Wikimedia ou Google à chaque affichage : ces services reçoivent alors votre adresse IP et l'adresse du logo demandé.`,
       `<strong>Twelve Data</strong> (prix actuels en dollars, cours des indices) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
       `<strong>TradingView</strong> (indices, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
-      `<strong>Alternative.me</strong> (indice de peur et d'avidité des cryptomonnaies, sur l'accueil) : seulement si vous affichez les marchés. Reçoit alors votre adresse IP, jamais vos analyses.`,
       `<strong>Resend</strong> (Resend, Inc., États-Unis, envoi depuis des serveurs situés en Europe) : sert à envoyer les e-mails de l'application (confirmation de compte, réinitialisation du mot de passe). Reçoit votre adresse e-mail et le contenu du message.`,
       `<strong>Web3Forms</strong> (formulaire « Nous contacter ») : reçoit votre nom (si indiqué), votre adresse e-mail et le contenu de votre message, uniquement si vous utilisez ce formulaire, pour nous transmettre votre message par e-mail.`,
     ]),
@@ -16075,102 +16051,8 @@ function renderLegalView(){
   if(contactForm) contactForm.addEventListener('submit', submitContactForm);
 }
 
-// ---------- Visite guidée du premier lancement ----------
-// Affichée une seule fois (state.settings.tourDone, propre à l'appareil) ; les utilisateurs qui ont déjà des analyses ne la voient pas
-// automatiquement. Relançable par tout élément [data-start-tour] (plus aucun bouton ne le propose : retiré des Préférences le 2026-10-04). Sur mobile, le menu latéral est ouvert le temps des étapes marquées `inSidebar` (les seules dont la cible vit dans la barre latérale).
-const TOUR_STEPS = [
-  { sel:null, title:'Bienvenue sur The Analytics', text:"Une visite rapide, 30 secondes : voici où trouver l'essentiel. Vous pouvez la passer et la relancer plus tard depuis Mon espace, Préférences." },
-  { sel:'#globalSearchBtn', title:'Créez votre première analyse', text:"Commencez ici : tapez le nom d'une entreprise ou son ticker, puis remplissez sa fiche, section par section. Les ratios se calculent et se colorent tout seuls." },
-  { sel:'#navSpace', title:'Mon espace et Portefeuille', text:"L'accueil vous montre ce qu'il y a à faire aujourd'hui, Mon espace rassemble toutes vos analyses. Le Portefeuille, juste à côté, suit vos vrais investissements, et le Calendrier montre les dates des prochains rapports." },
-  { sel:'#navLearn', title:'Apprentissage', text:"Débutant ? Cette section explique chaque indicateur avec des exemples et un quiz. Vous n'avez rien à savoir avant de commencer." },
-  // #accountBtn vit désormais dans la barre du haut, toujours visible (2026-09-29) : pas besoin d'ouvrir le tiroir mobile pour cette étape.
-  { sel:'#accountBtn', title:'Un compte, si vous le souhaitez', text:"Sans compte, tout reste sur cet appareil. Avec un compte gratuit, vos analyses vous suivent sur tous vos appareils." },
-];
-const tour = { i:0, active:false, timer:null };
-function tourMobile(){ return window.innerWidth < 900; }
-function startTour(){
-  if(tour.active) return;
-  tour.i = 0; tour.active = true;
-  const layer = document.createElement('div');
-  layer.className = 'tour-layer'; layer.id = 'tourLayer';
-  layer.innerHTML = `<div class="tour-hi" id="tourHi"></div>
-    <div class="tour-pop" id="tourPop" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
-      <div class="tour-count" id="tourCount"></div>
-      <h3 id="tourTitle"></h3>
-      <p id="tourText"></p>
-      <div class="tour-ex" id="tourExRow"><span>Pressé ? Voyez d'abord à quoi ressemble une analyse complète.</span><button type="button" class="btn btn-outline btn-sm" data-example>Voir une analyse d'exemple</button></div>
-      <div class="tour-actions"><button type="button" class="link-btn" id="tourSkip">Passer la visite</button><span class="tour-btns"><button type="button" class="btn btn-outline btn-sm" id="tourPrev">Précédent</button><button type="button" class="btn btn-primary btn-sm" id="tourNext">Suivant</button></span></div>
-    </div>`;
-  document.body.appendChild(layer);
-  document.getElementById('tourSkip').addEventListener('click', () => endTour());
-  document.getElementById('tourPrev').addEventListener('click', () => { if(tour.i > 0){ tour.i--; showTourStep(); } });
-  document.getElementById('tourNext').addEventListener('click', () => { if(tour.i < TOUR_STEPS.length - 1){ tour.i++; showTourStep(); } else endTour(); });
-  showTourStep();
-}
-function showTourStep(){
-  clearTimeout(tour.timer);
-  const step = TOUR_STEPS[tour.i];
-  document.getElementById('tourCount').textContent = (tour.i + 1) + ' / ' + TOUR_STEPS.length;
-  document.getElementById('tourTitle').textContent = step.title;
-  document.getElementById('tourText').textContent = step.text;
-  document.getElementById('tourPrev').style.visibility = tour.i === 0 ? 'hidden' : 'visible';
-  document.getElementById('tourExRow').style.display = tour.i === 0 ? '' : 'none';
-  document.getElementById('tourNext').textContent = tour.i === 0 ? 'Commencer' : (tour.i === TOUR_STEPS.length - 1 ? 'Terminer' : 'Suivant');
-  if(tourMobile()) document.body.classList.toggle('menu-open', !!step.inSidebar);
-  // sur mobile le menu glisse pendant ~0,3 s : on mesure une fois qu'il est en place
-  tour.timer = setTimeout(placeTour, tourMobile() ? 340 : 30);
-  document.getElementById('tourNext').focus();
-}
-function placeTour(){
-  if(!tour.active) return;
-  const step = TOUR_STEPS[tour.i];
-  const hi = document.getElementById('tourHi'), pop = document.getElementById('tourPop');
-  if(!hi || !pop) return;
-  const el = step.sel ? document.querySelector(step.sel) : null;
-  pop.className = 'tour-pop';
-  pop.style.left = pop.style.top = pop.style.right = pop.style.bottom = '';
-  if(!el){
-    hi.style.display = 'none';
-    pop.classList.add('center');
-    document.getElementById('tourLayer').classList.add('dim');
-    return;
-  }
-  document.getElementById('tourLayer').classList.remove('dim');
-  el.scrollIntoView({ block:'nearest' });
-  const r = el.getBoundingClientRect();
-  hi.style.display = 'block';
-  hi.style.left = (r.left - 6) + 'px'; hi.style.top = (r.top - 6) + 'px';
-  hi.style.width = (r.width + 12) + 'px'; hi.style.height = (r.height + 12) + 'px';
-  if(tourMobile()){
-    pop.classList.add('mob');
-    if(r.top > window.innerHeight / 2) pop.style.top = '12px'; else pop.style.bottom = '12px';
-  }else{
-    const pw = pop.offsetWidth, ph = pop.offsetHeight;
-    pop.style.left = Math.min(r.right + 20, window.innerWidth - pw - 16) + 'px';
-    pop.style.top = Math.max(16, Math.min(r.top + r.height / 2 - ph / 2, window.innerHeight - ph - 16)) + 'px';
-  }
-}
-function endTour(){
-  clearTimeout(tour.timer);
-  tour.active = false;
-  const layer = document.getElementById('tourLayer');
-  if(layer) layer.remove();
-  closeMenu();
-  state.settings.tourDone = true;
-  saveState();
-}
-function initTour(){
-  // « Voir une analyse d'exemple » : un seul écouteur pour tous les boutons (accueil, première étape de la visite, barre de gauche vide)
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-example]'); if(!b) return; if(tour.active) endTour(); closeMenu(); openExampleAnalysis(); });  document.addEventListener('click', e => { if(e.target.closest && e.target.closest('[data-start-tour]')){ closeAuth(); startTour(); } });
-  document.addEventListener('keydown', e => {
-    if(!tour.active) return;
-    if(e.key === 'Escape') endTour();
-    else if(e.key === 'ArrowRight' || e.key === 'Enter'){ if(e.target.id !== 'tourSkip' && e.target.id !== 'tourPrev'){ e.preventDefault(); document.getElementById('tourNext').click(); } }
-    else if(e.key === 'ArrowLeft') document.getElementById('tourPrev').click();
-  });
-  window.addEventListener('resize', () => { if(tour.active) placeTour(); });
-  if(!state.settings.tourDone && currentView === 'home' && !/access_token=|error_code=/.test(location.hash)) setTimeout(() => { if(!state.settings.tourDone && !tour.active) startTour(); }, 900);
-}
+// « Voir une analyse d'exemple » : un seul écouteur pour tous les boutons. (La visite guidée du premier lancement a été supprimée le 2026-12-28, demande de l'auteur.)
+document.addEventListener('click', e => { if(!(e.target.closest && e.target.closest('[data-example]'))) return; closeMenu(); openExampleAnalysis(); });
 
 // ---------- Apprentissage : affichage ----------
 let learnChapterId = 'bases';
@@ -16444,7 +16326,7 @@ function watchRows(decisions){
 // ---------- Les marchés (modules TradingView, 2026-12-24) ----------
 // Chargés SEULEMENT après accord (choix propre à l'appareil, modifiable dans le menu du profil), car TradingView reçoit alors l'adresse IP.
 // Le script de TradingView n'est jamais exécuté dans la page (elle contient la session et les clés) : chaque module est un cadre isolé qui pointe vers son site.
-// Clé « -2 » : l'accord couvre aussi Alternative.me (build 389), donc un ancien « oui » est redemandé une fois ; un ancien refus reste un refus.
+// Clé « -2 » : introduite quand l'accord couvrait aussi Alternative.me (builds 389 à 406, retiré depuis) ; gardée pour ne pas redemander l'accord.
 const MARKETS_KEY = 'analytics-markets-2';
 function marketsPref(){ try{ const v = localStorage.getItem(MARKETS_KEY) || (localStorage.getItem('analytics-markets') === 'off' ? 'off' : ''); return v === 'on' || v === 'off' ? v : ''; }catch(e){ return ''; } }
 function setMarkets(v){ try{ localStorage.setItem(MARKETS_KEY, v); }catch(e){} if(currentView === 'home') renderHomeView(); }
@@ -16458,7 +16340,7 @@ function tvFrame(name, cfg, title, h){
 function marketTapeHtml(){
   const pref = marketsPref();
   if(pref === 'off') return '';
-  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, humeur des investisseurs, actualités et agenda économique viennent de TradingView et d'Alternative.me, qui reçoivent alors votre adresse IP. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
+  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, humeur des investisseurs, actualités et agenda économique viennent de TradingView, qui reçoit alors votre adresse IP. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
   if(navigator.onLine === false) return `<div class="mk-ask"><p>Hors connexion : les marchés s'afficheront dès le retour du réseau.</p></div>`;
   const symbols = [['FOREXCOM:SPXUSD', 'S&P 500'], ['FOREXCOM:NSXUSD', 'Nasdaq 100'], ['EURONEXT:PX1', 'CAC 40'], ['FX_IDC:EURUSD', 'EUR/USD'], ['OANDA:XAUUSD', LANG === 'en' ? 'Gold' : 'Or'], ['BITSTAMP:BTCUSD', 'Bitcoin']].map(s => ({ proName:s[0], title:s[1] }));
   return `<div class="mk-tape">${tvFrame('ticker-tape', { symbols, showSymbolLogo:true, displayMode:'compact' }, 'Indices et devises', 74)}</div>`;
@@ -16468,7 +16350,7 @@ function marketMoreHtml(){
   const chips = `<div class="pf-chips">${HEAT_SOURCES.map(s => `<button type="button" class="lr-chip${s[0] === heatSource ? ' on' : ''}" data-heat="${s[0]}">${escapeHtml(s[1])}</button>`).join('')}</div>`;
   return `<h2 class="mk-title">Les marchés</h2><div class="sgrid">
     ${spaceCard('s7', 'Peur et avidité : actions américaines', "Calculé par l'application", `<div id="moodStock"></div>`)}
-    ${spaceCard('s5', 'Peur et avidité : crypto', 'Indice Alternative.me', `<div id="moodCrypto"></div>`)}
+    ${spaceCard('s5', 'VIX, l\'indice de la peur', 'Sur un an', vixHtml())}
     ${spaceCard('s12', 'Carte du marché', chips, `<div id="heatBox">${heatHtml()}</div><div class="s-note">Taille du carré : poids de l'entreprise. Couleur : variation de la dernière séance.</div>`)}
     ${spaceCard('s6', 'Actualités', 'En anglais', tvFrame('timeline', { feedMode:'all_symbols', displayMode:'compact', locale:'en' }, 'Actualités des marchés', 460))}
     ${spaceCard('s6', 'Agenda économique', 'États-Unis, zone euro, France', tvFrame('events', { importanceFilter:'0,1', countryFilter:'us,eu,fr' }, 'Agenda économique', 460))}
@@ -16476,8 +16358,7 @@ function marketMoreHtml(){
 }
 // ---------- Peur et avidité (2026-12-24) ----------
 // Actions : l'indice de CNN n'est pas réutilisable (accès refusé), l'application calcule donc LE SIEN avec 5 fonds cotés (Twelve Data, 5 crédits, au plus toutes
-// les 4 h). Chaque signal est noté de 0 à 100 selon son rang parmi ses 250 dernières séances ; l'indice est leur moyenne. Crypto : indice public d'Alternative.me,
-// source à citer à côté du chiffre (leur condition). Cache propre à l'appareil, jamais synchronisé.
+// les 4 h). Chaque signal est noté de 0 à 100 selon son rang parmi ses 250 dernières séances ; l'indice est leur moyenne. Cache propre à l'appareil, jamais synchronisé.
 const MOOD_KEY = 'analytics-mood', MOOD_TTL = 4 * 60 * 60 * 1000, MOOD_RETRY = 20 * 60 * 1000;
 const MOOD_ETF = ['SPY', 'RSP', 'TLT', 'HYG', 'LQD'];
 const MOOD_SIGNALS = [
@@ -16536,11 +16417,6 @@ async function moodFetchStock(){
   if(!out) throw new Error('mood');
   return out;
 }
-async function moodFetchCrypto(){
-  const j = await (await fetch('https://api.alternative.me/fng/?limit=31')).json(), v = i => { const n = Number(j.data[i] && j.data[i].value); return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
-  if(v(0) === null) throw new Error('mood');
-  return { now:v(0), week:v(7), month:v(30), day:new Date(Number(j.data[0].timestamp) * 1000).toLocaleDateString('sv-SE') };
-}
 function moodGauge(x){
   const pt = (s, r) => { const a = Math.PI * (1 - s / 100); return [100 + r * Math.cos(a), 100 - r * Math.sin(a)]; };
   const arcs = [[0, 25], [25, 45], [45, 55], [55, 75], [75, 100]].map(([a, b], i) => { const p = pt(a + 0.7, 82), q = pt(b - 0.7, 82); return `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} A82 82 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}" fill="none" stroke="${MOOD_COLORS[i]}" stroke-width="15" opacity="${moodColor(x.now) === MOOD_COLORS[i] ? 1 : .35}"/>`; }).join('');
@@ -16548,14 +16424,13 @@ function moodGauge(x){
   return `<div class="mood"><div class="mood-g"><svg viewBox="0 0 200 110" aria-hidden="true">${arcs}<line x1="100" y1="100" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="currentColor"/></svg><div class="mood-n">${Math.round(x.now)}<small>/100</small></div><div class="mood-l"><i style="background:${moodColor(x.now)}"></i>${moodLabel(x.now)}</div></div><div class="mood-past">${past('Il y a une semaine', x.week)}${past('Il y a un mois', x.month)}</div></div>`;
 }
 function paintMood(){
-  const a = document.getElementById('moodStock'), b = document.getElementById('moodCrypto'), m = moodGet();
+  const a = document.getElementById('moodStock'), m = moodGet();
   const wait = k => `<div class="s-empty">${m[k + 'Err'] ? 'Indice momentanément indisponible. Nouvel essai automatique un peu plus tard.' : 'Calcul en cours…'}</div>`;
   if(a){
     const x = m.stock;
     a.innerHTML = x ? moodGauge(x) + `<div class="mood-parts">${MOOD_SIGNALS.map((s, i) => `<div data-tooltip="${escapeHtml(s[1])}"><span>${s[0]}</span><div class="mood-bar"><i style="width:${Math.round(x.parts[i])}%;background:${moodColor(x.parts[i])}"></i></div><b>${Math.round(x.parts[i])}</b></div>`).join('')}</div><div class="s-note">Moyenne de six signaux comparés à l'année écoulée (séance du ${formatDateFr(x.day)}). Ce n'est pas l'indice de CNN. Une peur extrême n'annonce pas un rebond : c'est un repère d'ambiance, pas un signal d'achat.</div>`
       : (state.settings.twelveDataApiKey ? wait('stock') : `<div class="s-empty">Cet indice se calcule avec votre clé Twelve Data gratuite, la même que pour les cours automatiques.<br><button type="button" class="btn btn-outline btn-sm" style="margin-top:12px" data-open-price-guide="usd">Ajouter ma clé</button></div>`);
   }
-  if(b) b.innerHTML = m.crypto ? moodGauge(m.crypto) + `<div class="s-note">Source : <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a>, surtout fondé sur le Bitcoin. Mis à jour une fois par jour.</div>` : wait('crypto');
 }
 async function ensureMood(){
   if(marketsPref() !== 'on' || !document.getElementById('moodStock')) return;
@@ -16568,8 +16443,13 @@ async function ensureMood(){
     moodBusy[k] = false;
     paintMood();
   };
-  run('crypto', moodFetchCrypto);
   if(state.settings.twelveDataApiKey) run('stock', moodFetchStock);
+}
+// VIX (2026-12-28, demande de l'auteur, à la place de l'indice crypto) : FRED:VIXCLS est le seul symbole du VIX accepté dans les modules gratuits, c'est la clôture de la veille
+function vixHtml(){
+  const k = [['#2f9e58', 'Moins de 15', 'Calme'], ['#94a3b8', '15-20', 'Normal'], ['#f2994a', '20-30', 'Nerveux'], ['#dc4c4c', 'Plus de 30', 'Peur']];
+  return tvFrame('mini-symbol-overview', { symbol:'FRED:VIXCLS', dateRange:'12M', autosize:true, chartOnly:false, noTimeScale:false }, 'VIX', 230)
+    + `<div class="vix-k">${k.map(x => `<span style="--c:${x[0]}"><b>${x[1]}</b>${x[2]}</span>`).join('')}</div><div class="s-note">Le VIX mesure les secousses attendues sur le S&amp;P 500 pour les 30 prochains jours. Plus il est haut, plus les investisseurs sont inquiets. Valeur de clôture de la dernière séance publiée.</div>`;
 }
 function heatHtml(){ return tvFrame('stock-heatmap', { dataSource:heatSource, grouping:'sector', blockSize:'market_cap_basic', blockColor:'change', hasTopBar:false, isZoomEnabled:false, hasSymbolTooltip:true, isMonoSize:false }, 'Carte du marché', window.innerWidth < 760 ? 360 : 460); }
 document.addEventListener('click', e => {
@@ -16605,7 +16485,6 @@ function todoItems(){
   return items;
 }
 function buildTodoCard(items){
-  if(!items.length) return spaceCard('s7', 'À faire', '', `<div class="s-empty s-empty-ok"><strong>Tout est à jour.</strong> <span>Vos alertes, vos rapports à mettre à jour, vos objectifs de prix atteints et vos thèses à relire s'afficheront ici.</span></div>`);
   const shown = spaceMore.todo ? items : items.slice(0, SPACE_LIST_MAX);
   return spaceCard('s7', 'À faire', `${items.length} point${items.length > 1 ? 's' : ''}`, `<div class="tg-list">${shown.map(x => x.html).join('')}</div>${spaceMoreBtn('todo', items.length)}`);
 }
@@ -16665,7 +16544,7 @@ function renderHomeDash(){
     nV ? ['revisit', `${nV} thèse${nV > 1 ? 's' : ''} à relire`] : null,
   ].filter(Boolean).map(x => `<span class="day-chip td-${x[0]}">${x[1]}</span>`).join('');
   const body = cs.length
-    ? `<div class="sgrid">${buildHomePortfolioCard()}${buildTodoCard(todo)}${buildBuyCard()}${buildWatchCard()}${buildAgendaCard()}</div>`
+    ? (todo.length ? `<div class="sgrid">${buildHomePortfolioCard()}${buildTodoCard(todo)}${buildBuyCard()}${buildWatchCard()}${buildAgendaCard()}</div>` : `<div class="sgrid no-todo">${buildHomePortfolioCard()}${buildAgendaCard()}${buildBuyCard()}${buildWatchCard()}</div>`)
     : `<section class="scard onboard"><div class="scard-t">Commencez par une première entreprise</div>
         <p class="s-note">Votre portefeuille, votre liste de suivi, vos alertes et vos dates de rapport se rempliront à partir de vos analyses.</p>
         <div class="space-actions"><button class="btn btn-primary" data-new-analysis>Créer ma première analyse</button><button class="btn btn-outline" data-example>Voir une analyse d'exemple</button><button class="btn btn-outline" data-go-learn>Ouvrir la section Apprentissage</button></div></section>`;
@@ -17111,7 +16990,6 @@ async function handleShareLink(){
   const m = /^#partage=([A-Za-z0-9]{16,64})$/.exec(location.hash);
   if(!m) return;
   const token = m[1];
-  state.settings.tourDone = true;   // quelqu'un qui arrive par un lien veut lire l'analyse, pas suivre la visite guidée par-dessus
   history.replaceState(history.state, '', location.pathname + location.search);
   showToast("Ouverture de l'analyse partagée...");
   try{
@@ -17258,7 +17136,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 406;
+const APP_BUILD = 407;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -18017,7 +17895,7 @@ function buildSummaryPages(c){
     bottoms.forEach(x => { let r = 0; while(lastP[r] !== undefined && x.p - lastP[r] < 26) r++; x.row = r; lastP[r] = x.p; });
     const rows = bottoms.length ? Math.max.apply(null, bottoms.map(x => x.row)) + 1 : 0;
     const px = fr.find(x => x.k === 'px'), topH = px ? 52 : 8, rowH = 54, trackY = topH, H = topH + 10 + (rows ? 10 + rows * rowH : 4);
-    const lab = (x, top, cls) => `<div class="sx-fl ${cls}" style="left:${x.p.toFixed(1)}%;top:${top}px;--c:${x.col}"><span class="sx-fl-n">${x.label}</span><b>${plain(x.v)}</b>${x.sub ? `<em style="color:${x.subCol}">${x.sub}</em>` : ''}</div>`;
+    const lab = (x, top, cls) => `<div class="sx-fl ${cls}" style="left:${x.p.toFixed(1)}%;top:${top}px;--c:${x.col}"><span class="sx-fl-n">${x.k === 'bear' || x.k === 'bull' ? picto(x.k, 18) : ''}${x.label}</span><b>${plain(x.v)}</b>${x.sub ? `<em style="color:${x.subCol}">${x.sub}</em>` : ''}</div>`;
     const line = (x, y1, y2) => `<i class="sx-fline" style="left:${x.p.toFixed(1)}%;top:${y1}px;height:${Math.max(0, y2 - y1)}px;background:${x.col}"></i>`;
     const bear_ = fr.find(x => x.k === 'bear'), bull_ = fr.find(x => x.k === 'bull');
     const zone = (bear_ && bull_) ? `<i class="sx-zone" style="left:${bear_.p.toFixed(1)}%;width:${(bull_.p - bear_.p).toFixed(1)}%"></i>` : '';
@@ -18074,7 +17952,7 @@ function buildSummaryPages(c){
   const convBig = `<div class="sx-t sx-conv sx-conv-big"><div class="sx-tl">Conviction</div><div class="sx-stars-row">${starsRowHtml(conv5, 'sx-stars')}<b>${conv5 ? String(conv5).replace('.', LANG === 'fr' ? ',' : '.') + '<small>/5</small>' : '—'}</b></div></div>`;
   // Fiche 5 réorganisée (2026-11-27, demande de l'auteur : « optimise mieux la fiche 5 ») : conviction et prix cible sur une même ligne, le score Buffett devient le titre de sa
   // checklist (plus de case en double). La hauteur gagnée sert à dessiner la carte plus étroite, donc à grossir tout le texte.
-  const buffBox = `<div class="sx-bfbox"><div class="sx-bfh"><span>Checklist Buffett</span><b style="color:${buffTier ? buffColor : '#fff'}">${buff.checked}<small>/${buff.total}</small></b><div class="sx-segs">${segs}</div></div><div class="sx-bfl">${bfList}</div></div>`;
+  const buffBox = `<div class="sx-bfbox"><div class="sx-bfh">${picto('buffett', 34)}<span>Checklist Buffett</span><b style="color:${buffTier ? buffColor : '#fff'}">${buff.checked}<small>/${buff.total}</small></b><div class="sx-segs">${segs}</div></div><div class="sx-bfl">${bfList}</div></div>`;
   const p5 = `<div class="sx-p5-top">${convBig}${sxTile("Prix d'achat cible", target, null, tgtSub, 'sx-p5-cible')}</div>
     ${buffBox}
     <div class="sx-pm">${pmBlock('sx-plus', 'Points forts', pers.pointsForts)}${pmBlock('sx-minus', 'Points faibles', pers.pointsFaibles)}</div>
@@ -18819,7 +18697,7 @@ function renderInner(){
       }
       if(field.type === 'computed-dcf'){
         const cell = dcfCell(c, field.key);
-        html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div>
+        html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.key === 'bearCase' ? picto('bear', 22) : (field.key === 'bullCase' ? picto('bull', 22) : '')}${field.label}</div>
           <div class="field-value"><div class="value-with-ecart"><span class="computed" id="computed-${section.key}-${field.key}" data-tooltip="${cell.tip}">${escapeHtml(cell.text)}</span><span class="ecart-slot" id="ecart-${section.key}-${field.key}" data-tooltip="${cell.slotTip}">${cell.slot}</span></div></div></div>`;
         return;
       }      if(field.type === 'computed-pe-visual'){
@@ -19560,7 +19438,6 @@ initDecisionPicker();
 initSectorPicker();
 bindReadOnlyGuard();
 handleShareLink();
-initTour();
 initPieHover();
 initGotoLinks();
 initSummary();
