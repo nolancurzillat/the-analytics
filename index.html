@@ -4424,6 +4424,84 @@ body.side-wide .si-px{ display:inline; }
   .lecture .lv-panel .pie-svg{ width:104px; height:104px; flex-basis:104px; } .lecture .section-body .div-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; } .lecture .section-body .div-grid > .div-cell:not(:has(textarea, .rich-textarea)){ min-height:88px; padding:11px 8px; gap:5px; } .lecture .section-body .div-cell :is(.lv, .computed, .value-suffix){ font-size:20px; } .lecture .section-body .div-cell .lv.lv-word{ font-size:16px; }
   .lecture .section-body .ws-col .lv{ font-size:18px; } .lecture #position-card .field-row{ min-height:88px; padding:11px 8px; } .lecture #position-card .section-body :is(.lv, .computed, .value-suffix){ font-size:19px; }
 }
+/* ---------- Fiche en lecture, FORMES VARIÉES (build 406) : tuiles plus petites, bandeau de grands chiffres, lignes à jauge, liste, textes, demi-largeurs ---------- */
+.lecture [id^="sec-"] > .section-body:has(> .lv-panel){ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:34px 26px; padding:32px 34px 34px; align-items:stretch; }
+.lecture .section-body > *{ grid-column:1 / -1; }
+.lecture .section-body .lv-panel > .field-group{ font-size:18px; margin:0 0 2px; gap:11px; } .lv-ico{ width:30px; height:30px; border-radius:9px; } .lv-ico svg{ width:17px; height:17px; }
+@container (min-width:860px){ .lecture .section-body > .lv-panel.k-half:not(.lone){ grid-column:span 1; } }
+/* Tuiles : plus basses, plus d'air entre elles */
+.lecture .section-body .lv-panel{ gap:14px 18px; }
+.lecture .section-body .lv-panel > .field-row.lv-tile{ min-height:98px; padding:13px 12px; gap:5px; border-radius:12px; }
+.lecture .section-body .lv-tile > .field-label{ font-size:13.5px; }
+.lecture .section-body .lv-tile :is(.lv, .computed, .value-suffix){ font-size:25px; } .lecture .section-body .lv-tile :is(.lv.lv-word, .computed.lv-word, .country-picker-display, .cur-opt.active){ font-size:18px; }
+.lecture .section-body .lv-tile :is(.scale-badge, .ecart-text){ font-size:13.5px; }
+/* Panneaux d'une pièce (bandeau, jauges, liste, textes) : UN cadre, rien d'encadré dedans */
+.lecture .section-body .lv-panel:is(.k-hero, .k-bars, .k-facts, .k-story){ display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:0; padding:20px 26px 18px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.lecture .section-body .lv-panel:is(.k-hero, .k-bars, .k-facts, .k-story) > .field-group{ margin:0 0 10px; } .lecture .section-body .lv-panel:is(.k-hero, .k-bars, .k-facts, .k-story) > .field-group::after{ display:none; }
+.lecture .section-body .lv-panel > .field-row:is(.lv-hero, .lv-bars, .lv-facts, .lv-story){ grid-column:auto; min-width:0; margin:0; border:0; border-radius:0; background:none; }
+.lecture .section-body :is(.lv-hero, .lv-bars, .lv-facts) > .field-label{ margin:0; font-size:14px; font-weight:500; line-height:1.3; color:color-mix(in srgb, var(--ink-soft) 75%, var(--ink)); }
+.lecture .section-body :is(.lv-hero, .lv-bars, .lv-facts) > .field-label[data-tooltip]::after, .lecture .section-body .lv-tile > .field-label[data-tooltip]::after{ display:none; }   /* toute la case montre l'infobulle : plus besoin du « i » */
+/* Bandeau */
+.lecture .section-body .lv-panel.k-hero{ grid-template-columns:repeat(var(--h, 4), minmax(0,1fr)); padding-bottom:24px; background:linear-gradient(180deg, color-mix(in srgb, var(--sec-c) 9%, var(--card)), var(--card)); border-top:3px solid color-mix(in srgb, var(--sec-c) 60%, var(--border)); }
+.lecture .section-body .lv-panel.k-hero > .field-group{ grid-column:1 / -1; margin-bottom:14px; }
+.lecture .section-body .lv-panel > .field-row.lv-hero{ display:flex; flex-direction:column; justify-content:flex-start; gap:7px; padding:3px 20px; border-left:1px solid var(--border); } .lecture .section-body .lv-panel > .field-group + .field-row.lv-hero, .lecture .section-body .lv-panel > .field-row.lv-hero.lv-first{ border-left:0; padding-left:0; }
+.lecture .section-body .lv-hero :is(.lv, .computed, .value-suffix){ font-size:31px; font-weight:750; line-height:1.1; letter-spacing:-.025em; }
+.lecture .section-body .lv-hero :is(.lv.lv-word, .computed.lv-word){ font-size:20px; font-weight:700; letter-spacing:-.01em; line-height:1.25; }
+.lecture .section-body .lv-hero .duo-row{ display:flex; flex-direction:column; align-items:flex-start; gap:7px; }
+.lecture .section-body .lv-hero .duo-item + .duo-item :is(.lv, .computed, .value-suffix){ font-size:14.5px; font-weight:600; letter-spacing:0; }
+.lecture .section-body .lv-hero .value-with-note{ flex-direction:column; align-items:flex-start; gap:7px; } .lecture .section-body .lv-hero .value-with-note > .computed{ font-size:14.5px; font-weight:500; letter-spacing:0; color:var(--ink-soft); }
+.lecture .section-body :is(.lv-hero, .lv-bars) .scale-badge{ flex:0 0 auto; width:auto; margin:0; padding:3px 10px; border-radius:999px; background:color-mix(in srgb, var(--tile, var(--tc)) 20%, transparent) !important; color:color-mix(in srgb, var(--tile, var(--tc)) 62%, var(--ink)); font-size:12.5px; font-weight:700; white-space:nowrap; } .lecture .section-body :is(.lv-hero, .lv-bars) .scale-badge::before{ display:none; }
+.lecture .section-body :is(.lv-hero, .lv-bars) .scale-badge-empty{ display:none; }
+.lecture .lv-hero .rpt-note{ font-size:13px; }
+/* Jauges : libellé, chiffre, appréciation, puis la barre */
+.lecture .section-body .lv-panel > .field-row.lv-bars{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px 14px; padding:11px 0 13px; border-top:1px solid var(--border); } .lecture .section-body .lv-panel.k-bars > .field-group{ margin-bottom:12px; }
+.lecture .section-body .lv-bars > .field-value{ width:auto; min-width:0; } .lecture .section-body .lv-bars :is(.value-with-badge, .value-with-suffix){ display:flex; flex-wrap:nowrap; align-items:center; justify-content:flex-end; gap:3px; }
+.lecture .section-body .lv-bars :is(.lv, .computed, .value-suffix){ font-size:19px; font-weight:750; letter-spacing:-.01em; white-space:nowrap; } .lecture .section-body .lv-bars .scale-badge{ min-width:78px; justify-content:center; margin-left:12px; }
+.lv-meter{ grid-column:1 / -1; display:block; height:6px; border-radius:3px; overflow:hidden; background:color-mix(in srgb, var(--ink) 10%, transparent); } .lv-meter i{ display:block; height:100%; border-radius:3px; }
+/* Liste libellé / valeur */
+.lecture .section-body .lv-panel > .field-row.lv-facts{ display:flex; flex-direction:row; align-items:baseline; justify-content:space-between; gap:6px 22px; padding:12px 0; border-top:1px solid var(--border); }
+.lecture .section-body .lv-facts > .field-label{ flex:0 0 auto; max-width:50%; } .lecture .section-body .lv-facts > .field-value{ flex:0 1 auto; width:auto; min-width:0; text-align:right; }
+.lecture .section-body .lv-facts :is(.lv, .computed, .value-suffix, .country-picker-display){ font-size:18px; font-weight:700; letter-spacing:-.01em; line-height:1.3; } .lecture .section-body .lv-facts :is(.lv.lv-word, .computed.lv-word, .country-picker-display){ font-size:16px; font-weight:600; letter-spacing:0; }
+.lecture .section-body .lv-facts :is(.duo-row, .value-with-badge, .value-with-suffix, .value-with-note){ display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 6px; }
+.lecture .section-body .lv-facts .duo-row{ flex-direction:column; align-items:flex-end; gap:2px; } .lecture .section-body .lv-facts .duo-item{ justify-content:flex-end; } .lecture .section-body .lv-facts .duo-item > .duo-label{ display:none; } .lecture .section-body .lv-facts .duo-item + .duo-item :is(.lv, .computed){ font-size:14.5px; font-weight:500; color:var(--ink-soft); text-align:right; }
+.lecture .section-body .lv-facts .country-picker{ width:auto; } .lecture .section-body .lv-facts .country-picker-display{ justify-content:flex-end; }
+.lecture .section-body .lv-facts .scale-badge{ flex:0 0 100%; justify-content:flex-end; font-size:13px; }
+.lecture .section-body .lv-panel.k-facts > .field-row.lv-wide{ padding:0 !important; border:0 !important; }
+/* Dividende : la même liste, une ligne par donnée */
+.lecture .section-body .lv-panel > .field-row.lv-facts[data-f="politiqueDividende"]{ display:block; padding:0; } .lecture .section-body [data-f="politiqueDividende"] > .field-value{ text-align:left; }
+.lecture .section-body .lv-facts[data-f="politiqueDividende"] .currency-toggle{ display:block; } .lecture .section-body .lv-facts .cur-opt.active{ padding:12px 0; font-size:16px; font-weight:600; }
+.lecture .section-body .lv-facts .div-grid{ display:block; margin:0; } .lecture .section-body .lv-facts .div-grid > .div-cell:not(:has(textarea, .rich-textarea)):not(.lv-none){ display:flex; flex-direction:row; align-items:baseline; justify-content:space-between; gap:18px; min-height:0; padding:12px 0; border:0; border-top:1px solid var(--border); border-radius:0; background:none; text-align:left; }
+.lecture .section-body .lv-facts .div-cell .duo-label{ font-size:14px; font-weight:500; } .lecture .section-body .lv-facts .div-cell :is(.lv, .computed, .value-suffix){ font-size:18px; font-weight:700; white-space:nowrap; } .lecture .section-body .lv-facts .div-cell .lv.lv-word{ font-size:16px; font-weight:600; }
+.lecture .section-body .lv-facts .div-growth-row{ justify-content:flex-end; } .lecture .section-body .lv-facts .div-cagr{ flex:0 1 auto; font-size:13.5px; color:var(--ink-soft); } .lecture .section-body .lv-facts .div-cagr .scale-badge{ flex:0 0 auto; }
+/* Textes : titre à gauche, texte à droite, comme un rapport */
+.lecture .section-body .lv-panel > .field-row.lv-story{ display:grid; grid-template-columns:minmax(150px, 210px) minmax(0,1fr); gap:8px 30px; align-items:start; padding:18px 0; border-top:1px solid var(--border); }
+.lecture .section-body .lv-story > .field-label{ margin:1px 0 0; font-size:15.5px; font-weight:700; color:var(--ink); } .lecture .section-body .lv-story .rich-textarea{ font-size:16px; line-height:1.68; max-width:92ch; }
+.lecture .section-body .lv-panel.k-half:not(.lone) > .field-row.lv-story{ grid-template-columns:minmax(0,1fr); } .lecture .section-body .lv-story[data-f="conclusionValorisation"]{ grid-template-columns:minmax(0,1fr) !important; }
+.lecture .section-body .lv-panel:is(.k-bars, .k-facts, .k-story) > .field-group + .field-row, .lecture .section-body .lv-panel > .field-row.lv-first{ border-top:0; }
+/* Un groupe seul sur sa ligne : deux colonnes */
+@container (min-width:860px){ .lecture .section-body .lv-panel:is(.k-bars:not(.k-half), .k-bars.lone, .k-facts.lone, .k-facts:not(.k-half)){ grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:48px; } .lecture .section-body .lv-panel:is(.k-bars, .k-facts) > :is(.field-group, .lv-wide, [data-f="politiqueDividende"]){ grid-column:1 / -1 !important; } .lecture .section-body .lv-panel:is(.k-bars:not(.k-half), .k-bars.lone, .k-facts.lone, .k-facts:not(.k-half)) > .lv-first + .field-row:not(.lv-hide){ border-top:0; } }
+/* Catalyseurs et risques : teintés comme les points forts et faibles */
+.lecture [data-f="catalyseurs"]{ --pc:var(--green); } .lecture [data-f="risque"]{ --pc:var(--red); }
+.lecture .section-body .lv-panel > .field-row.lv-text:is([data-f="catalyseurs"], [data-f="risque"], [data-f="pointsForts"], [data-f="pointsFaibles"]){ border:1px solid var(--border) !important; border-top:3px solid var(--pc) !important; background:color-mix(in srgb, var(--pc) 5%, var(--card)); }
+.lv-range{ grid-column:1 / -1; padding:4px 0 10px; } .lv-range:empty{ display:none; } .lecture .insights-section .insight-card:has(.valuation-line){ display:none; }
+.lecture .section-body [data-f="peVisuel"] .pev{ padding:0 0 4px; border:0; background:none; } .lecture .section-body :is([data-f="peVisuel"], [data-f="sankeyVisuel"]) .pev-h{ display:none; }   /* le titre du groupe suffit */
+/* Checklist : lignes simples sur deux colonnes */
+.lecture .section-body .checklist{ gap:0 44px; } .lecture .section-body .checklist-item{ pointer-events:auto; padding:11px 0; border:0; border-bottom:1px solid var(--border); border-radius:0; background:none; font-size:15px; }
+@container (max-width:860px){ .lecture .section-body .lv-panel.k-hero{ grid-template-columns:repeat(2, minmax(0,1fr)); row-gap:20px; } .lecture .section-body .lv-panel > .field-row.lv-hero.lv-left{ border-left:0; padding-left:0; } .lecture .section-body .lv-panel > .field-row.lv-story{ grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px){
+  .lecture [id^="sec-"] > .section-body:has(> .lv-panel){ gap:18px; padding:14px 10px 16px; }
+  .lecture .section-body .lv-panel{ gap:9px; } .lecture .section-body .lv-panel:is(.k-hero, .k-bars, .k-facts, .k-story){ padding:13px 13px 10px; border-radius:12px; } .lecture .section-body .lv-panel > .field-group{ font-size:16px; }
+  .lecture .section-body .lv-panel > .field-row.lv-tile{ min-height:78px; padding:10px 7px; } .lecture .section-body .lv-tile :is(.lv, .computed, .value-suffix){ font-size:20px; } .lecture .section-body .lv-tile :is(.lv.lv-word, .computed.lv-word){ font-size:15px; }
+  .lecture .section-body .lv-panel > .field-row.lv-hero{ padding:2px 12px; gap:4px; } .lecture .section-body .lv-hero :is(.lv, .computed, .value-suffix){ font-size:22px; } .lecture .section-body .lv-hero :is(.lv.lv-word, .computed.lv-word){ font-size:16px; }
+  .lecture .section-body :is(.lv-hero, .lv-bars, .lv-facts) > .field-label{ font-size:13px; } .lecture .section-body .lv-panel > .field-row.lv-bars{ padding:9px 0 11px; } .lecture .section-body .lv-bars :is(.lv, .computed, .value-suffix){ font-size:16px; } .lecture .section-body .lv-bars .scale-badge{ min-width:66px; margin-left:8px; font-size:11.5px; padding:2px 8px; }
+  .lecture .section-body .lv-panel > .field-row.lv-facts{ padding:9px 0; gap:4px 14px; } .lecture .section-body .lv-facts :is(.lv, .computed, .value-suffix), .lecture .section-body .lv-facts .div-cell :is(.lv, .computed, .value-suffix){ font-size:15.5px; } .lecture .section-body .lv-facts :is(.lv.lv-word, .country-picker-display){ font-size:14.5px; }
+  .lecture .section-body .lv-facts .div-grid > .div-cell:not(:has(textarea, .rich-textarea)):not(.lv-none){ padding:9px 0; gap:12px; } .lecture .section-body .lv-facts .div-cell .duo-label{ font-size:13px; }
+  .lecture .section-body .lv-panel > .field-row.lv-story{ padding:12px 0; gap:5px; } .lecture .section-body .lv-story > .field-label{ font-size:14.5px; }
+  .lecture .section-body .checklist-item{ padding:8px 0; font-size:13.5px; }
+  .lecture .section-body .lv-panel.k-hero > .field-group{ margin-bottom:-6px; } .lecture .section-body .lv-hero .value-with-note > .computed, .lecture .section-body .lv-hero .duo-item + .duo-item :is(.lv, .computed, .value-suffix){ font-size:13px; } .lecture .section-body .lv-tile .ecart-text{ font-size:12px; }
+  .lecture .section-body .lv-facts .div-cell > .duo-label{ flex:1 1 0; min-width:0; white-space:normal; } .lecture .section-body .lv-facts .div-cell > :not(.duo-label){ flex:0 0 auto; } .lecture .section-body .lv-facts .div-growth-row{ flex-direction:column; align-items:flex-end; }
+  .lecture .section-body .lv-panel > .field-row.lv-facts > .field-value{ flex:0 1 auto !important; } .lecture .section-body .lv-facts .duo-item{ display:block; max-width:100%; } .lecture .section-body .lv-facts .duo-item .lv{ display:block; }
+}
 /* ---------- Barre du haut redessinée et page Calendrier (2026-12-27, build 401, demande de l'auteur) ---------- */
 .topbar{ background:linear-gradient(180deg, color-mix(in srgb, var(--navy) 90%, #5b8cf7), var(--navy)); box-shadow:0 1px 0 rgba(255,255,255,.07), 0 8px 24px rgba(5,12,30,.18); }
 @media (min-width:901px){
@@ -4521,8 +4599,8 @@ body.side-wide .si-px{ display:inline; }
   html.side-off .home-dash .sgrid > :nth-child(4) .tg-list{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:44px; }
   html.side-off .buy-grid{ grid-template-columns:repeat(auto-fill, minmax(255px, 1fr)); }
   /* Fiche en lecture : chiffres un peu plus grands dans des cases plus larges */
-  html.side-off .lecture .section-body .lv-tile :is(.lv, .computed, .value-suffix){ font-size:34px; }
-  html.side-off .lecture .section-body .lv-tile :is(.lv.lv-word, .computed.lv-word, .country-picker-display, .cur-opt.active){ font-size:22px; }
+  html.side-off .lecture .section-body .lv-tile :is(.lv, .computed, .value-suffix){ font-size:28px; } html.side-off .lecture .section-body .lv-hero :is(.lv, .computed, .value-suffix){ font-size:36px; } html.side-off .lecture .section-body .lv-hero .duo-item + .duo-item :is(.lv, .computed, .value-suffix), html.side-off .lecture .section-body .lv-hero .value-with-note > .computed{ font-size:15.5px; }
+  html.side-off .lecture .section-body .lv-tile :is(.lv.lv-word, .computed.lv-word, .country-picker-display, .cur-opt.active){ font-size:20px; }
   html.side-off .lecture .section-body .lv-tile .duo-item + .duo-item :is(.lv, .computed, .value-suffix){ font-size:16px; }
   html.side-off .lecture .section-body .lv-tile > .field-label{ font-size:15px; }
 }
@@ -4908,7 +4986,7 @@ const FIELD_DESCRIPTIONS = {
   secteur: "Le secteur d'activité large, et l'industrie précise dans laquelle elle opère.",
   marketCap: "La valeur totale de l'entreprise en bourse (prix de l'action × nombre d'actions). Valeur du moment.",
   tailleCapi: "La catégorie de taille de l'entreprise en bourse (méga, grande, moyenne ou petite capitalisation), déduite automatiquement du Market Cap. Les grandes entreprises sont généralement plus stables. Calculée automatiquement.",
-  ceo: "Le dirigeant principal de l'entreprise, et s'il en est aussi le fondateur.",
+  ceo: "Le dirigeant principal de l'entreprise.",
   nbEmployes: "Le nombre total de salariés, et le chiffre d'affaires généré par employé.",
   dateCreation: "L'année de fondation de l'entreprise.",
   prochainRapport: "Date de la prochaine publication de résultats (visible sur le site de l'entreprise, rubrique Investisseurs, ou sur TradingView). Quand cette date est atteinte, une petite cloche orange apparaît à côté de l'entreprise pour vous rappeler de mettre à jour vos données.",
@@ -4973,12 +5051,11 @@ const FIELD_DESCRIPTIONS = {
   croissanceEstimeeEps: "Le taux de croissance annuel moyen (CAGR) du bénéfice par action attendu par les analystes sur 3 ans, que vous saisissez. La croissance totale sur 3 ans est calculée automatiquement. Le PEG utilise le CAGR.",
   peg: "Le PE ajusté de la croissance : sous 1, le titre est plutôt bon marché vu sa croissance.",
   rendementFcf: "Le cash réellement dégagé chaque année (FCF) rapporté au prix de toute l'entreprise en Bourse (capitalisation) : plus il est haut, plus vous payez le cash à bon prix. Calculé automatiquement.",
-  valeurIntrinseque: "La valeur d'une action, estimée avec prudence à partir de la fiche. Deux calculs indépendants : les flux de trésorerie des 10 prochaines années ramenés à aujourd'hui (DCF), et le bénéfice par action multiplié par un PE prudent. L'application retient la moyenne, sans dépasser le plus bas des deux de plus de 25 %. Dessous, la marge de sécurité par rapport au cours. Aucune saisie.",
-  bearCase: "La même valeur calculée dans un scénario pessimiste : croissance × 0,6, taux d'actualisation + 1 point et PE prudent × 0,8. Elle donne une idée du risque de baisse.",
-  bullCase: "La même valeur calculée dans un scénario favorable : croissance × 1,4, taux d'actualisation − 1 point et PE prudent × 1,2. Elle donne une idée du potentiel de hausse.",
+  valeurIntrinseque: "La valeur d'une action, estimée à partir de la fiche. Deux calculs indépendants : les flux de trésorerie des 10 prochaines années ramenés à aujourd'hui (DCF), et le bénéfice par action attendu multiplié par un PE de référence. L'application retient la moyenne, sans dépasser le plus bas des deux de plus de 25 %. Dessous, l'écart avec le cours : à 10 % près, le cours est jugé proche de sa valeur. Aucune saisie.",
+  bearCase: "La même valeur calculée dans un scénario pessimiste : croissance × 0,6, taux d'actualisation + 1 point et PE de référence × 0,8. Elle donne une idée du risque de baisse.",
+  bullCase: "La même valeur calculée dans un scénario favorable : croissance × 1,4, taux d'actualisation − 1 point et PE de référence × 1,2. Elle donne une idée du potentiel de hausse.",
   beta: "La volatilité du titre par rapport au marché : au-dessus de 1, il bouge plus fort que le marché.",
   positionShort: "La part du flottant vendue à découvert par les investisseurs qui parient sur une baisse. À relever sur Yahoo Finance, onglet Statistiques (« Short % of Float »).",
-  ratioVenteADecouvert: "Le nombre de jours de volume moyen pour que les vendeurs à découvert rachètent leurs positions. À relever sur Yahoo Finance, onglet Statistiques (« Short Ratio »).",
   wallStreet: "Les prix cibles à 1 an des analystes (Max, Moy, Min). Vous saisissez le prix prévu, la hausse ou baisse en % par rapport au prix actuel est calculée automatiquement, avec sa couleur : rouge sous 0 %, jaune de 0 à 10 %, vert clair de 10 à 30 %, vert foncé au-dessus. Une jauge « Consensus des analystes » (Strong Sell, Sell, Hold, Buy, Strong Buy) se règle à la main.",
   conclusionValorisation: "Ta synthèse personnelle sur si le titre est cher, bon marché, ou correctement valorisé.",
   regleBuffett: "Une checklist des critères classiques de l'investissement value/qualité façon Warren Buffett.",
@@ -5133,8 +5210,8 @@ const SECTIONS = [
       {key:'marketCap', label:'Market Cap', type:'text', money:true, span:6},
       {key:'nbEmployes', label:"Nb d'employés", type:'computed-revenu-employe', span:6},
       {key:'tailleCapi', label:"Taille de l'entreprise", type:'computed-taille-capi', span:6},
-      {key:'dateIPO', label:'Date IPO', type:'duo', span:6, subs:[{key:'date',label:''},{key:'prixInitial',label:'Prix initial', money:true}]},
-      {key:'ceo', label:'CEO', type:'ceoFondateur', span:6},
+      {key:'dateIPO', label:'Date IPO', type:'duo', span:6, subs:[{key:'date',label:''}]},
+      {key:'ceo', label:'CEO', type:'text', span:6},
       {key:'prochainRapport', label:'Prochain rapport', type:'nextReport', span:6},
       {key:'activitePrincipale', label:'Activité principale', type:'textarea', span:6, group:'Activité et avantage concurrentiel'},
       {key:'autresActivites', label:'Autres activités', type:'textarea', span:6},
@@ -5225,9 +5302,8 @@ const SECTIONS = [
       {key:'valeurIntrinseque', label:'Valeur intrinsèque', type:'computed-dcf', span:4, group:'Valeur estimée'},
       {key:'bearCase', label:'Bear case (pessimiste)', type:'computed-dcf', span:4},
       {key:'bullCase', label:'Bull case (optimiste)', type:'computed-dcf', span:4},
-      {key:'beta', label:'Beta', type:'number', suffix:'β', group:'Risque de marché'},
-      {key:'positionShort', label:'Position short', type:'text', percent:true},
-      {key:'ratioVenteADecouvert', label:'Ratio de vente à découvert', type:'text'},
+      {key:'beta', label:'Beta', type:'number', suffix:'β', span:6, group:'Risque de marché'},
+      {key:'positionShort', label:'Position short', type:'text', percent:true, span:6},
       {key:'wallStreet', label:'Wall Street Analyse (1 an)', type:'wallStreetTrio', group:'Prévisions des analystes'},
       {key:'conclusionValorisation', label:'Conclusion valorisation', type:'textarea', group:'Conclusion'},
     ]
@@ -7336,7 +7412,7 @@ const BUFFETT_RULES = [
   { key:'endettement', label:"Endettement maîtrisé" },
   { key:'margeSecurite', label:"Marge de sécurité sur le prix" },
   { key:'pegRaisonnable', label:"PEG raisonnable" },
-  { key:'longterme', label:"Prêt à la garder 10 ans" },
+  { key:'durable', label:"Bâtie pour durer 10 ans" },   // remplace « Prêt à la garder 10 ans », coché à la main (2026-12-28) ; l'ancienne clé longterme est ignorée
 ];
 
 // Déduction automatique de chaque critère à partir des données déjà saisies ailleurs dans l'analyse.
@@ -7369,6 +7445,13 @@ const BUFFETT_AUTO_RULES = {
     return null;
   },
   pegRaisonnable: c => ruleFromTier(getScaleTier('peg', computePeg(c))),
+  // Solidité d'au moins 60 sur 100 (moyenne des mêmes indicateurs que l'axe Solidité, sans passer par computeRadarAxes qui a besoin de la checklist) ET chiffre d'affaires en croissance, passé comme attendu
+  durable: c => {
+    const s = SCORE_AXES.find(a => a.id === 'solidite').parts.map(k => scorePartScore(k, scorePartValue(c, k))).filter(x => x !== null);
+    const g = ['croissanceCA', 'croissanceAttendueCA'].map(k => scorePartValue(c, k)).filter(x => x !== null);
+    if(s.length < 3 || !g.length) return null;
+    return s.reduce((a, b) => a + b, 0) / s.length >= 60 && g.every(x => x > 0);
+  },
 };
 function computeBuffettScore(c){
   const obj = (c.fields.personnelle.regleBuffett && typeof c.fields.personnelle.regleBuffett === 'object' && !Array.isArray(c.fields.personnelle.regleBuffett)) ? c.fields.personnelle.regleBuffett : {};
@@ -7392,7 +7475,7 @@ function buildBuffettChecklistRow(c){
     const checked = (stored !== undefined) ? stored : (auto === true);
     if(checked) checkedCount++;
     const tag = (stored === undefined && auto !== null) ? `<span class="checklist-auto-tag">auto</span>` : '';
-    return `<label class="checklist-item">
+    return `<label class="checklist-item" data-tooltip="<div class='tt-desc'>${LEARN_RULE_TEXT[r.key]}</div>">
       <input type="checkbox" class="checklist-native" data-checklist-item="${r.key}" ${checked ? 'checked' : ''}>
       <span class="checklist-icon ${checked ? 'is-checked' : 'is-unchecked'}">${checked ? '✓' : '✗'}</span>
       <span class="checklist-text">${r.label}${tag}</span>
@@ -7405,7 +7488,7 @@ function buildBuffettChecklistRow(c){
     <div class="buffett-score">
       <div class="buffett-gauge"><div class="buffett-gauge-fill" style="width:${pct}%;background:${gaugeColor}"></div></div>
       <span class="buffett-count" style="color:${gaugeColor}">${checkedCount}/${total}</span>
-      <button class="buffett-reset-btn" id="buffett-reset-btn" title="Réinitialise les 8 critères automatiques">↺ Réinitialiser</button>
+      <button class="buffett-reset-btn" id="buffett-reset-btn" title="Réinitialise les 9 critères automatiques">↺ Réinitialiser</button>
     </div>
   </div>
     <div class="field-value"><div class="checklist">${itemsHtml}</div></div></div>`;
@@ -7472,7 +7555,6 @@ const SCALE_CONFIG = {
   croissanceEstimeeEps: { thresholds:[20,10,0], inverse:false },
   conversionFcf:  { thresholds:[90,70,50], inverse:false },
   positionShort:  { thresholds:[2,5,10], inverse:true },
-  ratioVenteADecouvert: { thresholds:[2,4,7], inverse:true },
   capexRatio:     { thresholds:[10,20,35], inverse:true },   // (8/15/20 avant le 2026-10-06 : trop sévère pour les grandes entreprises technologiques qui investissent dans l'IA, 25 à 35 % du chiffre d'affaires, notées 0)
   peg:            { thresholds:[1,1.5,2], inverse:true },
   croissanceAttendueCA: { thresholds:[20,10,3], inverse:false },
@@ -7483,7 +7565,7 @@ const SCALE_CONFIG = {
 };
 const BADGE_UNITS = {
   croissanceCA:'%', croissanceBenef:'%', margeBrute:'%', margeNette:'%', roe:'%', roic:'%', roa:'%', margeFcf:'%',
-  detteActif:'', detteTotalActif:'%', tresorerieDette:'%', scoreSolvabilite:'/100', probaFaillite:'%', croissanceEstimeeEps:'%', conversionFcf:'%', positionShort:'%', ratioVenteADecouvert:' j', capexRatio:'%', tailleCapi:' ' + MD_UNIT,
+  detteActif:'', detteTotalActif:'%', tresorerieDette:'%', scoreSolvabilite:'/100', probaFaillite:'%', croissanceEstimeeEps:'%', conversionFcf:'%', positionShort:'%', capexRatio:'%', tailleCapi:' ' + MD_UNIT,
   peg:'', rendementFcf:'%', croissanceAttendueCA:'%', croissanceAttendueBenef:'%', peRelatifSecteur:'', peRelatifHisto:'', moatNote:'/10', croissanceDividende:'&nbsp;%/an',
 };
 const TOOLTIP_TIER_COLORS = { tresbon:'#22c55e', bon:'#c2f5d0', moyen:'#fde047', mauvais:'#f87171' };
@@ -7945,7 +8027,6 @@ function refreshAllBadges(){
     { section:'financier', key:'conversionFcf', val: computeConversionFcf(c) },
     { section:'financier', key:'capexRatio', val: computeCapexRatio(c) },
     { section:'valorisation', key:'positionShort', val: num(c.fields.valorisation.positionShort) },
-    { section:'valorisation', key:'ratioVenteADecouvert', val: num(c.fields.valorisation.ratioVenteADecouvert) },
     { section:'valorisation', key:'peg', val: computePeg(c) },
     { section:'valorisation', key:'peRelatifSecteur', val: computePeRelatif(c) },
     { section:'valorisation', key:'peRelatifHisto', val: computePeRelatifHisto(c) },
@@ -8267,7 +8348,12 @@ function initCustomTooltips(){
   }
   function update(e){
     let target = (e.target && e.target.closest) ? e.target.closest('[data-tooltip]') : null;
-    if(target && target.classList.contains('field-label') && !overInfoIcon(target, e)) target = null;
+    const lecture = e.target && e.target.closest ? e.target.closest('.lecture .lv-panel > .field-row') : null;
+    // Fiche en lecture : survoler la case suffit (le « i » y est placé hors du libellé) ; un chiffre calculé ou une appréciation garde sa propre infobulle. Pour un texte ou un grand visuel : le titre seulement.
+    if(lecture){
+      if(!target && !lecture.matches('.lv-text, .lv-wide, .lv-story')) target = lecture.querySelector(':scope > .field-label[data-tooltip]');
+    }
+    else if(target && target.classList.contains('field-label') && !overInfoIcon(target, e)) target = null;
     if(target){
       if(target !== current){
         current = target;
@@ -8282,8 +8368,9 @@ function initCustomTooltips(){
   }
   document.addEventListener('mouseover', update);
   document.addEventListener('mousemove', update);
+  document.addEventListener('scroll', () => { if(current){ current = null; tip.classList.remove('visible'); } }, { capture:true, passive:true });
   document.addEventListener('mouseout', e => {
-    if(current && (!e.relatedTarget || !current.contains(e.relatedTarget))){
+    if(current && (!e.relatedTarget || !(current.closest('.lecture .field-row') || current).contains(e.relatedTarget))){
       current = null;
       tip.classList.remove('visible');
     }
@@ -8759,22 +8846,26 @@ function computeEcart(c, targetKey){
 // AUCUNE saisie : les hypothèses sont fixes. Version PRUDENTE (2026-12-26, demande de l'auteur : « éviter les estimations trop généreuses, comme Meta ») :
 //  1. croissance du bénéfice plafonnée à 15 % pendant 3 ans ; ensuite jamais plus que la croissance attendue du chiffre d'affaires, puis elle ralentit chaque année jusqu'à 2,5 % ;
 //  2. seule la MOITIÉ du capex au-delà de 15 % du chiffre d'affaires est rajoutée au FCF (avant : la totalité) ;
-//  3. second calcul indépendant : bénéfice par action × PE prudent (le plus bas entre son PE moyen sur 5 ans et celui du secteur, 30 au plus). La valeur retenue est la moyenne
+//  3. second calcul indépendant : bénéfice par action ATTENDU dans 12 mois, ramené à aujourd'hui × PE de référence (la moyenne de son PE moyen sur 5 ans et de celui du secteur). La valeur retenue est la moyenne
+//     (Version ÉQUILIBRÉE du 2026-12-28, demande de l'auteur : « la plupart des entreprises sont notées surévaluées ». La version précédente prenait le bénéfice PASSÉ, le plus BAS des deux PE et un taux de 9 % : trois prudences qui s'ajoutaient.)
 //     des deux calculs, sans jamais dépasser le plus bas de plus de 25 % (dcfBlend) : quand ils se contredisent (bénéfice au sommet d'un cycle...), on reste près du plus prudent.
 // La logique de calcul (`dcfCompute`, `dcfScenarioParams`, `dcfScenarios`) est PURE : elle reçoit des nombres (taux en DÉCIMALES, 0,10 = 10 %) et ne lit ni la fiche ni la page.
 const DCF_KIND = { valeurIntrinseque:'central', bearCase:'pess', bullCase:'opt' };   // case de la fiche -> scénario
 const DCF_LABELS = { valeurIntrinseque:'Valeur intrinsèque', bearCase:'Bear case', bullCase:'Bull case' };
-const DCF_G1_DEFAULT = 8, DCF_G1_MAX = 15, DCF_RATE = 9, DCF_PERP = 2.5;   // en %
+const DCF_G1_DEFAULT = 8, DCF_G1_MAX = 15, DCF_RATE = 8.5, DCF_PERP = 2.5;   // en %
 // Capex (2026-11-09, puis 2026-12-26) : au-delà de 15 % du chiffre d'affaires, la moitié de l'investissement est considérée comme de la croissance (rajoutée au FCF), l'autre moitié comme une vraie dépense.
 const DCF_CAPEX_CAP = 15, DCF_CAPEX_SHARE = 0.5;   // en % du chiffre d'affaires ; part rajoutée de l'excédent
-const DCF_PE_MAX = 30, DCF_SPREAD = 1.25;          // PE prudent maximum ; la valeur ne dépasse pas 1,25 fois le plus bas des deux calculs
+const DCF_PE_MAX = 35, DCF_EPS_UP = 1.25, DCF_SPREAD = 1.25;   // chaque PE de repère compte pour 35 au plus ; bénéfice attendu retenu : 25 % au-dessus de l'actuel au plus ; la valeur ne dépasse pas 1,25 fois le plus bas des deux calculs
 const DCF_PE_SCALE = { central:1, pess:0.8, opt:1.2 };
 function dcfBlend(dcf, mult){ return mult === null ? dcf : Math.min((dcf + mult) / 2, DCF_SPREAD * Math.min(dcf, mult)); }
-// Bénéfice par action et PE prudent : { eps, pe } ou null (bénéfice absent ou négatif, aucun PE de repère)
-function dcfPrudentPe(c){
-  const v = c.fields.valorisation || {}, eps = num(v.epsActuel);
-  const pes = [computePeHistorique(c), num(v.peSectoriel)].filter(p => p !== null && p > 0);
-  return (eps !== null && eps > 0 && pes.length) ? { eps, pe:Math.min(DCF_PE_MAX, ...pes) } : null;
+// Bénéfice par action retenu et PE de référence : { eps, pe, fwd } ou null (bénéfice absent ou négatif, aucun PE de repère).
+// eps = bénéfice attendu dans 12 mois (25 % au-dessus de l'actuel au plus) ramené à aujourd'hui au taux exigé, jamais moins que l'actuel si une hausse est attendue ; l'actuel si l'estimation manque.
+function dcfRefPe(c){
+  const v = c.fields.valorisation || {}, eps = num(v.epsActuel), next = num(v.epsEstime1an);
+  const pes = [computePeHistorique(c), num(v.peSectoriel)].filter(p => p !== null && p > 0).map(p => Math.min(DCF_PE_MAX, p));
+  if(eps === null || eps <= 0 || !pes.length) return null;
+  const fwd = next !== null && next > 0 ? Math.min(next, eps * DCF_EPS_UP) : null;
+  return { eps: fwd === null ? eps : (fwd < eps ? fwd : Math.max(eps, fwd / (1 + DCF_RATE / 100))), fwd, pe: pes.reduce((a, b) => a + b, 0) / pes.length };
 }
 function dcfCompute(p){
   const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -8857,8 +8948,8 @@ function dcfResult(c, key){
   const base = { fcf:D.base, netDebt:D.netDebt, shares:D.shares, g1:D.g1 / 100, g2:D.g2 / 100, n1:D.n1, rate:DCF_RATE / 100, perp:DCF_PERP / 100 };
   const p = dcfScenarioParams(base, DCF_KIND[key]), r = dcfCompute(p);
   if(!r.ok) return { ok:false, reason:r.code };
-  const P = dcfPrudentPe(c), pe = P ? P.pe * DCF_PE_SCALE[DCF_KIND[key]] : null, mult = P ? P.eps * pe : null;
-  return { ok:true, value:Math.round(dcfBlend(r.perShare, mult) * 100) / 100, dcf:r.perShare, mult, eps:P && P.eps, pe, params:p, D };
+  const P = dcfRefPe(c), pe = P ? P.pe * DCF_PE_SCALE[DCF_KIND[key]] : null, mult = P ? P.eps * pe : null;
+  return { ok:true, value:Math.round(dcfBlend(r.perShare, mult) * 100) / 100, dcf:r.perShare, mult, eps:P && P.eps, fwd:P && P.fwd, pe, params:p, D };
 }
 // Valeur par action utilisable pour comparer au cours (écart, score, alertes...) : null si non calculable ou négative
 function dcfTarget(c, key){
@@ -8878,7 +8969,7 @@ function dcfCell(c, key){
   const adjTip = adj ? `<div class='tt-desc'>FCF ajusté = FCF (${cm(D.fcf)}) + la moitié des investissements au-delà de ${DCF_CAPEX_CAP} % du chiffre d'affaires (${cm(D.capexAdd)})</div>` : '';
   const baseTip = D.financial ? `<div class='tt-desc'>Entreprise financière (banque, courtier, assureur) : le Free Cash Flow et la dette nette n'ont pas de sens ici.</div><div class='tt-desc'>Base du calcul : bénéfice net (${cm(D.net)}), dette nette ignorée</div>` : ((D.fcf !== null && D.net !== null) ? `<div class='tt-desc'>Base du calcul : moyenne du FCF${adj ? ' ajusté' : ''} (${cm(D.fcfAdj)}) et du bénéfice net (${cm(D.net)}) = ${cm(D.base)}</div>` : (D.fcf !== null ? `<div class='tt-desc'>Base du calcul : ${adj ? 'FCF ajusté' : 'Free Cash Flow'} (${cm(D.fcfAdj)}), bénéfice net non renseigné</div>` : `<div class='tt-desc'>Base du calcul : bénéfice net (${cm(D.net)}), Free Cash Flow non renseigné</div>`)) + adjTip;
   const tip = baseTip + `<div class='tt-desc'>Croissance de la base, années 1 à ${p.n1 || 5} : ${pct(p.g1)}</div><div class='tt-desc'>Ensuite : ${pct(p.g2)}, puis un ralentissement régulier jusqu'à l'année 10</div><div class='tt-desc'>Taux d'actualisation : ${pct(p.rate)}</div><div class='tt-desc'>Croissance perpétuelle : ${pct(p.perp)}</div>`
-    + (r.mult === null ? '' : `<div class='tt-desc'>1. Flux actualisés (DCF) : ${fmtMoney(r.dcf, c.currency)}</div><div class='tt-desc'>2. Bénéfice par action × PE prudent : ${fmtNum(r.eps, 2)} × ${fmtNum(r.pe, 1)} = ${fmtMoney(r.mult, c.currency)}</div><div class='tt-desc'>${(r.dcf + r.mult) / 2 > DCF_SPREAD * Math.min(r.dcf, r.mult) ? 'Les deux calculs sont très éloignés : valeur limitée au plus bas + 25 %' : 'Valeur retenue : la moyenne des deux calculs'}</div>`)
+    + (r.mult === null ? '' : `<div class='tt-desc'>1. Flux actualisés (DCF) : ${fmtMoney(r.dcf, c.currency)}</div><div class='tt-desc'>2. Bénéfice par action${r.fwd === null ? '' : ' attendu, ramené à aujourd\'hui'} × PE de référence : ${fmtNum(r.eps, 2)} × ${fmtNum(r.pe, 1)} = ${fmtMoney(r.mult, c.currency)}</div><div class='tt-desc'>${(r.dcf + r.mult) / 2 > DCF_SPREAD * Math.min(r.dcf, r.mult) ? 'Les deux calculs sont très éloignés : valeur limitée au plus bas + 25 %' : 'Valeur retenue : la moyenne des deux calculs'}</div>`)
     + tipRes('= ' + fmtMoney(r.value, c.currency));
   return { text:fmtMoney(r.value, c.currency), slot:ecartMarkup(computeEcart(c, key)), tip, slotTip:tipEcart(c, key, DCF_LABELS[key]) };
 }
@@ -8896,12 +8987,15 @@ function refreshDcf(c){
   });
 }
 
+// Une valeur intrinsèque est une estimation : à 10 % près, on ne parle ni de surévaluation ni de sous-évaluation (2026-12-28)
+const ECART_PROCHE = 10;
 function ecartMarkup(e){
   if(e === null) return `<span class="ecart-text ecart-empty">—</span>`;
   const pct = Math.abs(e).toFixed(1);
+  if(Math.abs(e) <= ECART_PROCHE) return `<span class="ecart-text">Proche de sa valeur</span>`;
   if(e > 0.05) return `<span class="ecart-text ecart-over">Surévaluation de ${pct}%</span>`;
   if(e < -0.05) return `<span class="ecart-text ecart-under">Sous-évaluation de ${pct}%</span>`;
-  return `<span class="ecart-text">Juste valorisé</span>`;
+  return '';
 }
 // Barème Wall Street (hausse attendue à 1 an par rapport au prix actuel, demande de l'auteur le 2026-09-25) :
 // négatif rouge, de 0 à 10 % jaune, de 10 à 30 % vert clair, 30 % et plus vert foncé.
@@ -9476,7 +9570,8 @@ function scorePartScore(key, val){
   const cfg = key === 'margeSecurite' ? MARGE_SECURITE_SCALE : (key === 'potentielWs' ? POTENTIEL_WS_SCALE : SCALE_CONFIG[key]);
   const sc = cfg ? continuousScore(val, cfg.thresholds, cfg.inverse, SCORE_TOP_AT_VERY_GOOD.has(key), SCORE_FLOOR_AT_ZERO.has(key), SCORE_TAIL[key], SCORE_FULL_AT[key]) : null;
   // Marge de sécurité positive (cours sous la valeur intrinsèque) : toujours verte, note d'au moins 60 (demande de l'auteur, 2026-10-15)
-  if(key === 'margeSecurite' && sc !== null && val > 0) return Math.max(60, sc);
+  // Cours légèrement AU-DESSUS (à 10 % près, « proche de sa valeur ») : la note descend en pente douce depuis 60, sans tomber tout de suite dans le rouge (2026-12-28)
+  if(key === 'margeSecurite' && sc !== null) return Math.max(sc, val > 0 ? 60 : 60 + val * 3);
   return sc;
 }
 // Couleur d'un indicateur dans le détail d'un axe : la même que sa pastille dans la fiche (barème de l'indicateur appliqué à sa VRAIE valeur), pas un
@@ -9484,7 +9579,7 @@ function scorePartScore(key, val){
 function scorePartTier(key, val, score){
   if(score === null || val === null) return null;
   if(SCALE_CONFIG[key]) return getScaleTier(key, val);
-  if(key === 'margeSecurite'){ const t = scaleTier(val, MARGE_SECURITE_SCALE.thresholds); return (val > 0 && (t === 'moyen' || t === 'mauvais')) ? 'bon' : t; }   // marge positive = au moins vert clair
+  if(key === 'margeSecurite'){ const t = scaleTier(val, MARGE_SECURITE_SCALE.thresholds); return (val > 0 && (t === 'moyen' || t === 'mauvais')) ? 'bon' : (val <= 0 && val >= -ECART_PROCHE ? 'moyen' : t); }   // marge positive = au moins vert clair
   if(key === 'potentielWs') return scaleTier(val, POTENTIEL_WS_SCALE.thresholds);
   if(key === 'buffett') return scaleTier(val, [80, 60, 40]);   // mêmes seuils que la checklist ailleurs dans l'app
   if(key === 'consensus') return WS_RECO[wsRecoIndex(val)].tier;
@@ -12378,6 +12473,7 @@ function buildCompanyKpis(c){
   const pct1 = x => fmtNum(Math.abs(x), 1) + ' %';
   let priceSub, priceColor = 'var(--accent)';
   if(e === null) priceSub = '<span>Valeur intrinsèque non calculable</span>';
+  else if(Math.abs(e) <= ECART_PROCHE) priceSub = `<b>Proche de sa valeur</b><br>${e > 0.05 ? pct1(e) + ' au-dessus' : (e < -0.05 ? pct1(e) + ' en dessous' : 'intrinsèque')}`;
   else if(e > 0.05){ priceColor = 'var(--red)'; priceSub = `<b style="color:var(--red)">Surévaluation de ${pct1(e)}</b><br>par rapport à la valeur intrinsèque`; }
   else if(e < -0.05){ priceColor = 'var(--green)'; priceSub = `<b style="color:var(--green)">Sous-évaluation de ${pct1(e)}</b><br>par rapport à la valeur intrinsèque`; }
   else priceSub = `<b>Prix proche de la valeur</b><br>intrinsèque`;
@@ -14355,7 +14451,7 @@ const LEARN_RULE_TEXT = {
   endettement: `Peut-elle rembourser sa dette sans effort ? Se coche tout seul quand le ratio dette nette / FCF est bon ou très bon.`,
   margeSecurite: `Le prix est-il nettement sous la valeur estimée ? Se coche tout seul dès que le cours est sous la valeur intrinsèque, et reste décoché s'il est au-dessus. À vous de juger si l'écart est assez grand pour être une vraie marge.`,
   pegRaisonnable: `Paie-t-on un prix raisonnable pour la croissance ? Se coche tout seul quand le PEG est bon ou très bon.`,
-  longterme: `Seriez-vous prêt à détenir cette action 10 ans, même si la bourse fermait demain ? À cocher vous-même : c'est un test de conviction.`,
+  durable: `L'entreprise a-t-elle de quoi traverser 10 ans ? Se coche tout seul quand sa solidité (dette, trésorerie, risque de faillite, taille) atteint au moins 60 sur 100 et que son chiffre d'affaires progresse, sur les 5 dernières années comme sur les 3 prochaines.`,
 };
 
 const LEARN_CHAPTERS = [
@@ -14500,7 +14596,7 @@ const LEARN_CHAPTERS = [
         `<strong>Le site web de l'entreprise elle-même</strong> : prenez toujours le temps de le visiter, on y trouve souvent des informations très pertinentes. Sa rubrique « Investisseurs » (ou « Relations investisseurs ») regroupe les rapports annuels et trimestriels, les présentations aux actionnaires, le calendrier des résultats et des explications claires sur l'activité. Le rapport annuel est la source la plus fiable (« 10-K » pour les sociétés américaines, « document d'enregistrement universel » en France).`,
         `<strong>TradingView</strong> (<a href="https://www.tradingview.com" target="_blank" rel="noopener noreferrer">tradingview.com</a>) : graphiques de cours et nombreuses données financières (résultats, bilan, flux de trésorerie, ratios). Sa version gratuite est déjà assez complète.`,
         `<strong>Alpha Spread</strong> (<a href="https://www.alphaspread.com" target="_blank" rel="noopener noreferrer">alphaspread.com</a>) : données financières et estimations de valorisation. Utile pour recouper la <strong>valeur intrinsèque</strong> calculée par l'application. Sa version gratuite est elle aussi assez complète.`,
-      `<strong>Yahoo Finance</strong> (<a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">finance.yahoo.com</a>) : gratuit et très complet (résultats, bilan, flux de trésorerie, ratios). C'est aussi l'endroit où trouver la <strong>position short</strong> et le <strong>ratio de vente à découvert</strong>, souvent absents de TradingView et d'Alpha Spread : ouvrez la page de l'action, puis l'onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), et relevez « Short % of Float » (position short) et « Short Ratio » (ratio de vente à découvert).`,
+      `<strong>Yahoo Finance</strong> (<a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">finance.yahoo.com</a>) : gratuit et très complet (résultats, bilan, flux de trésorerie, ratios). C'est aussi l'endroit où trouver la <strong>position short</strong>, souvent absente de TradingView et d'Alpha Spread : ouvrez la page de l'action, puis l'onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), et relevez « Short % of Float ».`,
         `<strong>Les communiqués de résultats trimestriels</strong>, publiés sur le site de l'entreprise, pour les chiffres les plus récents.`,
       ]),
       LTIP('astuce', `Croisez toujours au moins deux sources : les chiffres du site de l'entreprise (fiables mais parfois arides) et un site de données comme TradingView, Alpha Spread ou Yahoo Finance (rapides et pratiques). En cas d'écart, fiez-vous au rapport officiel de l'entreprise.`),
@@ -14529,7 +14625,6 @@ const LEARN_CHAPTERS = [
         `MOAT et clients : qui achète, et pourquoi ne partirait-il pas ?`,
         `Politique de dividende : versé ou non, régulier ou non.`,
       ]),
-      LTIP('astuce', `Le champ CEO indique si le dirigeant est le fondateur : un fondateur encore aux commandes est souvent considéré comme un signe d'engagement à long terme, sans que ce soit une garantie.`),
       LH(`Section 2, Analyse financière`),
       LP(`<strong>Objectif</strong> : vérifier que l'entreprise est rentable, solide et qu'elle grandit sur la durée.`),
       LUL([
@@ -14545,7 +14640,7 @@ const LEARN_CHAPTERS = [
       LTIP('astuce', `Une bonne croissance passée n'est pas une garantie : demandez-vous toujours ce qui pourrait la freiner.`),
       LH(`Section 4, Valorisation`),
       LP(`<strong>Objectif</strong> : savoir si le prix demandé est justifié. Renseignez le cours (automatique si possible), le bénéfice par action actuel et estimé, le PE du secteur et la croissance estimée du bénéfice. L'application en déduit le PE et le PEG, et calcule elle-même une valeur intrinsèque prudente (avec un scénario pessimiste et un scénario optimiste) pour la comparer au cours. Les prévisions des analystes de Wall Street s'affichent dans un graphique en éventail.`),
-      LTIP('astuce', `La valeur intrinsèque est calculée par l'application, avec prudence : la moyenne d'un DCF (Free Cash Flow, bénéfice net, dette nette, nombre d'actions) et du bénéfice par action multiplié par un PE prudent (PE moyen sur 5 ans ou PE du secteur). Tout vient de la fiche et le détail est dans l'infobulle. Pour recouper, vous pouvez la comparer à celle d'un site comme Alpha Spread.`),
+      LTIP('astuce', `La valeur intrinsèque est calculée par l'application : la moyenne d'un DCF (Free Cash Flow, bénéfice net, dette nette, nombre d'actions) et du bénéfice par action attendu multiplié par un PE de référence (moyenne du PE sur 5 ans et du PE du secteur). Tout vient de la fiche et le détail est dans l'infobulle. Pour recouper, vous pouvez la comparer à celle d'un site comme Alpha Spread.`),
       LTIP('astuce', `Le PE sectoriel n'est pas toujours facile à trouver directement. Deux pistes : <a href="https://stockanalysis.com" target="_blank" rel="noopener noreferrer">stockanalysis.com</a> propose des pages par industrie avec une moyenne déjà calculée ; le tableau sectoriel de <a href="https://pages.stern.nyu.edu/~adamodar/" target="_blank" rel="noopener noreferrer">Damodaran (NYU Stern)</a> est la référence académique, en anglais.`),
       LH(`Section 5, Décision`),
       LP(`<strong>Objectif</strong> : trancher, par écrit. Cochez la checklist, listez points forts et points faibles, rédigez votre thèse d'investissement (les raisons pour lesquelles vous investissez et ce qui vous ferait changer d'avis), notez votre conviction et fixez un prix d'achat cible.`),
@@ -14680,7 +14775,7 @@ const LEARN_INDICATORS = {
   secteur: { how:`Le secteur et l'industrie précise. Ils servent à comparer l'entreprise à ses vraies concurrentes et à répartir vos analyses.`, warn:`Comparez toujours les ratios entre entreprises du même secteur.` },
   marketCap: { how:`La taille de l'entreprise en bourse. Les très grandes entreprises sont généralement plus stables, mais croissent souvent moins vite que les petites.`, ex:`Cours de 190 $ × 15 Md d'actions = 2 850 Md$, soit 2,85 T$.`, warn:`Valeur du moment : pas de notion de TTM ici.` },
   tailleCapi: { how:`Classe l'entreprise par taille de capitalisation boursière (Market Cap), calculée automatiquement : méga-capitalisation à partir de 200 Md, grande capitalisation de 10 à 200 Md, capitalisation moyenne de 2 à 10 Md, petite capitalisation en dessous.`, ex:`Un Market Cap de 2,85 T$ (2 850 Md$) : méga-capitalisation.`, warn:`Une grande taille rassure sur la stabilité mais ne garantit ni une bonne valorisation ni une forte croissance future.` },
-  ceo: { how:`Le dirigeant et son statut de fondateur ou non. Un dirigeant fondateur est souvent vu comme un signe d'engagement à long terme.` },
+  ceo: { how:`Le dirigeant principal de l'entreprise. Regardez depuis quand il est en poste et ce qu'il a réalisé.` },
   nbEmployes: { how:`Le nombre de salariés. L'application en déduit le chiffre d'affaires par employé, un indicateur de productivité.`, ex:`Un chiffre d'affaires de 391 Md$ pour 160 000 employés : environ 2,4 M$ par employé.` },
   dateCreation: { how:`L'année de fondation. Une entreprise ancienne a traversé plusieurs cycles économiques, ce qui rassure sur sa résilience.` },
   dateIPO: { how:`La date de l'introduction en bourse et le prix initial. Permet de mesurer le chemin parcouru depuis l'entrée en bourse.`, ex:`Une action introduite à 20 $ et cotée 200 $ a été multipliée par 10.` },
@@ -14742,12 +14837,11 @@ const LEARN_INDICATORS = {
   croissanceEstimeeEps: { how:`Le rythme de croissance annuel (CAGR) attendu du bénéfice par action sur 3 ans. Vous saisissez ce taux annuel, la croissance totale sur 3 ans se calcule toute seule. Le PEG est le PE divisé par ce CAGR.`, ex:`Un bénéfice par action attendu en hausse de 50 % au total sur 3 ans correspond à un CAGR d'environ 14,5 % par an : c'est 14,5 que vous saisissez, pas 50.` },
   rendementFcf: { how:`Le cash réel (FCF) que l'entreprise dégage en un an, divisé par sa capitalisation boursière : combien de cash vous rapporterait chaque année l'entreprise entière si vous l'achetiez au prix du marché. Calculé automatiquement à partir du FCF et du Market Cap déjà saisis.`, ex:`FCF de 5 Md pour une capitalisation de 100 Md : rendement du FCF de 5 %.`, warn:`Une entreprise en forte croissance qui réinvestit beaucoup affiche un rendement faible sans que ce soit mauvais : il avantage surtout les entreprises matures. Un FCF exceptionnel (ou très bas) sur une seule année fausse aussi le chiffre. Gardez la même période (TTM) pour le FCF et les autres chiffres.` },
   peg: { how:`Le PE divisé par la croissance des bénéfices (en %). Il permet de savoir si l'on paie cher ou non la croissance.`, ex:`PE de 20 et croissance de 15 % : PEG de 1,33.`, warn:`Le PEG dépend d'une prévision de croissance : plus elle est incertaine, moins le PEG est fiable.` },
-  bearCase: { how:`La même valeur calculée dans un scénario prudent (croissance × 0,6, taux d'actualisation + 1 point, PE prudent × 0,8) : ce que vaudrait l'entreprise si les choses tournaient moins bien. Elle donne une idée du risque de baisse.`, ex:`Valeur intrinsèque de 180 $, Bear case de 134 $ : si la croissance déçoit, la valeur serait plus basse.`, warn:`Ce n'est pas une prévision de krach, juste un scénario prudent parmi d'autres.` },
-  bullCase: { how:`La même valeur calculée dans un scénario favorable (croissance × 1,4, taux d'actualisation − 1 point, PE prudent × 1,2) : ce que vaudrait l'entreprise si tout se passait bien. Elle donne une idée du potentiel de hausse.`, ex:`Valeur intrinsèque de 180 $, Bull case de 242 $ : c'est le potentiel si la croissance dépasse les attentes.`, warn:`À utiliser avec prudence : un grand écart entre Bear et Bull signale une entreprise difficile à évaluer.` },
-  valeurIntrinseque: { how:`La valeur d'une action d'après ce que l'entreprise gagne réellement, estimée avec prudence. L'application fait deux calculs indépendants. Premier calcul, la méthode DCF : on part de la moyenne du Free Cash Flow et du bénéfice net (celui des deux qui existe s'il en manque un). Pour une entreprise qui investit énormément, la moitié des investissements (capex) au-delà de 15 % du chiffre d'affaires est rajoutée au FCF. Cette base croît pendant 3 ans de la croissance estimée de l'EPS, plafonnée à 15 % (8 % si rien n'est renseigné, 5 ans si l'on retombe sur la croissance passée du bénéfice). Ensuite elle ne croît pas plus vite que le chiffre d'affaires attendu et ralentit chaque année jusqu'à 2,5 %. Chaque année est ramenée à sa valeur d'aujourd'hui avec un taux de 9 % (le rendement annuel exigé), on ajoute ce que vaut l'entreprise après 10 ans, on retire la dette nette et on divise par le nombre d'actions (Free Float + Closely Held). Second calcul : le bénéfice par action (EPS actuel) multiplié par un PE prudent, le plus bas entre le PE moyen sur 5 ans et le PE du secteur, et jamais plus de 30. La valeur intrinsèque est la moyenne des deux, sans dépasser le plus bas de plus de 25 % : quand les deux calculs se contredisent, on reste près du plus prudent. Sans EPS positif ou sans PE de repère, le DCF est utilisé seul. Aucune saisie : tout vient de la fiche.`, ex:`Base de 10 Md, croissance de 10 % pendant 3 ans, chiffre d'affaires attendu à + 8 % par an, dette nette de 20 Md et 1 Md d'actions : le DCF donne environ 198 par action. EPS de 9 et PE prudent de 18 : 162. Valeur intrinsèque : 180, la moyenne. Cours de 150 : sous-évaluation de 17 % ((180 − 150) ÷ 180).`, warn:`Très sensible aux hypothèses : une croissance plus forte ou un taux plus bas font monter la valeur très vite. Elle n'apparaît pas si la moyenne du FCF et du bénéfice net est négative ou nulle, ni si ces deux chiffres, la dette nette ou les actions manquent. Ne convient pas aux banques, assureurs et holdings. Une estimation, pas une certitude : comparez-la aux multiples (PE, PEG) et à votre jugement.` },
+  bearCase: { how:`La même valeur calculée dans un scénario prudent (croissance × 0,6, taux d'actualisation + 1 point, PE de référence × 0,8) : ce que vaudrait l'entreprise si les choses tournaient moins bien. Elle donne une idée du risque de baisse.`, ex:`Valeur intrinsèque de 191 $, Bear case de 141 $ : si la croissance déçoit, la valeur serait plus basse.`, warn:`Ce n'est pas une prévision de krach, juste un scénario prudent parmi d'autres.` },
+  bullCase: { how:`La même valeur calculée dans un scénario favorable (croissance × 1,4, taux d'actualisation − 1 point, PE de référence × 1,2) : ce que vaudrait l'entreprise si tout se passait bien. Elle donne une idée du potentiel de hausse.`, ex:`Valeur intrinsèque de 191 $, Bull case de 249 $ : c'est le potentiel si la croissance dépasse les attentes.`, warn:`À utiliser avec prudence : un grand écart entre Bear et Bull signale une entreprise difficile à évaluer.` },
+  valeurIntrinseque: { how:`La valeur d'une action d'après ce que l'entreprise gagne réellement. L'application fait deux calculs indépendants. Premier calcul, la méthode DCF : on part de la moyenne du Free Cash Flow et du bénéfice net (celui des deux qui existe s'il en manque un). Pour une entreprise qui investit énormément, la moitié des investissements (capex) au-delà de 15 % du chiffre d'affaires est rajoutée au FCF. Cette base croît pendant 3 ans de la croissance estimée de l'EPS, plafonnée à 15 % (8 % si rien n'est renseigné, 5 ans si l'on retombe sur la croissance passée du bénéfice). Ensuite elle ne croît pas plus vite que le chiffre d'affaires attendu et ralentit chaque année jusqu'à 2,5 %. Chaque année est ramenée à sa valeur d'aujourd'hui avec un taux de 8,5 % (le rendement annuel exigé), on ajoute ce que vaut l'entreprise après 10 ans, on retire la dette nette et on divise par le nombre d'actions (Free Float + Closely Held). Second calcul : le bénéfice par action attendu dans 12 mois (compté au plus 25 % au-dessus du bénéfice actuel) et ramené à aujourd'hui, multiplié par un PE de référence, la moyenne du PE moyen sur 5 ans et du PE du secteur (chacun compte pour 35 au plus). La valeur intrinsèque est la moyenne des deux, sans dépasser le plus bas de plus de 25 % : quand les deux calculs se contredisent, on reste près du plus bas. Sans EPS positif ou sans PE de repère, le DCF est utilisé seul. Aucune saisie : tout vient de la fiche.`, ex:`Base de 10 Md, croissance de 10 % pendant 3 ans, chiffre d'affaires attendu à + 8 % par an, dette nette de 20 Md et 1 Md d'actions : le DCF donne environ 217 par action. EPS attendu de 10, soit 9,22 aujourd'hui, et PE de référence de 18 : 166. Valeur intrinsèque : 191, la moyenne. Cours de 150 : sous-évaluation de 21 % ((191 − 150) ÷ 191).`, warn:`Très sensible aux hypothèses : une croissance plus forte ou un taux plus bas font monter la valeur très vite. Elle n'apparaît pas si la moyenne du FCF et du bénéfice net est négative ou nulle, ni si ces deux chiffres, la dette nette ou les actions manquent. Ne convient pas aux banques, assureurs et holdings. Une estimation, pas une certitude : comparez-la aux multiples (PE, PEG) et à votre jugement.` },
   beta: { how:`La sensibilité de l'action aux mouvements du marché. 1 : évolue comme le marché ; plus de 1 : plus volatile ; moins de 1 : plus stable.`, ex:`Avec un bêta de 1,3, si le marché baisse de 10 %, l'action baisse en moyenne de 13 %.` },
   positionShort: { how:`La part des actions vendues à découvert (pari à la baisse). Un pourcentage élevé signifie que beaucoup d'investisseurs parient contre l'entreprise.`, warn:`Introuvable sur TradingView et Alpha Spread : utilisez <a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>. Ouvrez la page de l'action, onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics) : c'est la ligne « Short % of Float ».` },
-  ratioVenteADecouvert: { how:`Le nombre de jours de volume normal nécessaires pour racheter toutes les actions vendues à découvert.`, warn:`Introuvable sur TradingView et Alpha Spread : utilisez <a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>. Ouvrez la page de l'action, onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics) : c'est la ligne « Short Ratio ».` },
   wallStreet: { how:`Les prix cibles à 1 an des analystes : maximum, moyenne et minimum. Vous saisissez les prix, l'application calcule la hausse attendue en % par rapport au prix actuel (rouge sous 0 %, jaune de 0 à 10 %, vert clair de 10 à 30 %, vert foncé au-dessus) et les trace en éventail.`, ex:`Prix actuel de 100 $ et prix cible moyen de 118 $ : hausse attendue de +18 %, en vert clair. À droite, la carte « Prévision long terme » : vous saisissez le chiffre d'affaires et le bénéfice net estimés dans 5 ans, et l'application en déduit la croissance annuelle (CAGR) de chacun, la marge nette future, le PE sur le bénéfice futur et un cours théorique à PE constant. La jauge du consensus (Strong Sell, Sell, Hold, Buy, Strong Buy) reprend la recommandation moyenne des analystes : réglez l'aiguille à la main d'après TradingView ou le site de votre courtier.`, warn:`Les analystes se trompent souvent : servez-vous-en comme d'un ordre de grandeur, pas comme d'une promesse.` },
   graphique: { how:`Collez une capture du graphique de cours pour garder une trace visuelle de la tendance.` },
   conclusionValorisation: { how:`Votre verdict sur le prix : cher, correct ou bon marché, et pourquoi.` },
@@ -15423,19 +15517,28 @@ function lectureShown(c, section, f, row){
   if(f.type === 'checklist') return computeBuffettScore(c).checked > 0;
   if(f.type === 'nextReport') return !!reportInfo(c);
   if(f.type === 'sharesTrio') return isFieldFilled(c, section, f) || str(c.fields.financier.detenuInities) || str(c.fields.financier.detenuInstitutions);
-  if(f.type === 'dividend') return !!(v && (v.mode || str(v.notes)));
+  if(f.type === 'dividend') return !!(v && v.mode);
   if(f.type === 'image') return !!v;
   return !!isFieldFilled(c, section, f);
 }
-// Groupes de la fiche en LECTURE (le formulaire garde ceux de SECTIONS) : [titre, icône, champs dans l'ordre]. Un champ absent d'ici tombe dans « Autres informations ».
+// Groupes de la fiche en LECTURE (le formulaire garde ceux de SECTIONS) : [titre, icône, champs dans l'ordre, forme]. Un champ absent d'ici tombe dans « Autres informations ».
+// FORME (2026-12-28, demande de l'auteur : « c'est toujours la même structure sur toute la fiche ») : '' = cases colorées (tuiles) ; 'hero' = bandeau de grands chiffres séparés par des filets ;
+// 'bars' = une ligne par indicateur avec une jauge (note sur 100 de l'indicateur) ; 'facts' = liste libellé / valeur ; 'story' = textes les uns sous les autres, titre à gauche ;
+// ajouter ' half' = une demi-largeur (les groupes voisins se placent côte à côte, un groupe resté seul prend toute la ligne).
 const LV_LAYOUT = {
-  identite:[['Carte d\'identité','id',['ticker','cotation','secteur','paysSiege','ceo','dateCreation','dateIPO','prochainRapport']], ['Taille','size',['marketCap','tailleCapi','nbEmployes']], ['Activité','work',['activitePrincipale','autresActivites','clients']], ['Avantage concurrentiel (MOAT)','shield',['moatDescription']], ['Dividende','coin',['politiqueDividende']]],
-  financier:[['Résultats et croissance','bars',['chiffreAffaires','beneficeNet','croissanceCA','croissanceBenef']], ['Rentabilité','target',['margeBrute','margeNette','margeFcf','roe','roic','roa']], ['Cash et investissements','coin',['fcf','conversionFcf','capex','capexRatio']], ['Bilan','size',['totalActif','tresorerie','detteTotal','detteNette']], ['Solidité','shield',['detteActif','detteTotalActif','tresorerieDette','scoreSolvabilite','probaFaillite']], ['Compte de résultat','flow',['profitBrut','operatingIncome','impotsResultat','chargesVentes','sankeyVisuel']], ['Origine du chiffre d\'affaires','pie',['revenuSource','revenuPays']], ['Actionnariat','people',['nbActions']], ['Évolution dans le temps','trend',['reportHistory']]],
-  croissance:[['Perspectives chiffrées','trend',['croissanceAttendueCA','croissanceAttendueBenef']], ['Marché et concurrence','work',['marcheEnCroissance','partMarche','concurrents','diversificationSecteur']], ['Leviers et risques','flow',['innovationTech','catalyseurs','risque']]],
-  valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps']], ['Valeur estimée','target',['valeurIntrinseque','bearCase','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales']], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel']], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort','ratioVenteADecouvert']], ['Graphique du cours','trend',['graphique']], ['Conclusion','check',['conclusionValorisation']]],
+  identite:[['En bref','size',['marketCap','nbEmployes','dateCreation','prochainRapport'],'hero'], ['Carte d\'identité','id',['secteur','paysSiege','cotation','ceo','dateIPO'],'facts half'], ['Dividende','coin',['politiqueDividende'],'facts half'], ['Activité','work',['activitePrincipale','autresActivites','clients'],'story'], ['Avantage concurrentiel (MOAT)','shield',['moatDescription']]],
+  financier:[['Résultats et croissance','bars',['chiffreAffaires','beneficeNet','croissanceCA','croissanceBenef'],'hero'], ['Rentabilité','target',['margeBrute','margeNette','margeFcf','roe','roic','roa'],'bars half'], ['Solidité','shield',['conversionFcf','detteActif','detteTotalActif','tresorerieDette','scoreSolvabilite','probaFaillite'],'bars half'], ['Cash et investissements','coin',['fcf','capex','capexRatio'],'facts half'], ['Bilan','size',['totalActif','tresorerie','detteTotal','detteNette'],'facts half'], ['Compte de résultat','flow',['profitBrut','operatingIncome','impotsResultat','chargesVentes'],'hero'], ['Du chiffre d\'affaires au bénéfice','flow',['sankeyVisuel']], ['Origine du chiffre d\'affaires','pie',['revenuSource','revenuPays']], ['Actionnariat','people',['nbActions']], ['Évolution dans le temps','trend',['reportHistory']]],
+  croissance:[['Perspectives chiffrées','trend',['croissanceAttendueCA','croissanceAttendueBenef'],'hero'], ['Marché et concurrence','work',['marcheEnCroissance','partMarche','concurrents','diversificationSecteur','innovationTech'],'story'], ['Catalyseurs et risques','flow',['catalyseurs','risque']]],
+  valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps'],'hero'], ['Valeur estimée','target',['bearCase','valeurIntrinseque','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales'],'bars'], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel'],'facts'], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort'],'facts half'], ['Conclusion','check',['conclusionValorisation'],'story half'], ['Graphique du cours','trend',['graphique']]],
   personnelle:[['Décision','target',['conviction','decision','prixAchatCible']], ['Thèse d\'investissement','work',['these']], ['Forces et faiblesses','shield',['pointsForts','pointsFaibles']], ['Checklist Buffett','check',['regleBuffett']]]
 };
-const LV_ICONS = {
+// Répètent une information déjà visible : ticker (en-tête), taille (se lit dans le Market Cap) ; le PE est déjà dans le graphique des PE, le compte de résultat dans son schéma (voir lvRepeats)
+const LV_SKIP = ['ticker', 'tailleCapi'];
+function lvRepeats(body, key){
+  if(['peActuel','peForward','peHistorique','peSectoriel'].includes(key)) return !!body.querySelector('[data-f="peVisuel"] .pev-bars');
+  if(['profitBrut','operatingIncome','impotsResultat','chargesVentes'].includes(key)) return !!body.querySelector('[data-f="sankeyVisuel"] .skv-scroll');
+  return false;
+}const LV_ICONS = {
   id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.5 5.4-1.5 6 0M15 10h3M15 14h3"/>', size:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', coin:'<circle cx="12" cy="12" r="9"/><path d="M14.8 9a3 3 0 0 0-2.8-1.5c-3.8 0-3.8 4.5 0 4.5s3.8 4.5 0 4.5A3 3 0 0 1 9.2 15M12 5.5v2M12 16.5v2"/>', bars:'<rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/>',
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', flow:'<path d="M3 6h5c5 0 4 6 9 6h4M3 18h5c5 0 4-6 9-6M18 9l3 3-3 3"/>', pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>', people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>', trend:'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>', check:'<path d="M9 6h12M9 12h12M9 18h12M3 6l1.2 1.2L6.5 5M3 12l1.2 1.2L6.5 11M3 18l1.2 1.2L6.5 17"/>'
@@ -15443,30 +15546,37 @@ const LV_ICONS = {
 function lvIcon(k){ return `<span class="lv-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LV_ICONS[k] || LV_ICONS.id}</svg></span>`; }
 function lvPanels(body, key){
   const kids = Array.from(body.children).filter(ch => !ch.classList.contains('add-field-btn')), used = new Set();
-  const add = (title, icon, els) => {
+  const add = (title, icon, els, form) => {
     if(!els.length) return;
-    const p = document.createElement('div'); p.className = 'lv-panel';
+    const kind = String(form || '').split(' ')[0], p = document.createElement('div'); p.className = 'lv-panel' + (form ? ' k-' + form.split(' ').join(' k-') : '');
     const h = document.createElement('div'); h.className = 'field-group'; h.innerHTML = lvIcon(icon) + `<span>${title}</span>`; p.appendChild(h);
     els.forEach(el => {
       used.add(el);
-      if(el.classList.contains('field-row')) el.classList.add(el.querySelector('.rich-textarea, .client-list, .pie-wrap') ? 'lv-text' : (el.querySelector('.checklist, .chart-image-wrap, .ws-top, .pev, #sharesViz, .div-grid, .trio-row') || el.dataset.f === 'politiqueDividende' ? 'lv-wide' : 'lv-tile'));
+      if(el.classList.contains('field-row')) el.classList.add(kind === 'story' ? 'lv-story' : kind && !el.querySelector('.pev') ? 'lv-' + kind : el.querySelector('.rich-textarea, .client-list, .pie-wrap') ? 'lv-text' : (el.querySelector('.checklist, .chart-image-wrap, .ws-top, .pev, #sharesViz, .div-grid, .trio-row') ? 'lv-wide' : 'lv-tile'));
+      if(kind === 'bars'){ const m = document.createElement('span'); m.className = 'lv-meter'; m.innerHTML = '<i></i>'; el.appendChild(m); }
       p.appendChild(el);
     });
     body.appendChild(p);
   };
-  (LV_LAYOUT[key] || []).forEach(g => add(g[0], g[1], g[2].map(k => kids.find(ch => ch.dataset.f === k)).filter(Boolean)));
-  add('Autres informations', 'id', kids.filter(ch => !used.has(ch) && ch.classList.contains('field-row')));
+  (LV_LAYOUT[key] || []).forEach(g => add(g[0], g[1], g[2].map(k => kids.find(ch => ch.dataset.f === k)).filter(Boolean), g[3]));
+  add('Autres informations', 'id', kids.filter(ch => !used.has(ch) && ch.classList.contains('field-row') && !LV_SKIP.includes(ch.dataset.f)), 'facts');
+  const est = body.querySelector('[data-f="valeurIntrinseque"]');   // fourchette Bear / Bull sous les trois valeurs
+  if(est){ const r = document.createElement('div'); r.className = 'lv-range'; est.parentNode.appendChild(r); }
   kids.forEach(ch => { if(!used.has(ch)) ch.remove(); });   // titres de groupe du formulaire et résumé répété ; la page est redessinée en modification
 }
 // Nombre de colonnes selon le nombre de cases visibles : jamais de ligne à trous quand on peut l'éviter
 function lvColumns(panel){
-  const vis = Array.from(panel.querySelectorAll(':scope > .field-row:not(.lv-hide)')), tiles = vis.filter(r => r.classList.contains('lv-tile')), texts = vis.filter(r => r.classList.contains('lv-text')), n = tiles.length;
+  const vis = Array.from(panel.querySelectorAll(':scope > .field-row:not(.lv-hide)')), forms = vis.filter(r => r.matches('.lv-hero, .lv-bars, .lv-facts')).length, tiles = vis.filter(r => r.classList.contains('lv-tile')), texts = vis.filter(r => r.classList.contains('lv-text')), n = tiles.length;
   panel.style.setProperty('--n', n ? ({ 1:1, 2:2, 3:3, 4:4, 5:5, 6:3, 9:3 }[n] || 4) : 2);
   panel.style.setProperty('--m', n ? ({ 1:1, 2:2, 4:2, 8:2 }[n] || 3) : 2);
+  panel.style.setProperty('--h', Math.max(1, forms));
   vis.forEach(r => r.classList.remove('lv-odd'));
+  // Première case visible (pas de filet avant elle) et, sur deux colonnes, première de chaque ligne
+  vis.filter(r => !r.matches('.lv-text, .lv-wide, .lv-tile')).forEach((r, i) => { r.classList.toggle('lv-first', !i); r.classList.toggle('lv-left', i % 2 === 0); });
   if(n % 2) tiles[n - 1].classList.add('lv-odd');
   if(texts.length % 2) texts[texts.length - 1].classList.add('lv-odd');
-}function paintReadMode(){
+}
+function paintReadMode(){
   const page = document.querySelector('#main .wrap.page.lecture'), c = getActive();
   if(!page || !c) return;
   const bodies = page.querySelectorAll('[id^="sec-"] > .section-body, #position-card > .section-body');
@@ -15537,6 +15647,7 @@ function lvColumns(panel){
     const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT);
     while(w.nextNode()){ const n = w.currentNode, s = /\d[.,]\d|\d%/.test(n.data) ? lvNice(n.data) : n.data; if(s !== n.data) n.data = s; }
   });
+  const parts = {}; computeRadarAxes(c).forEach(a => a.parts.forEach(p => { parts[p.key] = p; }));   // note sur 100 de chaque indicateur, pour les jauges
   SECTIONS.forEach(section => {
     const body = page.querySelector('#sec-' + section.key + ' > .section-body');
     if(!body) return;
@@ -15546,14 +15657,25 @@ function lvColumns(panel){
       if(ch.parentNode !== group){ closeGroup(); group = ch.parentNode; n = 0; }
       if(ch.classList.contains('field-group')) return;
       if(ch.classList.contains('lecture-note') || ch.classList.contains('add-field-btn')) return;
+      if(ch.classList.contains('lv-range')){ const h = buildValuationLine(c); if(ch.dataset.h !== h){ ch.dataset.h = h; ch.innerHTML = h; } return; }
       let show = true;
-      if(ch.dataset.f){ const f = section.fields.find(x => x.key === ch.dataset.f); show = !f || lectureShown(c, section, f, ch); }
+      if(ch.dataset.f){ const f = section.fields.find(x => x.key === ch.dataset.f); show = (!f || lectureShown(c, section, f, ch)) && !lvRepeats(body, ch.dataset.f); }
+      const meter = ch.querySelector(':scope > .lv-meter > i');
+      if(meter){ const p = parts[ch.dataset.f], ok = p && p.score !== null; meter.parentNode.classList.toggle('lv-none', !ok); if(ok){ meter.style.width = Math.max(3, Math.round(p.score)) + '%'; meter.style.background = ch.style.getPropertyValue('--tile') || 'var(--border-strong)'; } }
       else if(ch.classList.contains('custom')) show = Array.from(ch.querySelectorAll('input')).some(i => i.value.trim());
       ch.classList.toggle('lv-hide', !show);
-      if(show && ['valeurIntrinseque','bearCase','bullCase'].includes(ch.dataset.f)){ const ec = computeEcart(c, ch.dataset.f); if(ec === null) ch.style.removeProperty('--tile'); else ch.style.setProperty('--tile', ec < 0 ? 'var(--green)' : 'var(--red)'); }
+      if(show && ['valeurIntrinseque','bearCase','bullCase'].includes(ch.dataset.f)){ const ec = computeEcart(c, ch.dataset.f); if(ec === null || Math.abs(ec) <= ECART_PROCHE) ch.style.removeProperty('--tile'); else ch.style.setProperty('--tile', ec < 0 ? 'var(--green)' : 'var(--red)'); }
       if(show){ n++; total++; }
     });
     closeGroup();
+    // Demi-largeurs : deux groupes voisins côte à côte ; celui qui reste seul prend toute la ligne
+    let mate = null;
+    body.querySelectorAll(':scope > .lv-panel:not(.lv-hide)').forEach(x => {
+      x.classList.remove('lone');
+      if(!x.classList.contains('k-half')){ if(mate) mate.classList.add('lone'); mate = null; }
+      else mate = mate ? null : x;
+    });
+    if(mate) mate.classList.add('lone');
     const p = sectionProgress(c, section), miss = p.total - p.filled;
     let note = body.querySelector(':scope > .lecture-note');
     if(!miss){ if(note) note.remove(); return; }
@@ -17136,7 +17258,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 405;
+const APP_BUILD = 406;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -17733,7 +17855,7 @@ function sxCoverSentences(text, maxLines, cls, width){
     // Écart exprimé en % de la VALEUR estimée, dans les deux sens (« 7 % au-dessus de la valeur estimée »), pour que la phrase soit exacte
     const gap = Math.round((ivPrice / ivVal - 1) * 100);
     const txt = gap > 100 ? 'Plus du double de la valeur estimée' : (gap > 0 ? gap + ' % au-dessus de la valeur estimée' : (gap < 0 ? Math.abs(gap) + ' % sous la valeur estimée' : 'Cours proche de la valeur estimée'));
-    const col = ivE > 0.05 ? TOOLTIP_TIER_COLORS.mauvais : (ivE < -0.05 ? TOOLTIP_TIER_COLORS.tresbon : '#c3cee5');
+    const col = ivE > ECART_PROCHE ? TOOLTIP_TIER_COLORS.mauvais : (ivE < -ECART_PROCHE ? TOOLTIP_TIER_COLORS.tresbon : '#c3cee5');
     ivPill = `<b class="ov-pill" style="color:${col};border-color:${col}">${txt}</b>`;
   }
   const ivHtml = '';
@@ -17837,12 +17959,11 @@ function buildSummaryPages(c){
   const emp = parseMoney(idn.nbEmployes);
   const ipo = idn.dateIPO && idn.dateIPO.date;
   const moatTxt = sxFull(idn.moatDescription);
-  const ipoPx = parseMoney(idn.dateIPO && idn.dateIPO.prixInitial);
   const sectBlock = (sect || indus) ? `<div class="sx-sector">${sect ? `<div><span>Secteur</span><b>${escapeHtml(sect)}</b></div>` : ''}${indus ? `<div><span>Industrie</span><b>${escapeHtml(indus)}</b></div>` : ''}</div>` : '';
   const p1 = `<div class="sx-meta sx-meta-in">${chips}</div>${sectBlock}
     <div class="sx-tx sx-actb"><div class="sx-txl">Activité principale</div><div class="sx-act">${sxFull(idn.activitePrincipale) || '<span class="sx-mut">Activité à renseigner</span>'}</div></div>
     ${sxText('Autres activités', idn.autresActivites)}
-    <div class="sx-g sx-g4 sx-compact">${sxTile('Market Cap', money(mc))}${sxTile('Taille', tt ? ({ tresbon:'Méga-cap.', bon:'Grande cap.', moyen:'Cap. moyenne', mauvais:'Petite cap.' })[tt] : '—', tt ? TOOLTIP_TIER_COLORS[tt] : null, '', 'sx-t-s')}${sxTile('Fondée', sxShort(idn.dateCreation, 14) || '—')}${sxTile('IPO', sxShort(ipo, 14) || '—', null, ipoPx === null ? '' : 'prix initial : ' + plain(ipoPx), ipoPx === null ? '' : 'sx-t-ipo')}${sxTile('Employés', emp === null ? '—' : fmtNum(emp, 0))}${sxTile('CEO', sxShort(idn.ceo, 30) || '—', null, '', 'sx-t-s')}${sxTile('Siège', sxShort(idn.paysSiege && idn.paysSiege.siegeSocial, 30) || '—', null, '', 'sx-t-s')}${sxTile('Dividende', divV, divC, divS, divS ? 'sx-t-s' : '')}</div>
+    <div class="sx-g sx-g4 sx-compact">${sxTile('Market Cap', money(mc))}${sxTile('Taille', tt ? ({ tresbon:'Méga-cap.', bon:'Grande cap.', moyen:'Cap. moyenne', mauvais:'Petite cap.' })[tt] : '—', tt ? TOOLTIP_TIER_COLORS[tt] : null, '', 'sx-t-s')}${sxTile('Fondée', sxShort(idn.dateCreation, 14) || '—')}${sxTile('IPO', sxShort(ipo, 14) || '—')}${sxTile('Employés', emp === null ? '—' : fmtNum(emp, 0))}${sxTile('CEO', sxShort(idn.ceo, 30) || '—', null, '', 'sx-t-s')}${sxTile('Siège', sxShort(idn.paysSiege && idn.paysSiege.siegeSocial, 30) || '—', null, '', 'sx-t-s')}${sxTile('Dividende', divV, divC, divS, divS ? 'sx-t-s' : '')}</div>
     <div class="sx-moat">${sxGauge(moat === null ? 0 : moat / 10, moatCol || none, moat === null ? '—' : fmtNum(moat, 1) + '<i>/10</i>', 'MOAT')}<div class="sx-tx sx-moat-t"><div class="sx-txl">Avantage concurrentiel</div><div class="sx-txv">${moatTxt || '<span class="sx-mut">À renseigner</span>'}</div></div></div>
     ${clients.length ? `<div class="sx-tx"><div class="sx-txl">Clients</div><div class="sx-clients">${clients.map(x => `<span class="sx-client">${escapeHtml(x)}</span>`).join('')}</div></div>` : ''}`;
 
@@ -18837,34 +18958,6 @@ function renderInner(){
           </div></div></div>`;
         return;
       }
-      if(field.type === 'ceoFondateur'){
-        const fd = (c.fields.identite.fondateurDifferent && typeof c.fields.identite.fondateurDifferent === 'object') ? c.fields.identite.fondateurDifferent : { active:false, nom:'' };
-        const ceoVal = value || '';
-        let ceoInputHtml;
-        let extraHtml;
-        if(!fd.active){
-          const sz = Math.max(String(ceoVal).length, 4) + 1;
-          ceoInputHtml = `<div class="founder-box">
-            <input type="text" size="${sz}" data-section="${section.key}" data-field="${field.key}" data-type="text" value="${escapeHtml(ceoVal)}">
-            <span class="founder-box-label">Fondateur</span>
-          </div>`;
-          extraHtml = `<button class="founder-diff-btn" id="founderDiffBtn">Fondateur différent ?</button>`;
-        } else {
-          ceoInputHtml = `<input type="text" data-section="${section.key}" data-field="${field.key}" data-type="text" value="${escapeHtml(ceoVal)}">`;
-          const fdSz = Math.max(String(fd.nom || '').length, 4) + 1;
-          extraHtml = `<div class="founder-box">
-            <input type="text" id="founderNameInput" size="${fdSz}" placeholder="Nom du fondateur" value="${escapeHtml(fd.nom || '')}">
-            <span class="founder-box-label">Fondateur</span>
-            <button class="founder-remove" id="founderRemoveBtn" title="Retirer">✕</button>
-          </div>`;
-        }
-        html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div>
-          <div class="field-value"><div class="value-with-note">
-            ${ceoInputHtml}
-            ${extraHtml}
-          </div></div></div>`;
-        return;
-      }
       if(field.type === 'stars'){
         const n = parseFloat(value) || 0;
         html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div>
@@ -18886,10 +18979,6 @@ function renderInner(){
         const sub = k => `data-duo-section="${section.key}" data-duo-field="${field.key}" data-duo-sub="${k}"`;
         const numIn = (k, min) => `<input type="text" inputmode="decimal" size="${Math.max(String(obj[k] || '').length, min) + 1}" ${sub(k)} value="${escapeHtml(obj[k] || '')}">`;
         const y = computeDividendYield(c), po = computeDividendPayout(c);
-        // La case "Précisions" peut être enlevée (notesHidden = '1') puis remise ; le texte saisi n'est jamais effacé, pour pouvoir annuler une erreur
-        const notesCell = label => obj.notesHidden === '1'
-          ? `<div class="div-cell div-wide"><button type="button" class="link-btn" data-div-notes="show">+ Remettre la case Précisions${obj.notes ? ' (votre texte est conservé)' : ''}</button></div>`
-          : `<div class="div-cell div-wide"><span class="duo-label">${label}</span><div class="notes-row"><input type="text" ${sub('notes')} value="${escapeHtml(obj.notes || '')}"><button type="button" class="field-remove" data-div-notes="hide" aria-label="Enlever la case Précisions" data-tooltip="<div class='tt-desc'>Enlever cette case. Votre texte est conservé : vous pourrez la remettre.</div>">✕</button></div></div>`;
         const freqOpts = ['', 'Trimestrielle', 'Semestrielle', 'Annuelle', 'Mensuelle', 'Irrégulière'].map(o => `<option value="${o}"${o === (obj.frequence || '') ? ' selected' : ''}>${o || 'Choisir...'}</option>`).join('');
         const detail = mode === 'verse' ? `<div class="div-grid">
             <div class="div-cell"><span class="duo-label">Dividende annuel par action</span><div class="value-with-suffix">${numIn('dividendeAction', 3)}<span class="value-suffix">${escapeHtml(c.currency)}</span></div></div>
@@ -18900,8 +18989,7 @@ function renderInner(){
               <div class="value-with-suffix">${obj.croissanceMode === 'montant' ? `<span class="computed" id="computed-identite-politiqueDividende-cagr" data-tooltip="${tipGrowthCalc(c, 'identite.politiqueDividende')}">${escapeHtml(obj.croissance || '—')}</span>` : numIn('croissance', 2)}<span class="value-suffix">%</span></div>
               <div class="div-cagr" id="computed-identite-politiqueDividende-croissanceCagr" data-tooltip="${tipDividendGrowthCagr(c)}">${(() => { const g = computeDividendGrowthCagr(c); return g === null ? '' : '≈ ' + (g > 0 ? '+' : '') + fmtNum(g, 1) + ' %/an'; })()}${renderBadge('croissanceDividende', computeDividendGrowthCagr(c), 'badge-identite-croissanceDividendeCagr')}</div>
             </div>${growthCalcToggle(c, 'identite.politiqueDividende')}</div>
-            ${notesCell('Précisions (historique, dates, particularités)')}
-          </div>` : (mode === 'aucun' ? `<div class="div-grid">${notesCell("Précisions (ex : réinvestit ses bénéfices, rachats d'actions)")}</div>` : (obj.notes ? `<div class="div-grid"><div class="div-cell div-wide"><span class="duo-label">Ancien texte conservé, choisissez une option ci-dessus</span><input type="text" ${sub('notes')} value="${escapeHtml(obj.notes || '')}"></div></div>` : ''));
+          </div>` : ((mode !== 'aucun' && obj.notes) ? `<div class="div-grid"><div class="div-cell div-wide"><span class="duo-label">Ancien texte conservé, choisissez une option ci-dessus</span><input type="text" ${sub('notes')} value="${escapeHtml(obj.notes || '')}"></div></div>` : '');
         html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div>
           <div class="field-value"><div class="currency-toggle">
             <button type="button" class="cur-opt${mode === 'aucun' ? ' active' : ''}" data-div-mode="aucun">Ne verse pas de dividende</button>
@@ -19204,34 +19292,6 @@ function renderInner(){
   bindBuffettChecklistEvents();
   bindPositionEvents();
 
-  const founderDiffBtn = document.getElementById('founderDiffBtn');
-  if(founderDiffBtn) founderDiffBtn.addEventListener('click', () => {
-    const c = getActive();
-    if(!c) return;
-    c.fields.identite.fondateurDifferent = { active:true, nom:'' };
-    touchUpdated(c);
-    saveState();
-    render();
-  });
-  const founderRemoveBtn = document.getElementById('founderRemoveBtn');
-  if(founderRemoveBtn) founderRemoveBtn.addEventListener('click', () => {
-    const c = getActive();
-    if(!c) return;
-    c.fields.identite.fondateurDifferent = { active:false, nom:'' };
-    touchUpdated(c);
-    saveState();
-    render();
-  });
-  const founderNameInput = document.getElementById('founderNameInput');
-  if(founderNameInput) founderNameInput.addEventListener('input', e => {
-    const c = getActive();
-    if(!c) return;
-    if(!c.fields.identite.fondateurDifferent || typeof c.fields.identite.fondateurDifferent !== 'object') c.fields.identite.fondateurDifferent = { active:true, nom:'' };
-    c.fields.identite.fondateurDifferent.nom = e.target.value;
-    touchUpdated(c);
-    saveState();
-    e.target.size = Math.max(e.target.value.length, 4) + 1;
-  });
 
   main.querySelectorAll('[data-duo-section]').forEach(el => {
     el.addEventListener('input', e => {
@@ -19243,10 +19303,6 @@ function renderInner(){
   main.querySelectorAll('[data-growth-calc]').forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.growthCalc, parts = key.split('.'), sub = growthCalcSubs(key), on = growthCalcInfo(getActive(), key).on;
     updateDuo(parts[0], parts[1], sub.mode, on ? '' : 'montant');
-    render();
-  }));
-  main.querySelectorAll('[data-div-notes]').forEach(b => b.addEventListener('click', () => {
-    updateDuo('identite', 'politiqueDividende', 'notesHidden', b.dataset.divNotes === 'hide' ? '1' : '');
     render();
   }));
   main.querySelectorAll('[data-div-mode]').forEach(b => b.addEventListener('click', () => {
