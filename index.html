@@ -4624,6 +4624,23 @@ body.side-wide .si-px{ display:inline; }
   html.side-off .lecture .section-body .lv-tile .duo-item + .duo-item :is(.lv, .computed, .value-suffix){ font-size:16px; }
   html.side-off .lecture .section-body .lv-tile > .field-label{ font-size:15px; }
 }
+/* ---------- TradingView dans les fiches et le Comparateur (2026-12-30) ---------- */
+.tvp{ margin:0 0 18px; padding:12px 16px 14px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+#tvPanel:not(:empty){ margin:18px 0; } #tvPanel .tvp{ margin:0; } #tvPanel .mk-ask{ margin:0; } #cmpBody > .mk-ask, #cmpBody > .tvp, #cmpBody > .tvp-hint{ margin:18px 0; }
+.tvp-h{ display:flex; align-items:center; justify-content:space-between; gap:12px; } .tvp-b{ margin-top:10px; } .tvp-t{ font-size:16px; }
+.tvp-tabs{ display:inline-flex; gap:3px; padding:3px; border-radius:999px; background:var(--bg); }
+.tvp-tabs button{ border:0; background:none; color:var(--ink-soft); font:inherit; font-size:13.5px; font-weight:600; padding:7px 16px; border-radius:999px; cursor:pointer; }
+.tvp-tabs button.on{ background:var(--accent); color:#fff; }
+.tvp-more{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; font-size:13px; color:var(--ink-soft); }
+.tvp-hint{ margin:0 0 18px; padding:12px 16px; border:1px dashed var(--border-strong); border-radius:12px; font-size:13.5px; color:var(--ink-soft); } #tvPanel .tvp-hint{ margin:0; }
+.tvf-open svg{ width:15px; height:15px; }
+#tvFloat{ position:fixed; right:24px; bottom:88px; z-index:46; width:580px; height:min(560px, calc(100vh - 170px)); display:flex; flex-direction:column; border:1px solid var(--border-strong); border-radius:14px; background:var(--card); box-shadow:0 18px 50px rgba(0,0,0,.4); overflow:hidden; }
+#tvFloat .tv-frame{ flex:1 1 auto; min-height:0; border-radius:0; }
+.tvf-h{ display:flex; align-items:center; justify-content:space-between; padding:9px 8px 9px 14px; border-bottom:1px solid var(--border); font-size:14px; cursor:move; touch-action:none; user-select:none; }
+.tvf-h button{ border:0; background:none; color:var(--ink-soft); font:inherit; font-size:15px; width:34px; height:30px; cursor:pointer; }
+@media (max-width:900px){ #tvFloat{ left:8px; right:8px; bottom:calc(var(--tabbar) + 8px); width:auto; height:min(400px, 46vh); } .tvf-h{ cursor:default; } }
+@media (max-width:640px){ .tvp{ padding:9px 10px 10px; border-radius:12px; } #tvPanel:not(:empty){ margin:12px 0; } .tvp-tabs button{ padding:6px 12px; font-size:12.5px; } }
+@media print{ #tvPanel, #tvFloat{ display:none !important; } }
 </style>
 </head>
 <body>
@@ -5060,7 +5077,7 @@ const FIELD_DESCRIPTIONS = {
   diversificationSecteur: "Les différents secteurs ou marchés sur lesquels l'entreprise est positionnée.",
   catalyseurs: "Les événements ou tendances qui pourraient accélérer la croissance future.",
   risque: "Les principaux risques qui pourraient freiner ou menacer l'entreprise.",
-  graphique: "Une capture du graphique de cours, idéalement sur 5 ans, pour visualiser la valorisation historique.",
+  graphique: "Facultatif : le graphique en direct est en haut de la fiche. Ajoutez ici une capture pour garder vos propres tracés ou annotations.",
   prixActuel: "Le prix actuel de l'action sur le marché.",
   epsActuel: "Le bénéfice net par action sur les 12 derniers mois (EPS TTM).",
   epsEstime1an: "Le bénéfice par action estimé par les analystes pour les 12 prochains mois.",
@@ -8396,6 +8413,7 @@ function initCustomTooltips(){
 }
 
 function refreshDerived(){
+  refreshTvPanel();
   checkActiveAlerts();
   if(recordScoreToday(getActive())) saveState(true);
   refreshAllBadges();
@@ -14230,7 +14248,7 @@ function compareTableHtml(list, opts){
   body += textRow("Thèse d'investissement", c => c.fields.personnelle.these);
   if(received) return `<div class="cmp-wrap"><table class="cmp-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
     <div class="s-note">Analyse reçue, en lecture seule. Le « Score détaillé » liste tous les indicateurs qui entrent dans la note ; un indicateur non renseigné s'affiche « — » et est ignoré dans le calcul. Les montants sont dans la devise de l'analyse, sans conversion. Les chiffres sont ceux de son auteur : vérifiez-les avant de vous y fier. Aucun conseil en investissement.</div>`;
-  return `${cmpVerdictHtml(cs, infos, cmpCols)}<div class="cmp-tools"><button type="button" class="link-btn" data-cmp-fold>${cmpFold.size ? 'Tout déplier' : 'Tout replier'}</button></div><div class="cmp-wrap"><table class="cmp-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+  return `${cmpVerdictHtml(cs, infos, cmpCols)}${compareChartHtml()}<div class="cmp-tools"><button type="button" class="link-btn" data-cmp-fold>${cmpFold.size ? 'Tout déplier' : 'Tout replier'}</button></div><div class="cmp-wrap"><table class="cmp-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>
     <div class="s-note">En vert : la meilleure valeur de la ligne (rien en cas d'égalité). Montants dans la devise de chaque analyse, sans conversion. Aucun conseil en investissement.</div>`;
 }
 // Sélection (2026-12-28, demande de l'auteur : « on ne peut pas afficher tous les noms, il y en a trop ») : trois emplacements ; un clic ouvre une liste avec recherche
@@ -14253,7 +14271,7 @@ function comparePickRows(q){
   const same = refSector ? list.filter(x => x.sec === refSector) : [], rest = list.filter(x => !same.includes(x));
   return (same.length ? `<div class="cs-g">Même secteur</div>${same.map(row).join('')}` : '') + (rest.length ? (same.length ? '<div class="cs-g">Autres analyses</div>' : '') + rest.map(row).join('') : '');
 }
-function renderCompareView(){
+function renderCompareView(topOnly){
   const main = document.getElementById('main'), cols = cmpCompanyColors(COMPARE_MAX), peers = comparePeers();
   const pop = i => i !== cmpPick ? '' : `<div class="cs-pop"><input type="search" id="csFind" placeholder="${LANG === 'en' ? 'Name, ticker or sector' : 'Nom, ticker ou secteur'}" aria-label="Rechercher une analyse" autocomplete="off"><div class="cs-list" id="csList">${comparePickRows('')}</div></div>`;
   const slots = Array.from({ length:COMPARE_MAX }, (_, i) => {
@@ -14262,15 +14280,15 @@ function renderCompareView(){
     const s = computeScoreInfo(c), idn = c.fields.identite || {};
     return `<div class="cs-slot${i === cmpPick ? ' open' : ''}" style="--co:${cols[i]}"><button type="button" class="cs-main" data-cs-open="${i}" aria-expanded="${i === cmpPick}" title="Changer d'entreprise">${miniAv(c)}<span class="cs-t" data-i18n="off"><b>${escapeHtml(c.name || 'Sans nom')}</b><small>${escapeHtml([idn.ticker, companySector(c)].filter(Boolean).join(' · '))}</small></span>${s.score === null ? '' : scoreRingHtml(s.score, s.provisional, 46)}<span class="cs-chev" aria-hidden="true"></span></button><button type="button" class="cs-x" data-cs-remove="${i}" aria-label="Retirer de la comparaison">&times;</button>${pop(i)}</div>`;
   }).join('');
-  main.innerHTML = `<div class="wrap page space cmp-page">
-    <div class="cs-head"><h1 class="space-title">Comparateur</h1>${peers ? `<button type="button" class="btn btn-outline btn-sm" data-cs-peers>Comparer les mieux notées du secteur</button>` : ''}</div>
-    <div class="cs-slots">${slots}</div>
-    <div id="cmpBody">${compareTableHtml()}</div>
-  </div>`;
-  main.querySelectorAll('[data-cs-open]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.csOpen; cmpPick = cmpPick === i ? -1 : i; renderCompareView(); }));
+  const top = `    <div class="cs-head"><h1 class="space-title">Comparateur</h1>${peers ? `<button type="button" class="btn btn-outline btn-sm" data-cs-peers>Comparer les mieux notées du secteur</button>` : ''}</div>
+    <div class="cs-slots">${slots}</div>`;
+  const old = topOnly && document.getElementById('cmpTop');   // sinon le graphique se rechargerait à chaque ouverture du menu
+  if(old) old.innerHTML = top;
+  else main.innerHTML = `<div class="wrap page space cmp-page"><div id="cmpTop">${top}</div><div id="cmpBody">${compareTableHtml()}</div></div>`;
+  main.querySelectorAll('[data-cs-open]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.csOpen; cmpPick = cmpPick === i ? -1 : i; renderCompareView(true); }));
   main.querySelectorAll('[data-cs-remove]').forEach(b => b.addEventListener('click', () => setCompareIds(compareIds.filter((id, i) => i !== +b.dataset.csRemove))));
   main.querySelectorAll('[data-cs-peers]').forEach(b => b.addEventListener('click', () => setCompareIds(peers.ids)));
-  main.querySelectorAll('[data-cmp-open]').forEach(b => b.addEventListener('click', () => selectCompany(b.dataset.cmpOpen)));
+  if(!old) main.querySelectorAll('[data-cmp-open]').forEach(b => b.addEventListener('click', () => selectCompany(b.dataset.cmpOpen)));
   const find = document.getElementById('csFind'), list = document.getElementById('csList');
   if(find){
     const choose = id => { const ids = compareIds.slice(); ids[Math.min(cmpPick, ids.length)] = id; setCompareIds(ids); };
@@ -14279,10 +14297,10 @@ function renderCompareView(){
     find.addEventListener('keydown', e => { if(e.key === 'Enter'){ const b = list.querySelector('[data-cs-pick]'); if(b) choose(b.dataset.csPick); } });
     list.addEventListener('click', e => { const b = e.target.closest('[data-cs-pick]'); if(b) choose(b.dataset.csPick); });
   }
-  bindCompareFold(main);
+  if(!old) bindCompareFold(main);
 }
 document.addEventListener('mousedown', e => { if(cmpPick >= 0 && currentView === 'compare' && !(e.target.closest && e.target.closest('.cs-slot.open, .cs-slot [data-cs-open]'))){ cmpPick = -1; document.querySelectorAll('.cs-pop').forEach(x => x.remove()); document.querySelectorAll('.cs-slot.open').forEach(x => x.classList.remove('open')); } });
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && cmpPick >= 0 && currentView === 'compare'){ cmpPick = -1; renderCompareView(); } });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && cmpPick >= 0 && currentView === 'compare'){ cmpPick = -1; renderCompareView(true); } });
 // Replier / déplier une catégorie du tableau sans le redessiner (la position de défilement ne bouge pas)
 function bindCompareFold(root){
   const body = root.querySelector('#cmpBody');
@@ -14867,7 +14885,7 @@ const LEARN_INDICATORS = {
   beta: { how:`La sensibilité de l'action aux mouvements du marché. 1 : évolue comme le marché ; plus de 1 : plus volatile ; moins de 1 : plus stable.`, ex:`Avec un bêta de 1,3, si le marché baisse de 10 %, l'action baisse en moyenne de 13 %.` },
   positionShort: { how:`La part des actions vendues à découvert (pari à la baisse). Un pourcentage élevé signifie que beaucoup d'investisseurs parient contre l'entreprise.`, warn:`Introuvable sur TradingView et Alpha Spread : utilisez <a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>. Ouvrez la page de l'action, onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics) : c'est la ligne « Short % of Float ».` },
   wallStreet: { how:`Les prix cibles à 1 an des analystes : maximum, moyenne et minimum. Vous saisissez les prix, l'application calcule la hausse attendue en % par rapport au prix actuel (rouge sous 0 %, jaune de 0 à 10 %, vert clair de 10 à 30 %, vert foncé au-dessus) et les trace en éventail.`, ex:`Prix actuel de 100 $ et prix cible moyen de 118 $ : hausse attendue de +18 %, en vert clair. À droite, la carte « Prévision long terme » : vous saisissez le chiffre d'affaires et le bénéfice net estimés dans 5 ans, et l'application en déduit la croissance annuelle (CAGR) de chacun, la marge nette future, le PE sur le bénéfice futur et un cours théorique à PE constant. La jauge du consensus (Strong Sell, Sell, Hold, Buy, Strong Buy) reprend la recommandation moyenne des analystes : réglez l'aiguille à la main d'après TradingView ou le site de votre courtier.`, warn:`Les analystes se trompent souvent : servez-vous-en comme d'un ordre de grandeur, pas comme d'une promesse.` },
-  graphique: { how:`Collez une capture du graphique de cours pour garder une trace visuelle de la tendance.` },
+  graphique: { how:`Facultatif : le graphique en direct est en haut de la fiche. Collez ici une capture pour garder vos propres tracés ou annotations.` },
   conclusionValorisation: { how:`Votre verdict sur le prix : cher, correct ou bon marché, et pourquoi.` },
   regleBuffett: { how:`La checklist en 10 critères. Certains se cochent tout seuls à partir de vos chiffres (voir le chapitre « La méthode »).` },
   pointsForts: { how:`Ce qui vous plaît dans l'entreprise, en une liste courte.` },
@@ -15962,8 +15980,8 @@ const CONTACT_FORM_HTML = `<form id="contactForm" class="contact-form" novalidat
 
 // ---------- Informations légales : confidentialité, conditions, mentions légales ----------
 // Textes rédigés comme base de travail, à faire relire avant une ouverture large au public. Pas de `${` ni de guillemet oblique dans les textes.
-const LEGAL_VERSION = '2026-12-28';
-const LEGAL_DATE_TXT = '28 décembre 2026';
+const LEGAL_VERSION = '2026-12-30';
+const LEGAL_DATE_TXT = '30 décembre 2026';
 // Le nom de l'éditeur n'apparaît plus dans les textes (demande de l'auteur, 2026-10-04) : éditeur anonyme, voir « Éditeur du site » des mentions légales.
 const LEGAL_CONTACT = `<a href="mailto:the.analytics.app@gmail.com">the.analytics.app@gmail.com</a>`;
 const LEGAL_TABS = [
@@ -15995,7 +16013,7 @@ const LEGAL_CONTENT = {
       `<strong>GitHub Pages</strong> (hébergement du site) : comme tout site web, reçoit votre adresse IP quand vous ouvrez l'application. Les polices d'écriture sont hébergées sur le site lui-même : aucune n'est chargée depuis un service tiers.`,
       `<strong>Wikidata, Wikimedia et le service d'icônes de Google</strong> (recherche d'entreprises et logos) : Wikidata reçoit le texte que vous tapez dans la barre de recherche (nom ou ticker) pour proposer des entreprises, et le nom de l'entreprise analysée pour retrouver son logo. Les logos sont ensuite chargés directement depuis Wikimedia ou Google à chaque affichage : ces services reçoivent alors votre adresse IP et l'adresse du logo demandé.`,
       `<strong>Twelve Data</strong> (prix actuels en dollars, cours des indices) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
-      `<strong>TradingView</strong> (indices, carte du marché, actualités et agenda économique de l'accueil) : seulement si vous cliquez sur « Afficher les marchés ». Reçoit alors votre adresse IP, l'adresse du site et les modules affichés, jamais vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
+      `<strong>TradingView</strong> (marchés de l'accueil, graphique, chiffres et actualités des entreprises, graphique du Comparateur) : seulement si vous donnez votre accord. Reçoit alors votre adresse IP, l'adresse du site, les modules affichés et le ticker des actions que vous ouvrez ou comparez, jamais le contenu de vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
       `<strong>Resend</strong> (Resend, Inc., États-Unis, envoi depuis des serveurs situés en Europe) : sert à envoyer les e-mails de l'application (confirmation de compte, réinitialisation du mot de passe). Reçoit votre adresse e-mail et le contenu du message.`,
       `<strong>Web3Forms</strong> (formulaire « Nous contacter ») : reçoit votre nom (si indiqué), votre adresse e-mail et le contenu de votre message, uniquement si vous utilisez ce formulaire, pour nous transmettre votre message par e-mail.`,
     ]),
@@ -16373,21 +16391,21 @@ function watchRows(decisions){
 // ---------- Les marchés (modules TradingView, 2026-12-24) ----------
 // Chargés SEULEMENT après accord (choix propre à l'appareil, modifiable dans le menu du profil), car TradingView reçoit alors l'adresse IP.
 // Le script de TradingView n'est jamais exécuté dans la page (elle contient la session et les clés) : chaque module est un cadre isolé qui pointe vers son site.
-// Clé « -2 » : introduite quand l'accord couvrait aussi Alternative.me (builds 389 à 406, retiré depuis) ; gardée pour ne pas redemander l'accord.
-const MARKETS_KEY = 'analytics-markets-2';
-function marketsPref(){ try{ const v = localStorage.getItem(MARKETS_KEY) || (localStorage.getItem('analytics-markets') === 'off' ? 'off' : ''); return v === 'on' || v === 'off' ? v : ''; }catch(e){ return ''; } }
-function setMarkets(v){ try{ localStorage.setItem(MARKETS_KEY, v); }catch(e){} if(currentView === 'home') renderHomeView(); }
+// Clé « -3 » (build 412) : l'accord couvre maintenant aussi le ticker des fiches ouvertes, il est donc redemandé une fois ; un ancien refus reste un refus.
+const MARKETS_KEY = 'analytics-markets-3';
+function marketsPref(){ try{ const g = k => localStorage.getItem(k), v = g(MARKETS_KEY) || (g('analytics-markets-2') === 'off' || g('analytics-markets') === 'off' ? 'off' : ''); return v === 'on' || v === 'off' ? v : ''; }catch(e){ return ''; } }
+function setMarkets(v){ try{ localStorage.setItem(MARKETS_KEY, v); }catch(e){} if(currentView === 'home') renderHomeView(); else if(['company', 'received', 'compare'].includes(currentView)) render(); }
 let heatSource = 'SPX500';
 const HEAT_SOURCES = [['SPX500', 'S&P 500'], ['NASDAQ100', 'Nasdaq 100']];   // pas de CAC 40 : un nom inconnu affiche le S&P 500 sans prévenir (15 noms essayés)
 function tvFrame(name, cfg, title, h){
   const full = Object.assign({ colorTheme:document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light', isTransparent:true, width:'100%', height:'100%', locale:LANG }, cfg);
-  const src = `https://www.tradingview-widget.com/embed-widget/${name}/?locale=${full.locale}#${encodeURIComponent(JSON.stringify(full))}`;
+  const src = `https://www.tradingview-widget.com/embed-widget/${name}/?locale=${full.locale}${name === 'timeline' && full.symbol ? '&symbol=' + encodeURIComponent(full.symbol) : ''}#${encodeURIComponent(JSON.stringify(full))}`;
   return `<iframe class="tv-frame" src="${escapeHtml(src)}" title="${title}" style="height:${h}px" loading="lazy" referrerpolicy="origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>`;
 }
 function marketTapeHtml(){
   const pref = marketsPref();
   if(pref === 'off') return '';
-  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, humeur des investisseurs, actualités et agenda économique viennent de TradingView, qui reçoit alors votre adresse IP. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
+  if(!pref) return `<div class="mk-ask"><div><strong>Suivez les marchés ici</strong><p>Indices, graphiques, chiffres et actualités viennent de TradingView, qui reçoit alors votre adresse IP et le ticker des actions que vous ouvrez, jamais vos analyses. Rien n'est chargé sans votre accord, et vous pouvez changer d'avis dans le menu du profil.</p></div><div class="mk-ask-b"><button type="button" class="btn btn-primary btn-sm" data-markets="on">Afficher les marchés</button><button type="button" class="btn btn-outline btn-sm" data-markets="off">Non merci</button></div></div>`;
   if(navigator.onLine === false) return `<div class="mk-ask"><p>Hors connexion : les marchés s'afficheront dès le retour du réseau.</p></div>`;
   const symbols = [['FOREXCOM:SPXUSD', 'S&P 500'], ['FOREXCOM:NSXUSD', 'Nasdaq 100'], ['EURONEXT:PX1', 'CAC 40'], ['FX_IDC:EURUSD', 'EUR/USD'], ['OANDA:XAUUSD', LANG === 'en' ? 'Gold' : 'Or'], ['BITSTAMP:BTCUSD', 'Bitcoin']].map(s => ({ proName:s[0], title:s[1] }));
   return `<div class="mk-tape">${tvFrame('ticker-tape', { symbols, showSymbolLogo:true, displayMode:'compact' }, 'Indices et devises', 74)}</div>`;
@@ -16498,6 +16516,88 @@ function vixHtml(){
   return tvFrame('mini-symbol-overview', { symbol:'FRED:VIXCLS', dateRange:'12M', autosize:true, chartOnly:false, noTimeScale:false }, 'VIX', 230)
     + `<div class="vix-k">${k.map(x => `<span style="--c:${x[0]}"><b>${x[1]}</b>${x[2]}</span>`).join('')}</div><div class="s-note">Le VIX mesure les secousses attendues sur le S&amp;P 500 pour les 30 prochains jours. Plus il est haut, plus les investisseurs sont inquiets. Valeur de clôture de la dernière séance publiée.</div>`;
 }
+// ---------- TradingView dans les fiches et le Comparateur (2026-12-30, demande de l'auteur) ----------
+// Affichage seulement : l'application ne peut pas lire ces chiffres. Même accord que l'accueil. Un module à la fois, rechargé seulement si l'action, l'onglet,
+// la langue ou le thème change (jamais à chaque saisie). Préfixes vérifiés un par un le 2026-12-30.
+const TV_PREFIX = { 'NASDAQ':'NASDAQ', 'NYSE':'NYSE', 'OTC Markets':'OTC', 'Euronext':'EURONEXT', 'Xetra':'XETR', 'Bolsa de Madrid':'BME', 'Nasdaq Helsinki':'OMXHEX', 'Wiener Börse':'VIE', 'Athens Exchange':'ATHEX' };
+function tvSymbol(c){
+  const idn = (c && c.fields.identite) || {}, ex = findExchange(idn.cotation);
+  let t = String(idn.ticker || '').trim().toUpperCase().replace(/[^A-Z0-9.\- ]/g, '');
+  if(!t || !ex || !TV_PREFIX[ex.label]) return '';
+  const italy = ex.label === 'Euronext' && /^ital/i.test(String((idn.paysSiege || {}).pays || ''));   // Milan est à part chez TradingView
+  t = t.replace(/[ -]+/g, ex.cur === '$' ? '.' : '_');
+  return (italy ? 'MIL' : TV_PREFIX[ex.label]) + ':' + t;
+}
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+const TV_TABS = [['chart', 'Graphique'], ['fin', 'Chiffres'], ['news', 'Actualités']];
+let tvTab = (() => { try{ return localStorage.getItem('analytics-tv-tab') || 'chart'; }catch(e){ return 'chart'; } })();   // 'off' = panneau replié ; propre à l'appareil
+function tvFinFrame(sym, h){ return tvFrame('financials', { symbol:sym, displayMode:window.innerWidth < 760 ? 'compact' : 'regular' }, 'Données financières', h); }   // étroit : une carte par thème, libellés entiers
+function tvBodyHtml(c, sym){
+  const small = window.innerWidth < 760;
+  if(tvTab === 'chart') return tvFrame('symbol-overview', { symbols:[[sym + '|12M']], autosize:true, lineColor:'#5b8cf7', topColor:'rgba(91,140,247,.28)', bottomColor:'rgba(91,140,247,0)', lineWidth:2 }, 'Graphique du cours', small ? 320 : 400);
+  if(tvTab === 'fin') return tvFinFrame(sym, small ? 400 : 460) + '<div class="s-note">Chiffres de TradingView, pour information : ils ne remplissent pas votre analyse. M = millions, B = milliards, TTM = 12 derniers mois.</div>';
+  const q = encodeURIComponent((c.name || '') + (LANG === 'en' ? ' stock' : ' action')), loc = LANG === 'en' ? 'hl=en&gl=US&ceid=US:en' : 'hl=fr&gl=FR&ceid=FR:fr';
+  return tvFrame('timeline', { feedMode:'symbol', symbol:sym, displayMode:'regular', locale:'en' }, 'Actualités', 400)
+    + '<div class="tvp-more"><span>TradingView publie en anglais et ne couvre pas toutes les entreprises.</span><a class="btn btn-outline btn-sm" href="https://news.google.com/search?q=' + q + '&' + loc + '" target="_blank" rel="noopener noreferrer">Voir sur Google Actualités</a></div>';
+}
+function tvPanelInner(c){
+  const pref = marketsPref(), sym = tvSymbol(c);
+  if(pref === 'off') return '';
+  if(!sym) return ficheEditing(c) && !roCompany ? '<div class="tvp-hint">Renseignez le ticker et la cotation (section Identité) pour voir ici le graphique du cours, les chiffres et les actualités.</div>' : '';
+  if(!pref) return marketTapeHtml();
+  const tabs = TV_TABS.map(t => '<button type="button" class="' + (t[0] === tvTab ? 'on' : '') + '" data-tv-tab="' + t[0] + '" aria-pressed="' + (t[0] === tvTab) + '">' + t[1] + '</button>').join('');
+  const body = tvTab === 'off' ? '' : '<div class="tvp-b">' + (navigator.onLine === false ? '<div class="s-empty">Hors connexion.</div>' : tvBodyHtml(c, sym)) + '</div>';
+  return '<div class="tvp"><div class="tvp-h"><div class="tvp-tabs">' + tabs + '</div>' + (tvTab === 'off' ? '' : '<button type="button" class="link-btn" data-tv-tab="off">Masquer</button>') + '</div>' + body + '</div>';
+}
+function tvKey(c){ return [c.id, tvSymbol(c), marketsPref(), tvTab, LANG, document.documentElement.getAttribute('data-theme'), navigator.onLine !== false, ficheEditing(c) && !tvSymbol(c)].join('|'); }
+function paintTvPanel(){
+  const box = document.getElementById('tvPanel'), c = getActive();
+  if(!box || !c) return;
+  const k = tvKey(c);
+  if(box.dataset.k !== k){ box.dataset.k = k; box.innerHTML = tvPanelInner(c); }
+}
+let tvTimer = 0;
+function refreshTvPanel(){ clearTimeout(tvTimer); tvTimer = setTimeout(paintTvPanel, 1200); }   // attendre la fin de la frappe du ticker
+// Fenêtre flottante des chiffres, à côté des cases pendant la saisie
+function closeTvFloat(){ const f = document.getElementById('tvFloat'); if(f) f.remove(); }
+function tvFloatButton(c, key){ return key === 'financier' && !roCompany && marketsPref() === 'on' && tvSymbol(c) ? '<button type="button" class="sec-edit tvf-open" data-tv-float>' + svgIcon('<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>') + '<span>Chiffres TradingView</span></button>' : ''; }
+function toggleTvFloat(){
+  const c = getActive(), sym = c && tvSymbol(c);
+  if(document.getElementById('tvFloat')){ closeTvFloat(); return; }
+  if(!sym) return;
+  const f = document.createElement('div');
+  f.id = 'tvFloat'; f.dataset.id = c.id; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Chiffres TradingView');
+  f.innerHTML = '<div class="tvf-h"><b>Chiffres TradingView</b><button type="button" data-tv-float aria-label="Fermer">&#10005;</button></div>' + tvFinFrame(sym, 100).replace('height:100px', 'height:100%').replace('loading="lazy"', '');
+  document.body.appendChild(f);
+  const h = f.querySelector('.tvf-h');
+  h.addEventListener('pointerdown', e => {
+    if(e.target.closest('button') || window.innerWidth < 901) return;
+    const r = f.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    h.setPointerCapture(e.pointerId);
+    const move = ev => { f.style.right = 'auto'; f.style.bottom = 'auto'; f.style.left = Math.max(0, Math.min(window.innerWidth - r.width, ev.clientX - dx)) + 'px'; f.style.top = Math.max(0, Math.min(window.innerHeight - 60, ev.clientY - dy)) + 'px'; };
+    const end = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+  });
+}
+// Comparateur : évolution en % depuis le début de la période. La 2e action passe par une « étude » et la 3e par compareSymbols, seule façon d'obtenir trois couleurs différentes.
+function compareChartHtml(){
+  const pref = marketsPref();
+  if(pref === 'off' || compareIds.length < 2) return '';
+  if(!pref) return marketTapeHtml();
+  const cs = compareIds.map(id => state.companies.find(c => c.id === id)).filter(Boolean), ok = cs.map(tvSymbol).filter(Boolean), miss = cs.filter(c => !tvSymbol(c));
+  if(ok.length < 2) return '<div class="tvp-hint">Le graphique comparé demande le ticker et la cotation (section Identité) d\'au moins deux entreprises.</div>';
+  const cfg = { symbol:ok[0], interval:'D', range:'12M', style:'2', theme:document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light', autosize:true, isTransparent:false, hide_top_toolbar:true, hide_side_toolbar:true, hide_volume:true, withdateranges:true, allow_symbol_change:false, save_image:false,
+    backgroundColor:cssVar('--card'), gridColor:'rgba(128,140,165,.14)', studies:[{ id:'Compare@tv-basicstudies', version:1, inputs:{ symbol:ok[1], source:'close' } }] };
+  if(ok[2]) cfg.compareSymbols = [{ symbol:ok[2], position:'SameScale' }];
+  return '<div class="tvp"><div class="tvp-h"><b class="tvp-t">Évolution du cours, en %</b></div><div class="tvp-b">' + (navigator.onLine === false ? '<div class="s-empty">Hors connexion.</div>' : tvFrame('advanced-chart', cfg, 'Évolution comparée', window.innerWidth < 760 ? 360 : 440)) + '</div>'
+    + (miss.length ? '<div class="s-note"><span>Sans ticker ou sans cotation :</span> <span data-i18n="off">' + miss.map(c => escapeHtml(c.name || 'Sans nom')).join(', ') + '</span></div>' : '')
+    + '<div class="s-note">Chaque cours évolue dans sa propre devise, sans les dividendes. Une performance passée ne dit rien de la suite.</div></div>';
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-tv-tab]');
+  if(t){ tvTab = t.dataset.tvTab; try{ localStorage.setItem('analytics-tv-tab', tvTab); }catch(err){} paintTvPanel(); return; }
+  if(e.target.closest && e.target.closest('[data-tv-float]')) toggleTvFloat();
+});
 function heatHtml(){ return tvFrame('stock-heatmap', { dataSource:heatSource, grouping:'sector', blockSize:'market_cap_basic', blockColor:'change', hasTopBar:false, isZoomEnabled:false, hasSymbolTooltip:true, isMonoSize:false }, 'Carte du marché', window.innerWidth < 760 ? 360 : 460); }
 document.addEventListener('click', e => {
   const m = e.target.closest && e.target.closest('[data-markets]');
@@ -17094,7 +17194,7 @@ function applyReadOnlyFiche(){
 }
 function bindReadOnlyGuard(){
   const main = document.getElementById('main');
-  const allow = '.ro-banner, .ro-visitor, .crumbs, .snav, .kpi-link, a[href], [data-goto], [data-auth-open], [data-summary-open]';
+  const allow = '.ro-banner, .ro-visitor, .crumbs, .snav, .kpi-link, a[href], [data-goto], [data-auth-open], [data-summary-open], #tvPanel';
   ['click', 'input', 'change', 'paste', 'drop', 'dragstart', 'pointerdown', 'keydown'].forEach(type => main.addEventListener(type, e => {
     if(!roCompany) return;
     const t = e.target;
@@ -17183,7 +17283,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 411;
+const APP_BUILD = 412;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -18615,6 +18715,8 @@ function render(){
   navSync();
 }
 function renderInner(){
+  const tvf = document.getElementById('tvFloat');
+  if(tvf && (currentView !== 'company' || tvf.dataset.id !== state.activeId || !ficheEditing(getActive()))) tvf.remove();
   if(currentView !== 'received') roCompany = null;
   if(currentView !== 'home') homeIntro = false;
   renderTabs();
@@ -18702,13 +18804,14 @@ function renderInner(){
       </div>
       <div class="kpis" id="company-kpis">${buildCompanyKpis(c)}</div>
     </div>
+    <div id="tvPanel"></div>
     ${buildSectionNav(c)}
   `;
 
   SECTIONS.forEach(section => {
     const secColor = SECTION_COLORS[section.key] || 'var(--accent)';
     html += `<div class="section" id="sec-${section.key}" style="--sec-c:${secColor}">
-      <div class="section-title"><span class="section-num">${section.num}</span><span class="section-title-text"><span class="st-name">${section.title}</span><span class="st-sub">${SECTION_SUBTITLES[section.key] || ''}</span></span>${progressHtml(c, section)}${editing ? '' : `<button type="button" class="sec-edit" data-fiche-edit="sec-${section.key}" aria-label="Modifier cette section">${FICHE_PEN}<span>Modifier</span></button>`}</div>
+      <div class="section-title"><span class="section-num">${section.num}</span><span class="section-title-text"><span class="st-name">${section.title}</span><span class="st-sub">${SECTION_SUBTITLES[section.key] || ''}</span></span>${progressHtml(c, section)}${editing ? tvFloatButton(c, section.key) : `<button type="button" class="sec-edit" data-fiche-edit="sec-${section.key}" aria-label="Modifier cette section">${FICHE_PEN}<span>Modifier</span></button>`}</div>
       <div class="section-body">`;
 
     const renderField = field => {
@@ -19375,6 +19478,7 @@ function renderInner(){
       });
     });
   }
+  paintTvPanel();
   if(roCompany) applyReadOnlyFiche();
   else if(!editing) applyReadMode();
 }
