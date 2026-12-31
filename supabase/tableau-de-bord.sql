@@ -1,5 +1,6 @@
 -- Tableau de bord The Analytics : requêtes en LECTURE SEULE, à coller dans Supabase, SQL Editor (une requête à la fois, puis « Run »).
 -- Elles ne modifient rien et ne renvoient que des COMPTEURS : aucune adresse e-mail, aucun contenu d'analyse, aucune clé API.
+-- Les requêtes 11 et 12 comptent COMPTE PAR COMPTE (numérotés, jamais nommés) : usage annoncé dans la politique de confidentialité depuis la version 415.
 -- Astuce : après avoir collé une requête, enregistrez-la (nom en haut de l'éditeur) pour la retrouver chaque jour dans vos requêtes sauvegardées.
 -- Ne créez jamais de « vue » ou de fonction à partir de ces requêtes : elles lisent le schéma auth, et une vue publique pourrait être exposée par l'API.
 
@@ -131,3 +132,69 @@ select case when src = 'moi' then 'Nolan' else 'Autres visiteurs' end as qui,
 from public.page_views
 where created_at >= '2026-11-23 00:00:00+01'
 group by 1 order by 1;
+-- ============================================================
+-- 11. ACTIVITÉ COMPTE PAR COMPTE : est-ce que chacun se sert vraiment de l'outil ?
+--     Les comptes sont numérotés dans l'ordre d'inscription (le n° 1 est le plus ancien) : ni e-mail, ni nom d'entreprise, ni contenu.
+--     jours_ouverts = jours où l'application a été ouverte avec au moins une analyse notée (elle garde une note par jour et par analyse)
+--     cases_30j = cases remplies ou modifiées ces 30 derniers jours : le meilleur signe d'une vraie utilisation
+-- ============================================================
+with comptes as (
+  select u.id, u.created_at, row_number() over (order by u.created_at) as num, d.updated_at,
+         case when jsonb_typeof(d.data->'companies') = 'array' then d.data->'companies' else '[]'::jsonb end as cs
+  from auth.users u left join public.user_data d on d.user_id = u.id
+), fiches as (
+  select k.id, c from comptes k cross join lateral jsonb_array_elements(k.cs) as c
+  where coalesce(c->>'name', '') not like '%(exemple)'
+), jours as (
+  select f.id, count(distinct h->>'d') as total,
+         count(distinct h->>'d') filter (where h->>'d' >= to_char(now() - interval '30 days', 'YYYY-MM-DD')) as j30
+  from fiches f cross join lateral jsonb_array_elements(case when jsonb_typeof(f.c->'scoreHist') = 'array' then f.c->'scoreHist' else '[]'::jsonb end) as h
+  group by f.id
+), cases as (
+  select f.id, count(*) as j30
+  from fiches f cross join lateral jsonb_each(case when jsonb_typeof(f.c->'fTs') = 'object' then f.c->'fTs' else '{}'::jsonb end) as t
+  where jsonb_typeof(t.value) = 'number' and t.value::text::numeric > extract(epoch from now() - interval '30 days') * 1000
+  group by f.id
+), nb as (
+  select id, count(*) as analyses,
+         count(*) filter (where c->>'createdAt' >= to_char(now() - interval '30 days', 'YYYY-MM-DD')) as j30
+  from fiches group by id
+)
+select 'Compte ' || k.num                      as compte,
+       k.created_at::date                      as inscrit_le,
+       k.updated_at::date                      as derniere_activite,
+       current_date - k.updated_at::date       as jours_sans_activite,
+       coalesce(nb.analyses, 0)                as analyses,
+       coalesce(nb.j30, 0)                     as creees_30j,
+       coalesce(cases.j30, 0)                  as cases_30j,
+       coalesce(jours.j30, 0)                  as jours_ouverts_30j,
+       coalesce(jours.total, 0)                as jours_ouverts_total
+from comptes k
+left join nb on nb.id = k.id left join jours on jours.id = k.id left join cases on cases.id = k.id
+order by k.num;
+
+-- ============================================================
+-- 12. COMMENT ILS S'EN SERVENT : fonctions utilisées, compte par compte (même numérotation que la requête 11)
+--     Uniquement des nombres : combien d'analyses utilisent chaque fonction, jamais ce qui y est écrit.
+-- ============================================================
+with comptes as (
+  select u.id, row_number() over (order by u.created_at) as num, d.data->'settings' as st,
+         case when jsonb_typeof(d.data->'companies') = 'array' then d.data->'companies' else '[]'::jsonb end as cs
+  from auth.users u left join public.user_data d on d.user_id = u.id
+)
+select 'Compte ' || k.num as compte,
+       count(c)                                                                                        as analyses,
+       count(c) filter (where c->'position'->>'active' = 'true')                                       as positions,
+       count(c) filter (where coalesce(c->'fields'->'personnelle'->>'decision', '') <> '')             as avec_decision,
+       count(c) filter (where coalesce(c->'fields'->'personnelle'->>'these', '') <> '')                as avec_these,
+       count(c) filter (where coalesce(c->'fields'->'personnelle'->>'prixAchatCible', '') <> '')       as avec_prix_cible,
+       count(c) filter (where jsonb_typeof(c->'alerts') = 'array' and c->'alerts' <> '[]'::jsonb)      as avec_alerte,
+       count(c) filter (where coalesce(c->'fields'->'identite'->>'prochainRapport', '') <> '')         as avec_date_rapport,
+       count(c) filter (where jsonb_typeof(c->'closedTrades') = 'array' and c->'closedTrades' <> '[]'::jsonb) as avec_vente,
+       (select count(*) from public.shared_analyses s where s.owner_id = k.id)                         as liens_partage,
+       case when jsonb_typeof(k.st->'learnRead') = 'array' then jsonb_array_length(k.st->'learnRead') else 0 end as chapitres_lus,
+       case when coalesce(k.st->>'twelveDataApiKey', '') <> '' or coalesce(k.st->>'alphaVantageApiKey', '') <> '' then 'oui' else 'non' end as prix_automatique
+from comptes k
+left join lateral jsonb_array_elements(k.cs) as c on coalesce(c->>'name', '') not like '%(exemple)'
+group by k.id, k.num, k.st
+order by k.num;
