@@ -3072,9 +3072,8 @@ const I18N_EN = {
   "{0:n} cases remplies.": "{0} fields filled in.",
   "1 case remplie.": "1 field filled in.",
   "M = millions, B = milliards, TTM = 12 derniers mois.": "M = millions, B = billions, TTM = last 12 months.",
-  "Sur ordinateur, vous pouvez remplir une vingtaine de cases d'un coup : en haut de la fiche, ouvrez l'onglet « Chiffres », cliquez sur « Copier les chiffres », appuyez sur Ctrl+A puis Ctrl+C, et cliquez sur « Intégrer les chiffres ». L'application montre l'ancienne et la nouvelle valeur, et n'écrit que ce que vous validez.": "On a computer, you can fill in about twenty fields at once: at the top of the page, open the Figures tab, click Copy the figures, press Ctrl+A then Ctrl+C, and click Add the figures. The app shows the old and the new value, and only writes what you approve.",
-  "Appuyez sur": "Press",
+  "Sur ordinateur, vous pouvez remplir une vingtaine de cases d'un coup : en haut de la fiche, ouvrez l'onglet « Chiffres », cliquez sur « Remplir la fiche », puis appuyez sur Ctrl+A et Ctrl+C. L'application montre l'ancienne et la nouvelle valeur, et n'écrit que ce que vous validez.": "On a computer, you can fill in about twenty fields at once: at the top of the page, open the Figures tab, click Fill in the page, then press Ctrl+A and Ctrl+C. The app shows the old and the new value, and only writes what you approve.",
+  "Le tableau est prêt. À vous, au clavier :": "The table is ready. Now, on your keyboard:",
   "Intégrer les chiffres": "Add the figures",
-  "Copier les chiffres": "Copy the figures",
-  "Remplir la fiche avec ces chiffres": "Fill in the page with these figures",
+  "Récupérer ces chiffres dans votre fiche": "Bring these figures into your page",
 };

@@ -4626,7 +4626,10 @@ body.side-wide .si-px{ display:inline; }
 @media print{ #tvPanel, #tvFloat{ display:none !important; } }
 /* Remplir la fiche à partir du tableau TradingView */
 .fill-bar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin-top:10px; padding:10px 14px; border:1px solid var(--border); border-radius:12px; background:var(--blue-soft); font-size:13.5px; color:var(--ink); }
-.fill-bar.on{ border-color:var(--accent); } .fill-steps{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; } .fill-bar .btn{ flex:0 0 auto; }
+.tv-frame.fill-on{ outline:3px solid var(--accent); outline-offset:-1px; }
+.fill-bar.on{ border:2px solid var(--accent); padding:14px 16px; } .fill-bar.on b{ font-size:16px; } .fill-keys{ display:flex; align-items:center; gap:10px; } .fill-bar .fill-keys kbd{ font-size:17px; font-weight:700; padding:6px 14px; border-radius:9px; border-width:1px 1px 3px; }
+@media (prefers-reduced-motion:no-preference){ .fill-bar.on{ animation:fillPulse 1.5s ease-in-out 3; } @keyframes fillPulse{ 50%{ box-shadow:0 0 0 6px var(--ring); } } }
+ .fill-steps{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; } .fill-bar .btn{ flex:0 0 auto; }
 .fill-bar kbd{ font-family:var(--font-mono); font-size:12px; padding:1px 6px; border:1px solid var(--border-strong); border-radius:6px; background:var(--card); }
 #tvFloat .fill-bar{ margin:0; border-width:1px 0 0; border-radius:0; padding:9px 12px; }
 .modal-box.fill-box{ width:620px; max-height:88vh; display:flex; flex-direction:column; } .fill-box h2{ margin-bottom:10px; } .fill-p{ margin:0 0 12px; font-size:14px; line-height:1.5; color:var(--ink-soft); } .fill-p b{ color:var(--ink); }
@@ -14572,7 +14575,7 @@ const LEARN_CHAPTERS = [
       `<strong>Yahoo Finance</strong> (<a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">finance.yahoo.com</a>) : gratuit et très complet (résultats, bilan, flux de trésorerie, ratios). C'est aussi l'endroit où trouver la <strong>position short</strong>, souvent absente de TradingView et d'Alpha Spread : ouvrez la page de l'action, puis l'onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), et relevez « Short % of Float ».`,
         `<strong>Les communiqués de résultats trimestriels</strong>, publiés sur le site de l'entreprise, pour les chiffres les plus récents.`,
       ]),
-      LTIP('astuce', `Sur ordinateur, vous pouvez remplir une vingtaine de cases d'un coup : en haut de la fiche, ouvrez l'onglet « Chiffres », cliquez sur « Copier les chiffres », appuyez sur Ctrl+A puis Ctrl+C, et cliquez sur « Intégrer les chiffres ». L'application montre l'ancienne et la nouvelle valeur, et n'écrit que ce que vous validez.`),
+      LTIP('astuce', `Sur ordinateur, vous pouvez remplir une vingtaine de cases d'un coup : en haut de la fiche, ouvrez l'onglet « Chiffres », cliquez sur « Remplir la fiche », puis appuyez sur Ctrl+A et Ctrl+C. L'application montre l'ancienne et la nouvelle valeur, et n'écrit que ce que vous validez.`),
       LTIP('astuce', `Croisez toujours au moins deux sources : les chiffres du site de l'entreprise (fiables mais parfois arides) et un site de données comme TradingView, Alpha Spread ou Yahoo Finance (rapides et pratiques). En cas d'écart, fiez-vous au rapport officiel de l'entreprise.`),
       LDEFS([
         [`Compte de résultat`, `Ce que l'entreprise a gagné sur une période : chiffre d'affaires, charges, bénéfice.`],
@@ -16574,21 +16577,51 @@ function fillParse(c, text){
 }
 let fillState = null;
 function closeFill(){ const m = document.getElementById('fillModal'); if(m) m.remove(); fillState = null; }
-// Deux temps : « Copier les chiffres » rend le tableau actif (le navigateur interdit de le copier à la place de l'utilisateur, mais pas de lui donner le clavier),
-// puis il reste Ctrl+A, Ctrl+C et « Intégrer les chiffres ».
+// « Remplir la fiche » rend le tableau actif (le navigateur interdit de le copier à la place de l'utilisateur, mais pas de lui donner le clavier). Après Ctrl+A et Ctrl+C,
+// la copie est détectée et la suite s'ouvre seule si le presse-papiers est autorisé ; sinon le bouton « Intégrer les chiffres » fait la même chose.
+// Le presse-papiers n'est lu que pendant cette attente (2 minutes au plus) et tout texte qui n'est pas le tableau de CETTE entreprise est ignoré, jamais gardé.
 function fillBarInner(ready){
   const k = /Mac/i.test(navigator.platform || '') ? 'Cmd' : 'Ctrl';
-  return ready ? '<span class="fill-steps"><span>Appuyez sur</span> <kbd>' + k + '+A</kbd> <span>puis</span> <kbd>' + k + '+C</kbd></span><button type="button" class="btn btn-primary btn-sm" data-fill-go>Intégrer les chiffres</button>'
-    : '<span class="fill-steps"><b>Remplir la fiche avec ces chiffres</b></span><button type="button" class="btn btn-primary btn-sm" data-fill-copy>Copier les chiffres</button>';
+  return ready ? '<div class="fill-steps"><b>Le tableau est prêt. À vous, au clavier :</b><span class="fill-keys"><kbd>' + k + ' + A</kbd> <span>puis</span> <kbd>' + k + ' + C</kbd></span></div><button type="button" class="btn btn-primary" data-fill-go>Intégrer les chiffres</button>'
+    : '<div class="fill-steps"><b>Récupérer ces chiffres dans votre fiche</b></div><button type="button" class="btn btn-primary" data-fill-copy>Remplir la fiche</button>';
 }
 function fillBarHtml(){ return '<div class="fill-bar">' + fillBarInner(false) + '</div>'; }
+let fillWatch = 0;
+function fillMatches(text){
+  const c = getActive();
+  if(!c || !text) return false;
+  const r = fillParse(c, text);
+  return r.found >= 3 && !!r.ticker && r.ticker === String(tvSymbol(c) || '').split(':').pop();
+}
 function armFill(btn){
   const bar = btn.closest('.fill-bar'), box = btn.closest('#tvFloat, .tvp-b'), f = box && box.querySelector('iframe');
+  resetFillBars();
   bar.innerHTML = fillBarInner(true);
   bar.classList.add('on');
-  if(f){ f.focus(); try{ f.contentWindow.focus(); }catch(e){} }
+  if(f) f.classList.add('fill-on');
+  const give = () => { if(f && f.isConnected){ try{ f.focus({ preventScroll:true }); f.contentWindow.focus(); }catch(e){} } };
+  give();
+  const me = ++fillWatch, until = Date.now() + 120000;
+  (async () => {
+    let first;
+    try{ first = await navigator.clipboard.readText(); }catch(e){ return; }   // refusé ou indisponible : le bouton manuel suffit
+    if(me !== fillWatch) return;
+    if(fillMatches(first)){ openFill(first); return; }   // tableau de cette entreprise déjà copié
+    give();   // la demande d'autorisation du navigateur a pu reprendre le clavier
+    while(me === fillWatch && Date.now() < until && bar.isConnected){
+      await new Promise(r => setTimeout(r, 500));
+      if(me !== fillWatch) return;
+      let t = '';
+      try{ t = await navigator.clipboard.readText(); }catch(e){ continue; }
+      if(me === fillWatch && t !== first && fillMatches(t)){ openFill(t); return; }
+    }
+  })();
 }
-function resetFillBars(){ document.querySelectorAll('.fill-bar.on').forEach(b => { b.classList.remove('on'); b.innerHTML = fillBarInner(false); }); }
+function resetFillBars(){
+  fillWatch++;
+  document.querySelectorAll('.tv-frame.fill-on').forEach(f => f.classList.remove('fill-on'));
+  document.querySelectorAll('.fill-bar.on').forEach(b => { b.classList.remove('on'); b.innerHTML = fillBarInner(false); });
+}
 async function startFill(){
   if(!getActive() || roCompany) return;
   let t = '';
@@ -17365,7 +17398,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 418;
+const APP_BUILD = 419;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
