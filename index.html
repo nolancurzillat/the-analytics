@@ -4626,7 +4626,7 @@ body.side-wide .si-px{ display:inline; }
 @media print{ #tvPanel, #tvFloat{ display:none !important; } }
 /* Remplir la fiche à partir du tableau TradingView */
 .fill-bar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin-top:10px; padding:10px 14px; border:1px solid var(--border); border-radius:12px; background:var(--blue-soft); font-size:13.5px; color:var(--ink); }
-.fill-steps{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; } .fill-bar .btn{ flex:0 0 auto; }
+.fill-bar.on{ border-color:var(--accent); } .fill-steps{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; } .fill-bar .btn{ flex:0 0 auto; }
 .fill-bar kbd{ font-family:var(--font-mono); font-size:12px; padding:1px 6px; border:1px solid var(--border-strong); border-radius:6px; background:var(--card); }
 #tvFloat .fill-bar{ margin:0; border-width:1px 0 0; border-radius:0; padding:9px 12px; }
 .modal-box.fill-box{ width:620px; max-height:88vh; display:flex; flex-direction:column; } .fill-box h2{ margin-bottom:10px; } .fill-p{ margin:0 0 12px; font-size:14px; line-height:1.5; color:var(--ink-soft); } .fill-p b{ color:var(--ink); }
@@ -14572,7 +14572,7 @@ const LEARN_CHAPTERS = [
       `<strong>Yahoo Finance</strong> (<a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">finance.yahoo.com</a>) : gratuit et très complet (résultats, bilan, flux de trésorerie, ratios). C'est aussi l'endroit où trouver la <strong>position short</strong>, souvent absente de TradingView et d'Alpha Spread : ouvrez la page de l'action, puis l'onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), et relevez « Short % of Float ».`,
         `<strong>Les communiqués de résultats trimestriels</strong>, publiés sur le site de l'entreprise, pour les chiffres les plus récents.`,
       ]),
-      LTIP('astuce', `Sur ordinateur, vous pouvez remplir une vingtaine de cases d'un coup : en haut de la fiche, ouvrez l'onglet « Chiffres », cliquez dans le tableau, sélectionnez tout, copiez, puis cliquez sur « Coller les chiffres ». L'application montre l'ancienne et la nouvelle valeur, et n'écrit que ce que vous validez.`),
+      LTIP('astuce', `Sur ordinateur, vous pouvez remplir une vingtaine de cases d'un coup : en haut de la fiche, ouvrez l'onglet « Chiffres », cliquez sur « Copier les chiffres », appuyez sur Ctrl+A puis Ctrl+C, et cliquez sur « Intégrer les chiffres ». L'application montre l'ancienne et la nouvelle valeur, et n'écrit que ce que vous validez.`),
       LTIP('astuce', `Croisez toujours au moins deux sources : les chiffres du site de l'entreprise (fiables mais parfois arides) et un site de données comme TradingView, Alpha Spread ou Yahoo Finance (rapides et pratiques). En cas d'écart, fiez-vous au rapport officiel de l'entreprise.`),
       LDEFS([
         [`Compte de résultat`, `Ce que l'entreprise a gagné sur une période : chiffre d'affaires, charges, bénéfice.`],
@@ -16574,10 +16574,21 @@ function fillParse(c, text){
 }
 let fillState = null;
 function closeFill(){ const m = document.getElementById('fillModal'); if(m) m.remove(); fillState = null; }
-function fillBarHtml(){
+// Deux temps : « Copier les chiffres » rend le tableau actif (le navigateur interdit de le copier à la place de l'utilisateur, mais pas de lui donner le clavier),
+// puis il reste Ctrl+A, Ctrl+C et « Intégrer les chiffres ».
+function fillBarInner(ready){
   const k = /Mac/i.test(navigator.platform || '') ? 'Cmd' : 'Ctrl';
-  return '<div class="fill-bar"><span class="fill-steps"><b>Remplir la fiche :</b> <span>1. cliquez dans le tableau</span> <span>2. <kbd>' + k + '+A</kbd> puis <kbd>' + k + '+C</kbd></span></span><button type="button" class="btn btn-primary btn-sm" data-fill-go>3. Coller les chiffres</button></div>';
+  return ready ? '<span class="fill-steps"><span>Appuyez sur</span> <kbd>' + k + '+A</kbd> <span>puis</span> <kbd>' + k + '+C</kbd></span><button type="button" class="btn btn-primary btn-sm" data-fill-go>Intégrer les chiffres</button>'
+    : '<span class="fill-steps"><b>Remplir la fiche avec ces chiffres</b></span><button type="button" class="btn btn-primary btn-sm" data-fill-copy>Copier les chiffres</button>';
 }
+function fillBarHtml(){ return '<div class="fill-bar">' + fillBarInner(false) + '</div>'; }
+function armFill(btn){
+  const bar = btn.closest('.fill-bar'), box = btn.closest('#tvFloat, .tvp-b'), f = box && box.querySelector('iframe');
+  bar.innerHTML = fillBarInner(true);
+  bar.classList.add('on');
+  if(f){ f.focus(); try{ f.contentWindow.focus(); }catch(e){} }
+}
+function resetFillBars(){ document.querySelectorAll('.fill-bar.on').forEach(b => { b.classList.remove('on'); b.innerHTML = fillBarInner(false); }); }
 async function startFill(){
   if(!getActive() || roCompany) return;
   let t = '';
@@ -16588,14 +16599,15 @@ function openFill(text){
   const c = getActive();
   if(!c || roCompany) return;
   closeFill();
+  resetFillBars();
   const res = text ? fillParse(c, text) : null, sym = String(tvSymbol(c) || '').split(':').pop();
   const wrong = res && res.ticker && sym && res.ticker !== sym, ok = res && res.found >= 3 && !wrong;
   fillState = ok ? { id:c.id, rows:res.rows } : null;
   let body;
   if(!ok){
     body = '<p class="fill-p">' + (wrong ? '<span>Le tableau copié est celui de</span> <b data-i18n="off">' + escapeHtml(res.ticker) + '</b><span>, pas celui de cette fiche. Copiez à nouveau le tableau, puis collez-le ici.</span>'
-      : text ? '<span>Ce texte ne ressemble pas au tableau de chiffres. Cliquez dans le tableau TradingView, sélectionnez tout, copiez, puis collez ici.</span>'
-      : '<span>Cliquez dans le tableau TradingView, sélectionnez tout, copiez, puis collez ici.</span>') + '</p><textarea id="fillText" rows="5" placeholder="Collez ici"></textarea><div class="modal-actions"><button type="button" data-fill-close>Annuler</button></div>';
+      : text ? '<span>Ce texte ne ressemble pas au tableau de chiffres. Cliquez dans le tableau TradingView, appuyez sur Ctrl+A puis Ctrl+C, et collez ici avec Ctrl+V.</span>'
+      : '<span>Cliquez dans le tableau TradingView, appuyez sur Ctrl+A puis Ctrl+C, et collez ici avec Ctrl+V.</span>') + '</p><textarea id="fillText" rows="5" placeholder="Collez ici"></textarea><div class="modal-actions"><button type="button" data-fill-close>Annuler</button></div>';
   }else{
     const per = res.period ? '<span>Dernière période publiée :</span> <b>' + formatDateFr(res.period) + '</b>' : '';
     body = '<p class="fill-p">' + per + (res.same ? (per ? ' &middot; ' : '') + '<span>' + res.same + (res.same > 1 ? ' cases déjà à jour.' : ' case déjà à jour.') + '</span>' : '') + '</p>'
@@ -16642,7 +16654,8 @@ function applyFill(){
 document.addEventListener('click', e => {
   const t = e.target.closest ? e.target : null;
   if(!t) return;
-  if(t.closest('[data-fill-go]')) startFill();
+  if(t.closest('[data-fill-copy]')) armFill(t.closest('[data-fill-copy]'));
+  else if(t.closest('[data-fill-go]')) startFill();
   else if(t.closest('[data-fill-close]') || t.id === 'fillModal') closeFill();
   else if(t.closest('[data-fill-ok]')) applyFill();
 });
@@ -17352,7 +17365,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 417;
+const APP_BUILD = 418;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
