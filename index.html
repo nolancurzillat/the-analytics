@@ -4624,6 +4624,19 @@ body.side-wide .si-px{ display:inline; }
 @media (max-width:900px){ #tvFloat{ left:8px; right:8px; bottom:calc(var(--tabbar) + 8px); width:auto; height:min(400px, 46vh); } .tvf-h{ cursor:default; } }
 @media (max-width:640px){ .tvp{ padding:9px 10px 10px; border-radius:12px; } #tvPanel:not(:empty){ margin:12px 0; } .tvp-tabs button{ padding:6px 12px; font-size:12.5px; } }
 @media print{ #tvPanel, #tvFloat{ display:none !important; } }
+/* Remplir la fiche à partir du tableau TradingView */
+.fill-bar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin-top:10px; padding:10px 14px; border:1px solid var(--border); border-radius:12px; background:var(--blue-soft); font-size:13.5px; color:var(--ink); }
+.fill-steps{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; } .fill-bar .btn{ flex:0 0 auto; }
+.fill-bar kbd{ font-family:var(--font-mono); font-size:12px; padding:1px 6px; border:1px solid var(--border-strong); border-radius:6px; background:var(--card); }
+#tvFloat .fill-bar{ margin:0; border-width:1px 0 0; border-radius:0; padding:9px 12px; }
+.modal-box.fill-box{ width:620px; max-height:88vh; display:flex; flex-direction:column; } .fill-box h2{ margin-bottom:10px; } .fill-p{ margin:0 0 12px; font-size:14px; line-height:1.5; color:var(--ink-soft); } .fill-p b{ color:var(--ink); }
+.fill-list{ overflow:auto; min-height:0; border:1px solid var(--border); border-radius:12px; }
+.fill-row{ display:grid; grid-template-columns:20px minmax(0,1fr) minmax(0,110px) 16px minmax(0,120px); gap:10px; align-items:center; padding:9px 14px; font-size:14px; cursor:pointer; color:var(--ink); } .fill-row + .fill-row{ border-top:1px solid var(--border); } .fill-row:hover{ background:var(--paper-line); }
+.modal-box .fill-row input{ width:18px; height:18px; margin:0; padding:0; accent-color:var(--accent); } .fill-n small{ display:block; font-size:12px; color:var(--ink-soft); line-height:1.35; }
+.fill-old{ color:var(--ink-soft); font-size:13.5px; overflow-wrap:anywhere; } .fill-ar{ color:var(--ink-soft); } .fill-new{ font-weight:700; } .fill-row:not(:has(:checked)) .fill-new{ font-weight:500; color:var(--ink-soft); }
+.fill-note{ font-size:12.5px; color:var(--ink-soft); margin:12px 0 16px; line-height:1.45; } #fillText{ width:100%; resize:vertical; margin-bottom:16px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:16px; }
+.fill-box .modal-actions button:disabled{ opacity:.5; cursor:default; }
+@media (max-width:759px){ .fill-bar{ display:none; } }
 </style>
 </head>
 <body>
@@ -14559,6 +14572,7 @@ const LEARN_CHAPTERS = [
       `<strong>Yahoo Finance</strong> (<a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">finance.yahoo.com</a>) : gratuit et très complet (résultats, bilan, flux de trésorerie, ratios). C'est aussi l'endroit où trouver la <strong>position short</strong>, souvent absente de TradingView et d'Alpha Spread : ouvrez la page de l'action, puis l'onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), et relevez « Short % of Float ».`,
         `<strong>Les communiqués de résultats trimestriels</strong>, publiés sur le site de l'entreprise, pour les chiffres les plus récents.`,
       ]),
+      LTIP('astuce', `Sur ordinateur, vous pouvez remplir une vingtaine de cases d'un coup : en haut de la fiche, ouvrez l'onglet « Chiffres », cliquez dans le tableau, sélectionnez tout, copiez, puis cliquez sur « Coller les chiffres ». L'application montre l'ancienne et la nouvelle valeur, et n'écrit que ce que vous validez.`),
       LTIP('astuce', `Croisez toujours au moins deux sources : les chiffres du site de l'entreprise (fiables mais parfois arides) et un site de données comme TradingView, Alpha Spread ou Yahoo Finance (rapides et pratiques). En cas d'écart, fiez-vous au rapport officiel de l'entreprise.`),
       LDEFS([
         [`Compte de résultat`, `Ce que l'entreprise a gagné sur une période : chiffre d'affaires, charges, bénéfice.`],
@@ -16452,7 +16466,7 @@ function tvFinFrame(sym, h){ return tvFrame('financials', { symbol:sym, displayM
 function tvBodyHtml(c, sym){
   const small = window.innerWidth < 760;
   if(tvTab === 'chart') return tvFrame('symbol-overview', { symbols:[[sym + '|12M']], autosize:true, lineColor:'#5b8cf7', topColor:'rgba(91,140,247,.28)', bottomColor:'rgba(91,140,247,0)', lineWidth:2 }, 'Graphique du cours', small ? 320 : 400);
-  if(tvTab === 'fin') return tvFinFrame(sym, small ? 400 : 460) + '<div class="s-note">Chiffres de TradingView, pour information : ils ne remplissent pas votre analyse. M = millions, B = milliards, TTM = 12 derniers mois.</div>';
+  if(tvTab === 'fin') return tvFinFrame(sym, small ? 400 : 460) + (roCompany ? '' : fillBarHtml()) + '<div class="s-note">M = millions, B = milliards, TTM = 12 derniers mois.</div>';
   const q = encodeURIComponent((c.name || '') + (LANG === 'en' ? ' stock' : ' action')), loc = LANG === 'en' ? 'hl=en&gl=US&ceid=US:en' : 'hl=fr&gl=FR&ceid=FR:fr';
   return tvFrame('timeline', { feedMode:'symbol', symbol:sym, displayMode:'regular', locale:'en' }, 'Actualités', 400)
     + '<div class="tvp-more"><span>TradingView publie en anglais et ne couvre pas toutes les entreprises.</span><a class="btn btn-outline btn-sm" href="https://news.google.com/search?q=' + q + '&' + loc + '" target="_blank" rel="noopener noreferrer">Voir sur Google Actualités</a></div>';
@@ -16484,7 +16498,7 @@ function toggleTvFloat(){
   if(!sym) return;
   const f = document.createElement('div');
   f.id = 'tvFloat'; f.dataset.id = c.id; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Chiffres TradingView');
-  f.innerHTML = '<div class="tvf-h"><b>Chiffres TradingView</b><button type="button" data-tv-float aria-label="Fermer">&#10005;</button></div>' + tvFinFrame(sym, 100).replace('height:100px', 'height:100%').replace('loading="lazy"', '');
+  f.innerHTML = '<div class="tvf-h"><b>Chiffres TradingView</b><button type="button" data-tv-float aria-label="Fermer">&#10005;</button></div>' + tvFinFrame(sym, 100).replace('height:100px', 'height:100%').replace('loading="lazy"', '') + fillBarHtml();
   document.body.appendChild(f);
   const h = f.querySelector('.tvf-h');
   h.addEventListener('pointerdown', e => {
@@ -16496,6 +16510,144 @@ function toggleTvFloat(){
     h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
   });
 }
+// ---------- Remplir la fiche à partir du tableau TradingView (build 417, demande de l'auteur) ----------
+// Le module est dans un cadre isolé : l'application ne peut PAS le lire. C'est l'utilisateur qui copie le tableau (Ctrl+A, Ctrl+C) puis le colle ; on reconnaît les
+// lignes par leur libellé (français et anglais), on affiche l'ancienne et la nouvelle valeur, et rien n'est écrit sans validation.
+// [champ, sous-champ, libellé français, libellé anglais, genre, prudent (coché d'office seulement si la case est vide)]
+const FILL_MAP = [
+  ['identite.marketCap', '', 'Capitalisation boursière', 'Market capitalization', 'money'],
+  ['financier.chiffreAffaires', '', 'Recettes totales', 'Total revenue', 'money'],
+  ['financier.beneficeNet', '', 'Revenu net', 'Net income', 'money'],
+  ['financier.margeBrute', '', 'Marge brute', 'Gross margin', 'pct'],
+  ['financier.roe', '', 'Rendement des fonds propres', 'Return on equity', 'pct'],
+  ['financier.roic', '', 'Rendement du capital investi', 'Return on invested capital', 'pct'],
+  ['financier.roa', '', 'Rendement des actifs', 'Return on assets', 'pct'],
+  ['financier.fcf', '', 'Free cash flow', 'Free cash flow', 'money'],
+  ['financier.capex', '', 'CapEx', 'CapEx', 'abs'],
+  ['financier.totalActif', '', 'Total des actifs', 'Total assets', 'money'],
+  ['financier.detteTotal', '', 'Dette totale', 'Total debt', 'money'],
+  ['financier.profitBrut', '', 'Profit brut', 'Gross profit', 'money'],
+  ['financier.operatingIncome', '', 'Revenu opérationnel', 'Operating income', 'money'],
+  ['financier.nbActions', 'freeFloat', 'Flottant des actions', 'Shares float', 'money', true],
+  ['valorisation.epsActuel', '', 'EPS dilué', 'EPS diluted', 'num'],
+  ['valorisation.beta', '', 'Beta - 1 An', '1-Year beta', 'num', true],
+  ['valorisation.wallStreet', 'moy', 'Objectif de prix à 1 an', '1 year price target', 'num', true],
+  ['identite.politiqueDividende', 'dividendeAction', 'Dividendes par action', 'Dividends per share', 'num', true],
+];
+const FILL_NAMES = { 'financier.nbActions':'Free Float', 'valorisation.wallStreet':'Objectif moyen des analystes', 'identite.politiqueDividende':'Dividende annuel par action' };
+function fillClean(t){ return String(t || '').slice(0, 20000).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '').replace(/[\u2212\u2013]/g, '-').replace(/[\u00A0\u202F\u2009\t]/g, ' ').replace(/\r\n?/g, '\n'); }
+// Une ligne du tableau : libellé, période facultative, puis la valeur (même ligne ou ligne suivante). Un « — » ne donne rien.
+function fillFind(txt, label, per){
+  const m = txt.match(new RegExp('(?:^|\\n) *' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (per ? ' *\\(' + per + '\\)' : '(?: *\\((?:TTM|FQ|FY)\\))?') + '[ :]*\\n? *(-?\\d+(?:[.,]\\d+)?) *([KMBT%])?(?= |\\n|$)', 'i'));
+  return m ? { n:parseFloat(m[1].replace(',', '.')), raw:m[1], u:(m[2] || '').toUpperCase() } : null;
+}
+function fillValue(f, kind){
+  const mult = { K:1e3, M:1e6, B:1e9, T:1e12 }[f.u] || 1, dec = v => LANG === 'en' ? String(v) : String(v).replace('.', ',');
+  if(kind === 'num') return { n:f.n * mult, txt:dec(Math.round(f.n * mult * 100) / 100) };
+  if(kind === 'pct') return { n:f.n, txt:dec(f.n) };
+  const n = kind === 'abs' ? Math.abs(f.n) : f.n;
+  return { n:n * mult, txt:dec(n) + (f.u && f.u !== '%' ? ' ' + (f.u === 'B' ? MD_UNIT : f.u) : '') };
+}
+function fillParse(c, text){
+  const txt = fillClean(text), out = { rows:[], same:0, ticker:'', period:'', scope:false };
+  const head = txt.match(/(?:^|\n) *([A-Z0-9._-]{1,12}) +(?:Données financières|Financials)\b/);
+  if(head) out.ticker = head[1];
+  const per = txt.match(/(?:Date de fin de la dernière période fiscale|Last fiscal period end date) *\n? *(\d{4}-\d{2}-\d{2})/i);
+  if(per) out.period = per[1];
+  const get = (a, b, p) => fillFind(txt, a, p) || fillFind(txt, b, p);
+  const real = f => f ? f.n * ({ K:1e3, M:1e6, B:1e9, T:1e12 }[f.u] || 1) : null;
+  // Capitalisation et chiffre d'affaires sur deux périmètres différents (plusieurs classes d'actions, ex. Interactive Brokers) : le ratio P/S du tableau ne colle pas
+  const cap = real(get('Capitalisation boursière', 'Market capitalization')), ca = real(get('Recettes totales', 'Total revenue')), ps = real(get('Ratio P/S', 'P/S ratio'));
+  if(cap > 0 && ca > 0 && ps > 0){ const k = cap / ca / ps; out.scope = k > 1.5 || k < 0.67; }
+  FILL_MAP.forEach(([key, sub, fr, en, kind, careful]) => {
+    const f = get(fr, en, key === 'valorisation.epsActuel' ? 'TTM' : '');
+    if(!f) return;
+    const v = fillValue(f, kind), p = key.split('.'), box = c.fields[p[0]][p[1]];
+    if(key === 'identite.politiqueDividende' && (!(f.n > 0) || (box && box.mode === 'aucun'))) return;
+    const old = String((sub ? box && box[sub] : box) || '').trim(), on = parseMoney(old), cmp = kind === 'abs' && on !== null ? Math.abs(on) : on;
+    if(cmp !== null && Math.abs(cmp - v.n) <= Math.max(Math.abs(v.n) * 0.005, 1e-9)){ out.same++; return; }
+    const def = SECTIONS.find(s => s.key === p[0]).fields.find(x => x.key === p[1]), scoped = out.scope && key === 'identite.marketCap';
+    out.rows.push({ key, sub, txt:v.txt, old, unit:kind === 'pct' ? '%' : /^(financier\.nbActions|valorisation\.beta)$/.test(key) ? '' : c.currency, name:FILL_NAMES[key] || def.label, on:!old || !(careful || scoped), scoped });
+  });
+  out.found = out.rows.length + out.same;
+  return out;
+}
+let fillState = null;
+function closeFill(){ const m = document.getElementById('fillModal'); if(m) m.remove(); fillState = null; }
+function fillBarHtml(){
+  const k = /Mac/i.test(navigator.platform || '') ? 'Cmd' : 'Ctrl';
+  return '<div class="fill-bar"><span class="fill-steps"><b>Remplir la fiche :</b> <span>1. cliquez dans le tableau</span> <span>2. <kbd>' + k + '+A</kbd> puis <kbd>' + k + '+C</kbd></span></span><button type="button" class="btn btn-primary btn-sm" data-fill-go>3. Coller les chiffres</button></div>';
+}
+async function startFill(){
+  if(!getActive() || roCompany) return;
+  let t = '';
+  try{ t = await Promise.race([navigator.clipboard.readText(), new Promise((r, ko) => setTimeout(() => ko(new Error('delai')), 15000))]); }catch(e){}
+  openFill(t);
+}
+function openFill(text){
+  const c = getActive();
+  if(!c || roCompany) return;
+  closeFill();
+  const res = text ? fillParse(c, text) : null, sym = String(tvSymbol(c) || '').split(':').pop();
+  const wrong = res && res.ticker && sym && res.ticker !== sym, ok = res && res.found >= 3 && !wrong;
+  fillState = ok ? { id:c.id, rows:res.rows } : null;
+  let body;
+  if(!ok){
+    body = '<p class="fill-p">' + (wrong ? '<span>Le tableau copié est celui de</span> <b data-i18n="off">' + escapeHtml(res.ticker) + '</b><span>, pas celui de cette fiche. Copiez à nouveau le tableau, puis collez-le ici.</span>'
+      : text ? '<span>Ce texte ne ressemble pas au tableau de chiffres. Cliquez dans le tableau TradingView, sélectionnez tout, copiez, puis collez ici.</span>'
+      : '<span>Cliquez dans le tableau TradingView, sélectionnez tout, copiez, puis collez ici.</span>') + '</p><textarea id="fillText" rows="5" placeholder="Collez ici"></textarea><div class="modal-actions"><button type="button" data-fill-close>Annuler</button></div>';
+  }else{
+    const per = res.period ? '<span>Dernière période publiée :</span> <b>' + formatDateFr(res.period) + '</b>' : '';
+    body = '<p class="fill-p">' + per + (res.same ? (per ? ' &middot; ' : '') + '<span>' + res.same + (res.same > 1 ? ' cases déjà à jour.' : ' case déjà à jour.') + '</span>' : '') + '</p>'
+      + (res.rows.length ? '<div class="fill-list">' + res.rows.map((r, i) => '<label class="fill-row"><input type="checkbox" data-fill-i="' + i + '"' + (r.on ? ' checked' : '') + '><span class="fill-n">' + r.name + (r.scoped ? '<small>Porte sur tout le groupe, contrairement aux autres chiffres : à vérifier.</small>' : '') + '</span><span class="fill-old" data-i18n="off">' + (r.old ? escapeHtml(r.old) : '—') + '</span><span class="fill-ar" aria-hidden="true">&#8594;</span><span class="fill-new" data-i18n="off">' + escapeHtml(r.txt) + (r.unit ? ' ' + r.unit : '') + '</span></label>').join('') + '</div>'
+        : '<p class="fill-p"><b>Tout est déjà à jour.</b></p>')
+      + '<p class="fill-note">À compléter à la main : dette nette, impôts, SG&A, croissances et estimations, absents du tableau.</p>'
+      + '<div class="modal-actions"><button type="button" data-fill-close>' + (res.rows.length ? 'Annuler' : 'Fermer') + '</button>' + (res.rows.length ? '<button type="button" class="primary" data-fill-ok></button>' : '') + '</div>';
+  }
+  const m = document.createElement('div');
+  m.id = 'fillModal'; m.className = 'modal-overlay'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.innerHTML = '<div class="modal-box fill-box"><h2>Remplir la fiche</h2>' + body + '</div>';
+  document.body.appendChild(m);
+  const ta = m.querySelector('#fillText');
+  if(ta){ ta.addEventListener('input', () => { if(ta.value.length > 20) openFill(ta.value); }); ta.focus(); }
+  paintFillCount();
+}
+function paintFillCount(){
+  const b = document.querySelector('#fillModal [data-fill-ok]');
+  if(!b) return;
+  const n = document.querySelectorAll('#fillModal [data-fill-i]:checked').length;
+  b.disabled = !n;
+  b.textContent = LANG === 'en' ? 'Fill in ' + n + (n === 1 ? ' field' : ' fields') : 'Remplir ' + n + (n > 1 ? ' cases' : ' case');
+}
+function applyFill(){
+  const c = getActive();
+  if(!fillState || !c || c.id !== fillState.id || roCompany){ closeFill(); return; }
+  const rows = Array.from(document.querySelectorAll('#fillModal [data-fill-i]:checked')).map(x => fillState.rows[+x.dataset.fillI]).filter(Boolean);
+  closeFill();
+  if(!rows.length) return;
+  rows.forEach(r => {
+    const p = r.key.split('.');
+    if(r.key === 'valorisation.wallStreet') updateWallStreetField(p[0], p[1], r.sub, r.txt);
+    else if(r.sub){
+      if(r.key === 'identite.politiqueDividende') updateDuo(p[0], p[1], 'mode', 'verse');
+      updateDuo(p[0], p[1], r.sub, r.txt);
+    }
+    else updateField(p[0], p[1], r.txt, 'text');
+  });
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+  showToast(rows.length > 1 ? rows.length + ' cases remplies.' : '1 case remplie.');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest ? e.target : null;
+  if(!t) return;
+  if(t.closest('[data-fill-go]')) startFill();
+  else if(t.closest('[data-fill-close]') || t.id === 'fillModal') closeFill();
+  else if(t.closest('[data-fill-ok]')) applyFill();
+});
+document.addEventListener('change', e => { if(e.target.dataset && e.target.dataset.fillI !== undefined) paintFillCount(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('fillModal')){ e.stopPropagation(); closeFill(); } }, true);
 // Comparateur : évolution en % depuis le début de la période. La 2e action passe par une « étude » et la 3e par compareSymbols, seule façon d'obtenir trois couleurs différentes.
 function compareChartHtml(){
   const pref = marketsPref();
@@ -17200,7 +17352,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 416;
+const APP_BUILD = 417;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
