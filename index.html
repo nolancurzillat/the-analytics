@@ -5438,7 +5438,7 @@ function saveState(auto){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }catch(e){
     console.error('Erreur de sauvegarde', e);
-    // Stockage du navigateur plein (souvent à cause des captures de graphiques) : on prévient au lieu d'échouer en silence (une fois par minute au plus).
+    // Stockage du navigateur plein : on prévient au lieu d'échouer en silence (une fois par minute au plus).
     if(Date.now() - saveFailedAt > 60000){
       saveFailedAt = Date.now();
       showToast("Attention : l'espace de stockage de ce navigateur est plein, vos dernières modifications ne sont pas enregistrées sur cet appareil. Téléchargez une sauvegarde (Mon espace, Préférences) et supprimez les analyses dont vous n'avez plus besoin.");
@@ -5777,6 +5777,8 @@ function mergeRemote(remote){
   Object.keys(deleted).forEach(id => { if(!(Number(rd[id]) >= deleted[id])) push = true; });
   state.deleted = deleted;
   const isDeleted = c => deleted[c.id] && deleted[c.id] >= companyStamp(c);
+  // Le compte contient encore d'anciennes captures (effacées à la lecture par cleanImportedCompany) : on renvoie une version allégée
+  if(rc.some(c => c && c.fields && c.fields.valorisation && c.fields.valorisation.graphique)) push = true;
   const remoteById = {};
   rc.forEach(raw => {
     const c = cleanImportedCompany(raw);
@@ -5924,7 +5926,6 @@ async function syncNow(){
     cloud.lastSync = Date.now();
     setCloudStatus('ok');
     if(res.changed){
-      setTimeout(compressStoredCharts, 1500);   // une capture PNG reçue d'un autre appareil
       const ae = document.activeElement;
       const editing = ae && (ae.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
       if(editing) showToast("Des modifications faites sur un autre appareil ont été reçues. Elles s'afficheront à votre prochaine action.", true);
@@ -8460,54 +8461,18 @@ function reorderClient(from, to){
   render();
 }
 
-// Champ « Graphique » de Valorisation SUPPRIMÉ (build 413) : les captures déjà enregistrées restent dans les données, plus affichées.
-// Captures de graphiques allégées (2026-12-24, accord de l'auteur) : en PNG elles faisaient plus de 90 % du poids du compte. WebP, ou JPEG si le navigateur
-// ne sait pas écrire du WebP (Safari) ; le PNG n'est gardé que s'il est plus léger.
-const CHART_QUALITY = 0.88;
-function chartDataUrl(canvas){
-  const png = canvas.toDataURL('image/png');
-  let out = canvas.toDataURL('image/webp', CHART_QUALITY);
-  if(out.indexOf('data:image/webp') !== 0){
-    const k = document.createElement('canvas');
-    k.width = canvas.width; k.height = canvas.height;
-    const x = k.getContext('2d');
-    x.fillStyle = '#ffffff';   // le JPEG n'a pas de transparence
-    x.fillRect(0, 0, k.width, k.height);
-    x.drawImage(canvas, 0, 0);
-    out = k.toDataURL('image/jpeg', CHART_QUALITY);
-  }
-  return out.length < png.length ? out : png;
-}
-// Captures PNG déjà enregistrées : converties une fois, à la même taille en pixels. Aucune date de modification n'est touchée (traitement automatique, voir
-// touchUpdated) : une copie ancienne ne doit pas passer pour plus récente. Une image illisible ou remplacée entre-temps est laissée telle quelle.
-const chartTried = new Set();
-let chartsBusy = false;
-async function compressStoredCharts(){
-  if(chartsBusy) return;
-  chartsBusy = true;
+// Champ « Graphique » (capture d'image) de Valorisation SUPPRIMÉ (build 413), anciennes captures EFFACÉES (build 414, accord de l'auteur) : ici pour ce qui est
+// déjà sur l'appareil, dans cleanImportedCompany pour ce qui arrive du compte ou d'un fichier. Aucune date de modification n'est touchée (traitement automatique).
+function dropStoredCharts(){
   let n = 0;
-  try{
-    const list = state.companies.concat((state.received || []).map(x => x && x.company));
-    for(const c of list){
-      const v = c && c.fields && c.fields.valorisation, src = v && v.graphique;
-      if(typeof src !== 'string' || src.indexOf('data:image/png') !== 0 || src.length < 20000 || chartTried.has(c.id + src.length)) continue;
-      chartTried.add(c.id + src.length);
-      try{
-        const img = new Image();
-        await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = src; });
-        if(!img.naturalWidth) continue;
-        const k = document.createElement('canvas');
-        k.width = img.naturalWidth; k.height = img.naturalHeight;
-        k.getContext('2d').drawImage(img, 0, 0);
-        const out = chartDataUrl(k);
-        if(/^data:image\/(webp|jpeg);base64,/.test(out) && out.length < src.length && v.graphique === src){ v.graphique = out; n++; }
-      }catch(e){}
-      await new Promise(r => setTimeout(r, 30));
-    }
-  }finally{ chartsBusy = false; }
+  state.companies.concat((state.received || []).map(x => x && x.company)).forEach(c => {
+    const v = c && c.fields && c.fields.valorisation;
+    if(v && 'graphique' in v){ if(v.graphique) n++; delete v.graphique; }
+  });
   if(n) saveState();
+  return n;
 }
-setTimeout(compressStoredCharts, 5000);
+setTimeout(dropStoredCharts, 1500);
 function computePeActuel(c){
   const prix = num(c.fields.valorisation.prixActuel);
   const eps = num(c.fields.valorisation.epsActuel);
@@ -13297,7 +13262,7 @@ function cleanImportedCompany(raw){
   if(!c.customFields || typeof c.customFields !== 'object') c.customFields = {};
   SECTIONS.forEach(s => { if(!Array.isArray(c.customFields[s.key])) c.customFields[s.key] = []; });
   const val = c.fields.valorisation, pers = c.fields.personnelle;
-  if(val.graphique && !/^data:image\/(png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(String(val.graphique))) val.graphique = '';
+  delete val.graphique;   // ancienne capture (champ supprimé, build 413)
   pers.conviction = parseFloat(pers.conviction) || 0;
   ['prixAchatCible'].forEach(k => { if(pers[k] !== undefined) pers[k] = String(pers[k]); });
   if(c.fields.identite && c.fields.identite.moatNote !== undefined) c.fields.identite.moatNote = String(c.fields.identite.moatNote);
@@ -17234,7 +17199,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 413;
+const APP_BUILD = 414;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
