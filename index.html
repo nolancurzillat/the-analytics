@@ -1970,7 +1970,7 @@ body.sx-lock{ overflow:hidden; }
 .field-group::after{ content:''; flex:1; height:1px; background:color-mix(in srgb, var(--sec-c) 30%, var(--border)); }
 
 .field-row{ display:flex; flex-direction:column; gap:8px; padding:0; border:none; min-width:0; grid-column:span 4; }
-.field-row:has(:where(.rich-textarea, .pie-wrap, .client-list, .checklist, .image-dropzone, .chart-image-wrap, .moat-row, .ws-chart, .ws-chart-empty, input[data-duo-field="nbActions"])){ grid-column:1 / -1; }
+.field-row:has(:where(.rich-textarea, .pie-wrap, .client-list, .checklist, .moat-row, .ws-chart, .ws-chart-empty, input[data-duo-field="nbActions"])){ grid-column:1 / -1; }
 .field-row[data-span="3"]{ grid-column:span 3; }
 .field-row[data-span="4"]{ grid-column:span 4; }
 .field-row[data-span="6"]{ grid-column:span 6; }
@@ -2323,23 +2323,6 @@ textarea.pie-label::placeholder{ color:var(--ink-soft); opacity:.7; }
 .flag-icon{ display:inline-block; width:20px; height:14px; border-radius:2px; overflow:hidden; flex:0 0 auto; box-shadow:0 0 0 1px rgba(0,0,0,.14); vertical-align:middle; }
 .flag-icon svg{ display:block; width:100%; height:100%; }
 
-/* Image (graphique de cours) */
-.image-dropzone{
-  border:1.5px dashed var(--border-strong); border-radius:12px; padding:34px 20px; text-align:center;
-  color:var(--ink-soft); font-size:14.5px; cursor:pointer; background:var(--paper-line);
-  transition:border-color .12s ease, color .12s ease, background .12s ease;
-}
-.image-dropzone:hover, .image-dropzone.drag{ border-color:var(--blue); color:var(--blue); background:var(--blue-soft); }
-.chart-image-wrap{ display:flex; align-items:flex-start; gap:10px; max-width:100%; }
-.chart-image{ max-width:calc(100% - 40px); border-radius:12px; border:1px solid var(--border); display:block; }
-.chart-image-remove{
-  flex:0 0 auto; background:none; border:none; color:var(--ink-soft); font-size:16px; cursor:pointer;
-  padding:6px 8px; border-radius:7px; line-height:1; margin-top:6px; opacity:.3;
-  transition:opacity .12s ease, color .12s ease, background .12s ease;
-}
-.chart-image-wrap:hover .chart-image-remove{ opacity:1; }
-.chart-image-remove:hover{ color:var(--red); background:var(--red-soft); }
-
 /* Checklist Buffett */
 #buffett-checklist-row{ flex-direction:row; align-items:flex-start; gap:34px; }
 #buffett-checklist-row .field-label{ display:block; flex:0 0 220px; }
@@ -2632,8 +2615,8 @@ textarea.pie-label::placeholder{ color:var(--ink-soft); opacity:.7; }
   .section-body{ grid-template-columns:repeat(2, minmax(0,1fr)); }
   .field-row, .field-row[data-span], .field-row.custom{ grid-column:span 1; }
   .field-row[data-span="12"]{ grid-column:1 / -1; }
-  .field-row:has(:where(.rich-textarea, .pie-wrap, .client-list, .checklist, .image-dropzone, .chart-image-wrap, .moat-row, .ws-chart, .ws-chart-empty, input[data-duo-field="nbActions"])),
-  .field-row[data-span]:has(:where(.rich-textarea, .pie-wrap, .client-list, .checklist, .image-dropzone, .chart-image-wrap, .moat-row, .ws-chart, .ws-chart-empty, input[data-duo-field="nbActions"])){ grid-column:1 / -1; }
+  .field-row:has(:where(.rich-textarea, .pie-wrap, .client-list, .checklist, .moat-row, .ws-chart, .ws-chart-empty, input[data-duo-field="nbActions"])),
+  .field-row[data-span]:has(:where(.rich-textarea, .pie-wrap, .client-list, .checklist, .moat-row, .ws-chart, .ws-chart-empty, input[data-duo-field="nbActions"])){ grid-column:1 / -1; }
   .kpis{ grid-template-columns:repeat(4, minmax(0,1fr)); }
   .kpis .kpi-score{ grid-column:span 2; }
   .valuation-summary{ grid-template-columns:repeat(3, minmax(0,1fr)); }
@@ -4116,9 +4099,9 @@ body.side-wider .si-ind{ display:inline; }
 .lv-panel > *{ grid-column:1 / -1; }
 .lecture .lv-panel > .field-row{ grid-column:auto; display:flex; flex-direction:column; gap:7px; min-width:0; padding:1px 0 1px 15px; border:0; border-left:3px solid var(--tc, var(--border)); border-radius:0; background:none; }
 .lecture .lv-panel > .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid){ grid-column:span 2; padding-left:0; border-left:0; }
-.lecture .lv-panel > .field-row:has(:is(.moat-row, .pie-wrap, .checklist, .chart-image-wrap, .ws-top, .trio-row, .pev, #sharesViz)), .lecture .lv-panel > .field-row.thesis-row, .lecture .lv-panel > .field-row:only-of-type:has(> .field-value > .rich-textarea){ grid-column:1 / -1; padding-left:0; border-left:0; }
+.lecture .lv-panel > .field-row:has(:is(.moat-row, .pie-wrap, .checklist, .ws-top, .trio-row, .pev, #sharesViz)), .lecture .lv-panel > .field-row.thesis-row, .lecture .lv-panel > .field-row:only-of-type:has(> .field-value > .rich-textarea){ grid-column:1 / -1; padding-left:0; border-left:0; }
 .lecture .section-body .field-label{ font-size:14px; font-weight:500; color:var(--ink-soft); line-height:1.35; }
-.lecture .section-body .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid, .pie-wrap, #sharesViz, .ws-top, .checklist, .chart-image-wrap) > .field-label{ font-size:15.5px; font-weight:700; color:var(--ink); }
+.lecture .section-body .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid, .pie-wrap, #sharesViz, .ws-top, .checklist) > .field-label{ font-size:15.5px; font-weight:700; color:var(--ink); }
 @media (hover:hover){ .lecture .section-body .field-label[data-tooltip]:after{ opacity:0; transition:opacity .15s; } .lecture .section-body .field-row:hover > .field-label[data-tooltip]:after{ opacity:1; } }
 .lecture .lv, .lecture .section-body .computed{ font-size:25px; font-weight:700; line-height:1.2; letter-spacing:-.015em; color:var(--ink); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
 .lecture .section-body .computed{ background:none; padding:0; min-width:0; }
@@ -4317,7 +4300,7 @@ body.side-wide .si-px{ display:inline; }
   .lecture .lv-panel > .field-row:is([data-f="paysSiege"], [data-f="secteur"], [data-f="tailleCapi"], [data-f="nbEmployes"]){ grid-column:auto; } .lecture .lv-panel > .field-row:has(.founder-box){ grid-column:1 / -1; }
   .lv-panel > .field-group{ font-size:14.5px; gap:8px; margin-bottom:-2px; } .lv-panel > .field-group::before{ height:14px; width:3px; }
   .lecture .lv-panel > .field-row{ gap:3px; padding-left:8px; border-left-width:2px; } .lecture .lv-panel > .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid){ grid-column:1 / -1; }
-  .lecture .section-body .field-label{ font-size:12px; line-height:1.25; gap:5px; } .lecture .section-body .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid, .pie-wrap, #sharesViz, .ws-top, .checklist, .chart-image-wrap) > .field-label{ font-size:13px; }
+  .lecture .section-body .field-label{ font-size:12px; line-height:1.25; gap:5px; } .lecture .section-body .field-row:has(> .field-value > .rich-textarea, .client-list, .div-grid, .pie-wrap, #sharesViz, .ws-top, .checklist) > .field-label{ font-size:13px; }
   .lecture .lv, .lecture .section-body :is(.computed, .value-suffix){ font-size:17px; letter-spacing:-.01em; } .lecture .lv.lv-word, .lecture .section-body .computed.lv-word, .lecture .section-body :is(.country-picker-display, .dp-btn, .cur-opt.active){ font-size:14.5px; }
   .lecture .section-body :is(.value-with-suffix, .value-with-badge, .value-with-ecart, .value-with-note){ gap:3px 3px; } .lecture .section-body .scale-badge{ font-size:12px; gap:5px; margin:0; } .lecture .section-body .scale-badge::before{ width:7px; height:7px; } .lecture .section-body .ecart-text{ font-size:11.5px; } .lecture .lv-panel > .field-row > *{ flex:0 0 auto !important; } .lecture .checklist{ width:100%; } .lecture .buffett-count{ font-size:22px; }
   .lecture [data-f="conviction"] .stars{ gap:2px; } .lecture [data-f="conviction"] :is(.star-slot, .star-empty, .star-empty svg, .star-fill svg){ width:16px; height:16px; } .lecture [data-f="conviction"] .star-fill{ height:16px; }
@@ -4339,7 +4322,7 @@ body.side-wide .si-px{ display:inline; }
   .page:not(.lecture) .field-row:has(.checklist) > *{ flex:0 0 auto !important; } .page:not(.lecture) .checklist{ width:100%; } .duo-item{ max-width:100%; min-width:0; } .duo-item input{ max-width:100%; min-width:0; }
   /* Saisie : les cases courtes deux par deux */
   .page:not(.lecture) .section-body:has(> .field-row[data-span]){ grid-template-columns:repeat(2, minmax(0,1fr)); gap:13px 12px; }
-  .page:not(.lecture) .section-body > *{ grid-column:1 / -1; } .page:not(.lecture) .section-body > .field-row:is([data-span="3"], [data-span="4"], [data-span="6"], :not([data-span])):not(:has(.duo-row, .dp, .trio-row, .rich-textarea, .client-list, .pie-wrap, .checklist, .chart-image-wrap, .ws-top, .pev, #sharesViz, .div-grid, .moat-row, .founder-box)):not([data-f="nbEmployes"], [data-f="tailleCapi"]){ grid-column:auto; min-width:0; }
+  .page:not(.lecture) .section-body > *{ grid-column:1 / -1; } .page:not(.lecture) .section-body > .field-row:is([data-span="3"], [data-span="4"], [data-span="6"], :not([data-span])):not(:has(.duo-row, .dp, .trio-row, .rich-textarea, .client-list, .pie-wrap, .checklist, .ws-top, .pev, #sharesViz, .div-grid, .moat-row, .founder-box)):not([data-f="nbEmployes"], [data-f="tailleCapi"]){ grid-column:auto; min-width:0; }
   .insights-grid{ gap:10px; margin-bottom:10px; } .synthesis-box{ padding:12px; } .recap{ padding:14px; }
   .lecture-note{ padding:9px 12px 12px; font-size:12.5px !important; }
   /* Comparateur et Apprentissage */
@@ -5077,7 +5060,6 @@ const FIELD_DESCRIPTIONS = {
   diversificationSecteur: "Les différents secteurs ou marchés sur lesquels l'entreprise est positionnée.",
   catalyseurs: "Les événements ou tendances qui pourraient accélérer la croissance future.",
   risque: "Les principaux risques qui pourraient freiner ou menacer l'entreprise.",
-  graphique: "Facultatif : le graphique en direct est en haut de la fiche. Ajoutez ici une capture pour garder vos propres tracés ou annotations.",
   prixActuel: "Le prix actuel de l'action sur le marché.",
   epsActuel: "Le bénéfice net par action sur les 12 derniers mois (EPS TTM).",
   epsEstime1an: "Le bénéfice par action estimé par les analystes pour les 12 prochains mois.",
@@ -5321,7 +5303,6 @@ const SECTIONS = [
     title:'Valorisation',
     num:4,
     fields:[
-      {key:'graphique', label:'Graphique', type:'image'},
       {key:'prixActuel', label:'Prix actuel', type:'number-currency', span:6, group:'Cours et bénéfices'},
       {key:'epsActuel', label:'EPS actuel', type:'number', money:true, span:3},
       {key:'epsEstime1an', label:'EPS estimé (12 mois)', type:'number', money:true, span:3},
@@ -5460,7 +5441,7 @@ function saveState(auto){
     // Stockage du navigateur plein (souvent à cause des captures de graphiques) : on prévient au lieu d'échouer en silence (une fois par minute au plus).
     if(Date.now() - saveFailedAt > 60000){
       saveFailedAt = Date.now();
-      showToast("Attention : l'espace de stockage de ce navigateur est plein, vos dernières modifications ne sont pas enregistrées sur cet appareil. Téléchargez une sauvegarde (Mon espace, Préférences) et supprimez des captures de graphiques.");
+      showToast("Attention : l'espace de stockage de ce navigateur est plein, vos dernières modifications ne sont pas enregistrées sur cet appareil. Téléchargez une sauvegarde (Mon espace, Préférences) et supprimez les analyses dont vous n'avez plus besoin.");
     }
   }
   scheduleFileBackup();
@@ -8479,6 +8460,7 @@ function reorderClient(from, to){
   render();
 }
 
+// Champ « Graphique » de Valorisation SUPPRIMÉ (build 413) : les captures déjà enregistrées restent dans les données, plus affichées.
 // Captures de graphiques allégées (2026-12-24, accord de l'auteur) : en PNG elles faisaient plus de 90 % du poids du compte. WebP, ou JPEG si le navigateur
 // ne sait pas écrire du WebP (Safari) ; le PNG n'est gardé que s'il est plus léger.
 const CHART_QUALITY = 0.88;
@@ -8526,34 +8508,6 @@ async function compressStoredCharts(){
   if(n) saveState();
 }
 setTimeout(compressStoredCharts, 5000);
-function handleImageFile(file, sectionKey, fieldKey){
-  if(!file || !file.type || file.type.indexOf('image') !== 0) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = new Image();
-    img.onload = () => {
-      const maxW = 1600;
-      const scale = Math.min(1, maxW / img.width);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = chartDataUrl(canvas);
-      const c = getActive();
-      if(!c) return;
-      c.fields[sectionKey][fieldKey] = dataUrl;
-      touchUpdated(c);
-      saveState();
-      render();
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
 function computePeActuel(c){
   const prix = num(c.fields.valorisation.prixActuel);
   const eps = num(c.fields.valorisation.epsActuel);
@@ -13269,7 +13223,6 @@ function buildMilestones(){
     ['Fixer un prix d\'achat cible', has(c => num(pers(c).prixAchatCible) !== null), 'Section Décision.'],
     ['Utiliser la checklist Buffett', has(c => Object.keys(pers(c).regleBuffett || {}).length > 0), 'Cochez ou décochez un critère.'],
     ['Comparer au moins 3 entreprises', cs.length >= 3, 'La comparaison est la meilleure école.'],
-    ['Ajouter un graphique de cours', has(c => (c.fields.valorisation || {}).graphique), 'Section Valorisation : collez une capture.'],
     ['Suivre une position', has(c => c.position && c.position.active), 'Bloc Position en bas d\'une analyse.'],
   ];
   const done = items.filter(i => i[1]).length;
@@ -14885,7 +14838,6 @@ const LEARN_INDICATORS = {
   beta: { how:`La sensibilité de l'action aux mouvements du marché. 1 : évolue comme le marché ; plus de 1 : plus volatile ; moins de 1 : plus stable.`, ex:`Avec un bêta de 1,3, si le marché baisse de 10 %, l'action baisse en moyenne de 13 %.` },
   positionShort: { how:`La part des actions vendues à découvert (pari à la baisse). Un pourcentage élevé signifie que beaucoup d'investisseurs parient contre l'entreprise.`, warn:`Introuvable sur TradingView et Alpha Spread : utilisez <a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>. Ouvrez la page de l'action, onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics) : c'est la ligne « Short % of Float ».` },
   wallStreet: { how:`Les prix cibles à 1 an des analystes : maximum, moyenne et minimum. Vous saisissez les prix, l'application calcule la hausse attendue en % par rapport au prix actuel (rouge sous 0 %, jaune de 0 à 10 %, vert clair de 10 à 30 %, vert foncé au-dessus) et les trace en éventail.`, ex:`Prix actuel de 100 $ et prix cible moyen de 118 $ : hausse attendue de +18 %, en vert clair. À droite, la carte « Prévision long terme » : vous saisissez le chiffre d'affaires et le bénéfice net estimés dans 5 ans, et l'application en déduit la croissance annuelle (CAGR) de chacun, la marge nette future, le PE sur le bénéfice futur et un cours théorique à PE constant. La jauge du consensus (Strong Sell, Sell, Hold, Buy, Strong Buy) reprend la recommandation moyenne des analystes : réglez l'aiguille à la main d'après TradingView ou le site de votre courtier.`, warn:`Les analystes se trompent souvent : servez-vous-en comme d'un ordre de grandeur, pas comme d'une promesse.` },
-  graphique: { how:`Facultatif : le graphique en direct est en haut de la fiche. Collez ici une capture pour garder vos propres tracés ou annotations.` },
   conclusionValorisation: { how:`Votre verdict sur le prix : cher, correct ou bon marché, et pourquoi.` },
   regleBuffett: { how:`La checklist en 10 critères. Certains se cochent tout seuls à partir de vos chiffres (voir le chapitre « La méthode »).` },
   pointsForts: { how:`Ce qui vous plaît dans l'entreprise, en une liste courte.` },
@@ -15560,7 +15512,6 @@ function lectureShown(c, section, f, row){
   if(f.type === 'nextReport') return !!reportInfo(c);
   if(f.type === 'sharesTrio') return isFieldFilled(c, section, f) || str(c.fields.financier.detenuInities) || str(c.fields.financier.detenuInstitutions);
   if(f.type === 'dividend') return !!(v && v.mode);
-  if(f.type === 'image') return !!v;
   return !!isFieldFilled(c, section, f);
 }
 // Groupes de la fiche en LECTURE (le formulaire garde ceux de SECTIONS) : [titre, icône, champs dans l'ordre, forme]. Un champ absent d'ici tombe dans « Autres informations ».
@@ -15571,7 +15522,7 @@ const LV_LAYOUT = {
   identite:[['En bref','size',['marketCap','nbEmployes','dateCreation','prochainRapport'],'hero'], ['Carte d\'identité','id',['secteur','paysSiege','cotation','ceo','dateIPO'],'facts half'], ['Dividende','coin',['politiqueDividende'],'facts half'], ['Activité','work',['activitePrincipale','autresActivites','clients'],'story'], ['Avantage concurrentiel (MOAT)','shield',['moatDescription']]],
   financier:[['Résultats et croissance','bars',['chiffreAffaires','beneficeNet','croissanceCA','croissanceBenef'],'hero'], ['Rentabilité','target',['margeBrute','margeNette','margeFcf','roe','roic','roa'],'bars half'], ['Solidité','shield',['conversionFcf','detteActif','detteTotalActif','tresorerieDette','scoreSolvabilite','probaFaillite'],'bars half'], ['Cash et investissements','coin',['fcf','capex','capexRatio'],'facts half'], ['Bilan','size',['totalActif','tresorerie','detteTotal','detteNette'],'facts half'], ['Compte de résultat','flow',['profitBrut','operatingIncome','impotsResultat','chargesVentes'],'hero'], ['Du chiffre d\'affaires au bénéfice','flow',['sankeyVisuel']], ['Origine du chiffre d\'affaires','pie',['revenuSource','revenuPays']], ['Actionnariat','people',['nbActions']], ['Évolution dans le temps','trend',['reportHistory']]],
   croissance:[['Perspectives chiffrées','trend',['croissanceAttendueCA','croissanceAttendueBenef'],'hero'], ['Marché et concurrence','work',['marcheEnCroissance','partMarche','concurrents','diversificationSecteur','innovationTech'],'story'], ['Catalyseurs et risques','flow',['catalyseurs','risque']]],
-  valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps'],'hero'], ['Valeur estimée','target',['bearCase','valeurIntrinseque','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales'],'bars'], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel'],'facts'], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort'],'facts half'], ['Conclusion','check',['conclusionValorisation'],'story half'], ['Graphique du cours','trend',['graphique']]],
+  valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps'],'hero'], ['Valeur estimée','target',['bearCase','valeurIntrinseque','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales'],'bars'], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel'],'facts'], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort'],'facts half'], ['Conclusion','check',['conclusionValorisation'],'story half']],
   personnelle:[['Décision','target',['conviction','decision','prixAchatCible']], ['Thèse d\'investissement','work',['these']], ['Forces et faiblesses','shield',['pointsForts','pointsFaibles']], ['Checklist Buffett','buffett',['regleBuffett']]]
 };
 // Répètent une information déjà visible : ticker (en-tête), taille (se lit dans le Market Cap) ; le PE est déjà dans le graphique des PE, le compte de résultat dans son schéma (voir lvRepeats)
@@ -15594,7 +15545,7 @@ function lvPanels(body, key){
     const h = document.createElement('div'); h.className = 'field-group'; h.innerHTML = lvIcon(icon) + `<span>${title}</span>`; p.appendChild(h);
     els.forEach(el => {
       used.add(el);
-      if(el.classList.contains('field-row')) el.classList.add(kind === 'story' ? 'lv-story' : kind && !el.querySelector('.pev') ? 'lv-' + kind : el.querySelector('.rich-textarea, .client-list, .pie-wrap') ? 'lv-text' : (el.querySelector('.checklist, .chart-image-wrap, .ws-top, .pev, #sharesViz, .div-grid, .trio-row') ? 'lv-wide' : 'lv-tile'));
+      if(el.classList.contains('field-row')) el.classList.add(kind === 'story' ? 'lv-story' : kind && !el.querySelector('.pev') ? 'lv-' + kind : el.querySelector('.rich-textarea, .client-list, .pie-wrap') ? 'lv-text' : (el.querySelector('.checklist, .ws-top, .pev, #sharesViz, .div-grid, .trio-row') ? 'lv-wide' : 'lv-tile'));
       if(kind === 'bars'){ const m = document.createElement('span'); m.className = 'lv-meter'; m.innerHTML = '<i></i>'; el.appendChild(m); }
       p.appendChild(el);
     });
@@ -16940,6 +16891,7 @@ function sanitizeSharedCompany(c, withNotes){
   c.decisionLog = []; c.closedTrades = []; c.alerts = []; c.thesisHistory = []; delete c.tags; delete c.fromShare; delete c.archived; delete c.fTs; delete c.scoreHist; delete c.dayChange;
   ['reviewedTs', 'priceError', 'priceUpdatedAt', 'priceMicCode', 'priceMicCodeFor', 'priceSource', 'priceDay', 'avSymbol', 'avSymbolFor'].forEach(k => { delete c[k]; });
   if(c.fields.identite) c.fields.identite.prochainRapport = '';
+  if(c.fields.valorisation) delete c.fields.valorisation.graphique;   // ancienne capture (champ supprimé, build 413) : invisible, jamais partagée
   const p = c.fields.personnelle || (c.fields.personnelle = {});
   if(!withNotes){
     ['pointsForts', 'pointsFaibles', 'these', 'prixAchatCible'].forEach(k => { p[k] = ''; });
@@ -16949,9 +16901,8 @@ function sanitizeSharedCompany(c, withNotes){
 }
 function buildShareSnapshot(c, withNotes){
   const s = sanitizeSharedCompany(JSON.parse(JSON.stringify(c)), withNotes);
-  // Trop lourd (image du graphique, logo importé) : on retire d'abord les images, jamais les chiffres
+  // Trop lourd (logo importé) : on retire l'image, jamais les chiffres
   if(JSON.stringify(s).length > SHARE_MAX_BYTES){
-    if(s.fields.valorisation) s.fields.valorisation.graphique = '';
     if(s.logo && String(s.logo.url).indexOf('data:') === 0) s.logo = null;
   }
   return s;
@@ -17283,7 +17234,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 412;
+const APP_BUILD = 413;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -19124,22 +19075,6 @@ function renderInner(){
           </div></div>`;
         return;
       }
-      if(field.type === 'image'){
-        html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.label}</div><div class="field-value">`;
-        if(value){
-          html += `<div class="chart-image-wrap">
-            <img src="${escapeHtml(value)}" alt="Graphique de valorisation" class="chart-image">
-            <button class="chart-image-remove" id="removeChartImg" title="Supprimer l'image">✕</button>
-          </div>`;
-        }else{
-          html += `<div class="image-dropzone" id="chartDropzone" tabindex="0">
-            Clique pour choisir un fichier, glisse une image ici, ou colle-la (Ctrl+V) après avoir cliqué ici
-          </div>
-          <input type="file" accept="image/*" id="chartFileInput" style="display:none">`;
-        }
-        html += `</div></div>`;
-        return;
-      }
       if(field.type === 'list'){
         // Toujours au moins UNE case de client affichée (2026-10-03, demande de l'auteur) : la donnée reste une liste vide tant que rien n'est saisi
         const arr = Array.isArray(value) && value.length ? value : [''];
@@ -19418,39 +19353,6 @@ function renderInner(){
       reorderClient(dragSrcIdx, targetIdx);
     });
   });
-
-  const chartDropzone = document.getElementById('chartDropzone');
-  if(chartDropzone){
-    const chartFileInput = document.getElementById('chartFileInput');
-    chartDropzone.addEventListener('click', () => chartFileInput.click());
-    chartFileInput.addEventListener('change', e => handleImageFile(e.target.files[0], 'valorisation', 'graphique'));
-    chartDropzone.addEventListener('paste', e => {
-      const items = e.clipboardData && e.clipboardData.items;
-      if(!items) return;
-      for(const item of items){
-        if(item.type && item.type.indexOf('image') === 0){
-          handleImageFile(item.getAsFile(), 'valorisation', 'graphique');
-          e.preventDefault();
-          break;
-        }
-      }
-    });
-    chartDropzone.addEventListener('dragover', e => { e.preventDefault(); chartDropzone.classList.add('drag'); });
-    chartDropzone.addEventListener('dragleave', () => chartDropzone.classList.remove('drag'));
-    chartDropzone.addEventListener('drop', e => {
-      e.preventDefault();
-      chartDropzone.classList.remove('drag');
-      if(e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0], 'valorisation', 'graphique');
-    });
-  }
-  const removeChartImg = document.getElementById('removeChartImg');
-  if(removeChartImg){
-    removeChartImg.addEventListener('click', () => {
-      const c = getActive();
-      if(c) { c.fields.valorisation.graphique = ''; touchUpdated(c); saveState(); }
-      render();
-    });
-  }
 
   main.querySelectorAll('[data-custom-section]').forEach(el => {
     el.addEventListener('input', e => {
