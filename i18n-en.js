@@ -3083,7 +3083,7 @@ const I18N_EN = {
   "Statistiques": "Statistics",
   "Segments": "Segments",
   "PDG, siège, secteur, activité, prochain rapport": "CEO, headquarters, sector, business, next report",
-  "Croissances sur 5 ans, impôts": "5-year growth rates, taxes",
+  "Croissances sur 5 ans (montants), impôts": "5-year growth (amounts), taxes",
   "Dette nette, PE sur 5 ans, EPS estimé": "Net debt, 5-year PE, estimated EPS",
   "Revenus par source et par pays": "Revenue by source and by country",
   "Date estimée par TradingView.": "Date estimated by TradingView.",
@@ -3126,4 +3126,7 @@ const I18N_EN = {
   "Importer les chiffres de la SEC": "Import the SEC figures",
   "Comptes officiels publiés par les entreprises cotées aux États-Unis. Rien n'est écrit sans votre accord.": "Official accounts filed by companies listed in the United States. Nothing is written without your approval.",
   "Connectez-vous à votre compte pour importer les chiffres de la SEC.": "Sign in to your account to import the SEC figures.",
+  "Croissance du dividende sur 5 ans": "5-year dividend growth",
+  "Dividendes": "Dividends",
+  "Calculée sur les 5 exercices affichés (4 ans d'écart), prolongée à 5 ans au même rythme.": "Based on the 5 fiscal years shown (4 years apart), extended to 5 years at the same pace.",
 };

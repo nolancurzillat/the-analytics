@@ -4640,7 +4640,7 @@ body.side-wide .si-px{ display:inline; }
 .fill-note{ font-size:12.5px; color:var(--ink-soft); margin:12px 0 16px; line-height:1.45; } #fillText{ width:100%; resize:vertical; margin-bottom:16px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:16px; }
 .fill-box .modal-actions button:disabled{ opacity:.5; cursor:default; }
 @media (max-width:759px){ .fill-bar{ display:none; } }
-#tvPanel{ scroll-margin-top:78px; } .fill-box [data-fill-table]{ margin:12px 0 14px; } .auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
+#tvPanel{ scroll-margin-top:78px; } .fill-box [data-fill-table]{ margin:12px 0 14px; } #tvPanel .fill-pages{ display:flex; flex-wrap:wrap; } #tvPanel .fill-page{ flex:1 1 190px; } .auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
 .fill-more{ margin-top:14px; font-size:13.5px; color:var(--ink); } .fill-how{ margin-left:10px; color:var(--ink-soft); } .fill-how.on{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin:8px 0 0; padding:10px 14px; border:2px solid var(--accent); border-radius:12px; background:var(--blue-soft); color:var(--ink); font-weight:600; }
 .fill-pages{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:10px; } .fill-page{ display:flex; flex-direction:column; gap:3px; padding:11px 13px; border:1px solid var(--border); border-radius:12px; background:var(--field); color:var(--ink); text-decoration:none; } .fill-page:hover{ border-color:var(--accent); }
 .fill-page b::after{ content:' \2197'; color:var(--ink-soft); font-weight:500; } .fill-page.done b::after{ content:' \2713'; color:var(--green); font-weight:700; } .fill-page small{ font-size:12px; line-height:1.35; color:var(--ink-soft); }
@@ -16780,6 +16780,17 @@ function paintFillCount(){
   b.disabled = !n;
   b.textContent = LANG === 'en' ? 'Fill in ' + n + (n === 1 ? ' field' : ' fields') : 'Remplir ' + n + (n > 1 ? ' cases' : ' case');
 }
+// Croissance importée AVEC ses deux montants (build 430) : la case passe en mode « à partir des montants » et calcule elle-même le taux.
+// Renvoie null si la case contient déjà exactement ces montants.
+function growthAmtRow(c, key, past, last, note, due){
+  const r = growthCalcInfo(c, key), txt = v => { const a = Math.abs(v), d = a >= 1e12 ? [1e12, 'T'] : a >= 1e9 ? [1e9, MD_UNIT] : a >= 1e6 ? [1e6, 'M'] : [1, '']; const x = String(Math.round(v / d[0] * 100) / 100); return (LANG === 'en' ? x : x.replace('.', ',')) + (d[1] ? ' ' + d[1] : ''); };
+  const a = txt(past), b = txt(last), p = key.split('.'), old = String(r.obj[r.sub.out] || '').trim(), had = num(old);
+  const rate = r.cfg.total ? (last / past - 1) * 100 : (Math.pow(last / past, 1 / r.cfg.years) - 1) * 100;
+  if(r.on && parseMoney(r.ref) === parseMoney(a) && parseMoney(r.base) === parseMoney(b)) return null;
+  const pc = Math.round(rate * 10) / 10;
+  return { key, sub:'', amt:{ ref:a, base:b }, txt:a, old:old ? old + ' %' : '', unit:'', name:SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]).label,
+    on:!old || !!due || (!(r.on && r.ref) && had !== null && Math.abs(had - rate) <= 0.5), note:note || '', show:a + ' → ' + b + ' ' + c.currency + ' (' + (LANG === 'en' ? pc : String(pc).replace('.', ',')) + ' %' + (r.cfg.total ? '' : LANG === 'en' ? '/yr' : '/an') + ')' };
+}
 function applyFill(){
   const c = getActive();
   if(!fillState || !c || c.id !== fillState.id || roCompany){ closeFill(); return; }
@@ -16789,6 +16800,13 @@ function applyFill(){
   if(pg) (fillDone[c.id] = fillDone[c.id] || {})[pg] = true;
   rows.forEach(r => {
     const p = r.key.split('.');
+    if(r.amt){
+      const sb = growthCalcSubs(r.key);
+      if(r.key === 'identite.politiqueDividende') updateDuo(p[0], p[1], 'mode', 'verse');
+      updateDuo(p[0], p[1], sb.ref, r.amt.ref); updateDuo(p[0], p[1], sb.base, r.amt.base); updateDuo(p[0], p[1], sb.mode, 'montant');
+      return;
+    }
+    if(r.key === 'identite.politiqueDividende' && r.sub === 'croissance') updateDuo(p[0], p[1], 'croissanceMode', '');
     if(r.data){ c.fields[p[0]][p[1]] = r.data; touchUpdated(c); saveState(); return; }
     if(r.rich){ updateField(p[0], p[1], escapeHtml(r.txt), 'richtext'); return; }
     if(r.sub === 'cagr'){ const g = c.fields[p[0]][p[1]]; if(g && typeof g === 'object' && g.mode) updateDuo(p[0], p[1], 'mode', ''); }
@@ -16819,8 +16837,9 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.ge
 // le texte est reconnu et validé dans la même fenêtre. La page « Prévisions » interdit la copie (choix de TradingView) : ne pas chercher à la contourner.
 const FILL_PAGES = [
   ['profile', '', 'Profil', 'PDG, siège, secteur, activité, prochain rapport'],
-  ['income', 'financials-income-statement/', 'Résultats', 'Croissances sur 5 ans, impôts'],
+  ['income', 'financials-income-statement/', 'Résultats', 'Croissances sur 5 ans (montants), impôts'],
   ['stats', 'financials-statistics-and-ratios/', 'Statistiques', 'Dette nette, PE sur 5 ans, EPS estimé'],
+  ['dividends', 'financials-dividends/', 'Dividendes', 'Croissance du dividende sur 5 ans'],
   ['segments', 'financials-segments/', 'Segments', 'Revenus par source et par pays'],
 ];
 const fillDone = {};   // pages déjà intégrées, par analyse (mémoire de la session seulement)
@@ -16846,9 +16865,9 @@ function pageDate(t){
 const PAGE_REGIONS = { 'United States':'États-Unis', 'Other Countries':'Autres pays', 'Asia-Pacific':'Asie-Pacifique', 'Americas':'Amériques', 'Japan':'Japon', 'China':'Chine', 'Germany':'Allemagne', 'United Kingdom':'Royaume-Uni', 'Rest of the World':'Reste du monde', 'International':'International', 'South Korea':'Corée du Sud', 'Taiwan':'Taïwan', 'Canada':'Canada', 'India':'Inde', 'Other':'Autres', 'Others':'Autres', 'North America':'Amérique du Nord', 'Asia':'Asie', 'Netherlands':'Pays-Bas', 'Singapore':'Singapour', 'Ireland':'Irlande', 'Switzerland':'Suisse', 'Spain':'Espagne', 'Italy':'Italie' };
 function pageParse(c, text){
   const L = fillClean(text).split('\n').map(x => x.trim()).filter(Boolean), has = (...a) => a.some(x => L.includes(x));
-  const kind = has('Siège social', 'Headquarters') && has('Statistiques clés', 'Key stats') ? 'profile' : has('Ratios de valorisation', 'Valuation ratios') ? 'stats' : has('Revenu avant impôts', 'Pretax income') && has('Taxes') ? 'income' : has('Par source', 'By source', 'Par pays', 'By country') && has('Métriques', 'Metrics') ? 'segments' : '';
+  const kind = has('Siège social', 'Headquarters') && has('Statistiques clés', 'Key stats') ? 'profile' : has('Ratios de valorisation', 'Valuation ratios') ? 'stats' : has('Revenu avant impôts', 'Pretax income') && has('Taxes') ? 'income' : has('Par source', 'By source', 'Par pays', 'By country') && has('Métriques', 'Metrics') ? 'segments' : has('Dividendes par action (par an)', 'Dividends per share (FY)') ? 'dividends' : '';
   if(!kind) return null;
-  const en = has('Key stats', 'Valuation ratios', 'Pretax income', 'By source', 'By country'), sym = String(tvSymbol(c) || '').split(':').pop(), head = L.slice(0, 45);
+  const en = has('Key stats', 'Valuation ratios', 'Pretax income', 'By source', 'By country', 'Dividends per share (FY)'), sym = String(tvSymbol(c) || '').split(':').pop(), head = L.slice(0, 45);
   const out = { page:kind, rows:[], same:0, period:'', ticker:head.includes(sym) ? sym : (head.find(x => /^[A-Z][A-Z0-9._]{0,9}$/.test(x) && !/^(FR|EN|D|R|USD|EUR)$/.test(x)) || '?') };
   if(out.ticker !== sym) return out;
   const F = c.fields, start = L.findIndex(x => /^(Devise|Currency): ?/.test(x)), cur = start < 0 ? '' : (/USD/.test(L[start]) ? '$' : /EUR/.test(L[start]) ? '€' : '?'), money = cur === c.currency;
@@ -16886,12 +16905,27 @@ function pageParse(c, text){
       const v = row(...lab), y = []; v.forEach((x, k) => { if(x && x.u !== '%' && v[k + 1] && v[k + 1].u === '%') y.push([x.n, v[k + 1].n]); });
       const five = y.slice(-5); if(five.length < 5) return null;
       const base = five[0][0] / (1 + five[0][1] / 100), last = five[4][0];
-      return base > 0 && last > 0 && five[0][0] > 0 ? Math.round((Math.pow(last / base, 0.2) - 1) * 1000) / 10 : null;
+      return base > 0 && last > 0 && five[0][0] > 0 ? { a:base, b:last, n:Math.round((Math.pow(last / base, 0.2) - 1) * 1000) / 10 } : null;
     };
-    const pct = (key, v) => { if(v !== null) add(key, 'cagr', LANG === 'en' ? String(v) : String(v).replace('.', ','), { n:v, unit:'%', note:'Taux annuel sur les 5 derniers exercices publiés.' }); };
+    const pct = (key, v) => {
+      if(!v) return;
+      const note = 'Taux annuel sur les 5 derniers exercices publiés.';
+      if(!money){ add(key, 'cagr', LANG === 'en' ? String(v.n) : String(v.n).replace('.', ','), { n:v.n, unit:'%', note }); return; }   // autre devise : le taux seul
+      const r = growthAmtRow(c, key, v.a, v.b, note); if(r) out.rows.push(r); else out.same++;
+    };
     pct('financier.croissanceCA', cagr('Revenu total', 'Total revenue'));
     pct('financier.croissanceBenef', cagr('Revenu net', 'Net income'));
     const tax = row('Taxes').filter(Boolean).pop(); if(tax && money) add('financier.impotsResultat', '', pageMoney(Math.abs(tax.n)), { n:Math.abs(tax.n), unit:c.currency, on:true });
+  }
+  if(kind === 'dividends'){   // 5 exercices affichés gratuitement, donc 4 ans d'écart : le rythme annuel est prolongé à 5 ans ; 6 exercices ou plus : les vrais montants
+    const v = row('Dividendes par action (par an)', 'Dividends per share (FY)'), z = v.length - 1, ok = x => x && x.n > 0, six = z >= 5 && ok(v[z - 5]), k = six ? z - 5 : z - 4;
+    if(z >= 4 && ok(v[z]) && ok(v[k])){
+      if(six && money){ const r = growthAmtRow(c, 'identite.politiqueDividende', v[k].n, v[z].n, ''); if(r){ r.name = 'Croissance du dividende, total sur 5 ans'; out.rows.push(r); } else out.same++; }
+      else{
+        const g = Math.round((Math.pow(v[z].n / v[k].n, six ? 1 : 1.25) - 1) * 1000) / 10;
+        add('identite.politiqueDividende', 'croissance', LANG === 'en' ? String(g) : String(g).replace('.', ','), { n:g, unit:'%', name:'Croissance du dividende, total sur 5 ans', note:six ? '' : 'Calculée sur les 5 exercices affichés (4 ans d\'écart), prolongée à 5 ans au même rythme.' });
+      }
+    }
   }
   if(kind === 'stats'){
     const last = (...lab) => { const v = row(...lab); return v.length && v[v.length - 1] ? v[v.length - 1].n : null; };
@@ -17014,7 +17048,7 @@ function secRead(J){
   const z = k => stock(k) || 0, tot = stock('dtot'), lt = stock('dlt'), leases = z('lolt') + z('loct') + (z('lft') || z('lflt') + z('lfct'));
   o.dette = tot !== null ? tot + z('lolt') + z('loct') : lt !== null ? lt + z('dct') + z('pc') + leases : null;
   o.tres = cash === null ? null : cash + (pl || 0); o.dn = o.dette !== null && o.tres !== null ? o.dette - o.tres : null;
-  const g5 = r => { if(!r) return null; const Y = r.yr.filter(x => x.k10), y = Y[Y.length - 1], b = y && Y.filter(x => Math.abs(secDays(x.end, y.end) - 1826) < 12).pop(); return b && b.val > 0 && y.val > 0 ? (Math.pow(y.val / b.val, 0.2) - 1) * 100 : null; };
+  const g5 = r => { if(!r) return null; const Y = r.yr.filter(x => x.k10), y = Y[Y.length - 1], b = y && Y.filter(x => Math.abs(secDays(x.end, y.end) - 1826) < 12).pop(); return b && b.val > 0 && y.val > 0 ? [b.val, y.val] : null; };
   o.gca = g5(ca); o.gnet = g5(net);
   const W = (secSeries(F, 'WeightedAverageNumberOfDilutedSharesOutstanding', 'shares') || []).pop(), chk = W && W.val > 0 ? net.v / W.val : null;
   if(o.eps !== null && chk && Math.abs(o.eps / chk - 1) > 0.12) o.eps = null;   // nombre d'actions très changé dans l'année : somme des trimestres trompeuse
@@ -17052,7 +17086,7 @@ async function secRows(c, rows){
   add('financier.impotsResultat', '', o.impot === null ? null : Math.abs(o.impot), '$');
   add('financier.chargesVentes', '', o.sga, '$');
   const five = 'Taux annuel sur les 5 derniers exercices publiés.';
-  add('financier.croissanceCA', 'cagr', o.gca, '%', five); add('financier.croissanceBenef', 'cagr', o.gnet, '%', five);
+  [['financier.croissanceCA', o.gca], ['financier.croissanceBenef', o.gnet]].forEach(x => { if(!x[1]) return; const g = growthAmtRow(c, x[0], x[1][0], x[1][1], five, (reportInfo(c) || {}).due); if(g) rows.push(g); else rows.same = (rows.same || 0) + 1; });
   return { period:o.end };
 }
 function todayIso(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -17801,7 +17835,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 429;
+const APP_BUILD = 430;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
