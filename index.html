@@ -5759,7 +5759,7 @@ async function logoutAndWipe(){
   const keep = { defaultCurrency:(state.settings && state.settings.defaultCurrency) === '€' ? '€' : '$' };
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ companies:[], activeId:null, deleted:{}, history:{}, settings:keep }));
-    localStorage.removeItem(OWNER_KEY); localStorage.removeItem(DIRTY_KEY); localStorage.removeItem(SOFT_KEY); localStorage.removeItem(PUSH_AT_KEY);
+    localStorage.removeItem(OWNER_KEY); localStorage.removeItem(DIRTY_KEY); localStorage.removeItem(SOFT_KEY); localStorage.removeItem(PUSH_AT_KEY); localStorage.removeItem(LOGO_CACHE_KEY);
   }catch(e){}
   location.replace(location.pathname + location.search);
   return true;
@@ -10393,6 +10393,7 @@ async function resolveLogo(id, force){
   if(c.logo && c.logo.src && c.logo.src !== 'auto') return;
   if(logoQuery(c) !== q) return;
   c.logo = { url: url || '', src:'auto', q };
+  setTimeout(cacheLogos, 0);
   saveState();
   refreshLogos();
   if(logoModalId === id) paintLogoModal();
@@ -10402,6 +10403,7 @@ function scheduleLogo(id, delay){
   logoTimers[id] = setTimeout(() => resolveLogo(id), delay || 1000);
 }
 function ensureLogos(){
+  setTimeout(cacheLogos, 0);
   state.companies.forEach((c, i) => setTimeout(() => resolveLogo(c.id), 400 + i * 400));
 }
 
@@ -10864,16 +10866,78 @@ function bindPriceGuide(){
   document.querySelectorAll('[data-guide-tab]').forEach(b => b.addEventListener('click', () => { guideTab = b.dataset.guideTab; paintPriceGuide(); document.getElementById('guideKeyInput').focus(); }));
   document.addEventListener('click', e => { const b = e.target.closest('[data-open-price-guide]'); if(b) openPriceGuide(b.dataset.openPriceGuide); });
 }
+// ---------- Logos gardés sur l'appareil (build 424, signalé par l'auteur : carrés blancs à l'ouverture) ----------
+// Wikimedia met parfois 10 à 20 s à répondre aux adresses Special:FilePath. On demande donc toutes les vignettes en UN appel à son API, puis une petite copie est gardée
+// dans ce navigateur (clé LOGO_CACHE_KEY, ni synchronisée ni exportée) : les ouvertures suivantes sont immédiates. En attendant une image, on affiche les initiales.
+const LOGO_CACHE_KEY = 'analytics-logos', COMMONS_RE = /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^?#]+)/;
+const logoSeen = {};
+let logoCache = {}, logoCacheBusy = false, logoCacheAgain = false;
+try{ const x = JSON.parse(localStorage.getItem(LOGO_CACHE_KEY) || '{}'); Object.keys(x).forEach(k => { if(/^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(x[k])) logoCache[k] = x[k]; }); }catch(e){}
+function logoReady(img){
+  logoSeen[img.dataset.u] = true;
+  const p = img.parentElement, t = p && p.querySelector('.logo-ini');
+  if(t){ t.remove(); img.style.display = ''; p.classList.add('has-logo'); }
+}
+async function commonsThumbs(names){   // nom de fichier -> adresse directe de la vignette
+  const out = {};
+  for(let i = 0; i < names.length; i += 40){
+    const part = names.slice(i, i + 40);
+    const r = await fetch('https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action:'query', titles:part.map(n => 'File:' + n).join('|'), redirects:'1', prop:'imageinfo', iiprop:'url', iiurlwidth:'250', format:'json', origin:'*' }));
+    const q = (await r.json()).query || {}, to = {}, url = {};
+    (q.normalized || []).concat(q.redirects || []).forEach(x => { to[x.from] = x.to; });
+    Object.values(q.pages || {}).forEach(g => { const ii = g.imageinfo && g.imageinfo[0]; if(ii) url[g.title] = ii.thumburl || ii.url; });
+    part.forEach(n => { let t = 'File:' + n; for(let k = 0; k < 3 && to[t]; k++) t = to[t]; if(url[t]) out[n] = url[t]; });
+  }
+  return out;
+}
+async function cacheLogos(){
+  if(logoCacheBusy){ logoCacheAgain = true; return; }
+  const all = Array.from(new Set(state.companies.concat((state.received || []).map(r => r.company)).map(c => c && c.logo && c.logo.url).filter(u => COMMONS_RE.test(u || ''))));
+  const need = all.filter(u => !logoCache[u]);
+  if(!need.length || navigator.onLine === false) return;
+  logoCacheBusy = true;
+  try{
+    const nameOf = u => { try{ return decodeURIComponent(COMMONS_RE.exec(u)[1]).replace(/_/g, ' '); }catch(e){ return ''; } };
+    const th = await commonsThumbs(Array.from(new Set(need.map(nameOf).filter(Boolean)))), todo = need.slice();
+    const work = async () => {
+      while(todo.length){
+        const u = todo.shift(), t = th[nameOf(u)];
+        if(!t) continue;
+        try{
+          const r = await fetch(t, { mode:'cors', referrerPolicy:'no-referrer' });
+          if(!r.ok) continue;
+          const o = URL.createObjectURL(await r.blob()), im = new Image();
+          im.src = o; await im.decode();
+          const k = Math.min(1, 160 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+          const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(o);
+          logoCache[u] = cv.toDataURL('image/png');
+          delete logoBroken[u];
+          document.querySelectorAll('img.logo-img').forEach(x => { if(x.dataset.u === u && !x.complete) x.src = logoCache[u]; });
+        }catch(e){}
+      }
+    };
+    await Promise.all([work(), work(), work(), work()]);
+    Object.keys(logoCache).forEach(u => { if(!all.includes(u)) delete logoCache[u]; });
+    try{ localStorage.setItem(LOGO_CACHE_KEY, JSON.stringify(logoCache)); }catch(e){}
+  }catch(e){}
+  logoCacheBusy = false;
+  if(logoCacheAgain){ logoCacheAgain = false; cacheLogos(); }
+}
 function avatarInner(c){
   const ini = escapeHtml(initialsOf(c.name));
   const u = c.logo && c.logo.url;
   if(u && !logoBroken[u]){
-    return { cls:' has-logo', html:`<img class="logo-img" src="${escapeHtml(u)}" alt="" referrerpolicy="no-referrer" data-ini="${ini}" onerror="logoFailed(this)">` };
+    const now = !!logoCache[u] || logoSeen[u] || u.startsWith('data:');
+    return { cls:now ? ' has-logo' : '', html:`${now ? '' : `<span class="logo-ini">${ini}</span>`}<img class="logo-img" src="${escapeHtml(logoCache[u] || u)}" alt="" referrerpolicy="no-referrer" data-u="${escapeHtml(u.startsWith('data:') ? '' : u)}" data-ini="${ini}"${now ? '' : ' style="display:none"'} onload="logoReady(this)" onerror="logoFailed(this)">` };
   }
   return { cls:'', html: ini };
 }
 function logoFailed(img){
-  logoBroken[img.getAttribute('src')] = true;
+  const u = img.dataset.u || img.getAttribute('src');
+  if(img.dataset.u && logoCache[u]){ delete logoCache[u]; if(img.getAttribute('src') !== u){ img.src = u; return; } }
+  logoBroken[u] = true;
   const p = img.parentElement;
   if(p){ p.classList.remove('has-logo'); p.textContent = img.dataset.ini || ''; }
 }
@@ -17718,7 +17782,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 423;
+const APP_BUILD = 424;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -18805,7 +18869,7 @@ function sxInlineStyles(src, dst){
 // cette adresse redirige SANS en-tête CORS, donc le navigateur refuse de la lire. On demande alors à l'API de Wikimedia (CORS ouvert avec origin=*) l'adresse directe
 // de la vignette sur upload.wikimedia.org (CORS ouvert), qui, elle, peut être lue. Les favicons Google ne sont pas lisibles : les initiales les remplacent.
 async function sxFetchLogoData(src){
-  try{
+  if(!COMMONS_RE.test(src)) try{
     const r = await fetch(src, { mode:'cors' });
     if(r.ok) return await sxBlobToDataUrl(await r.blob());
   }catch(e){}
