@@ -8994,7 +8994,7 @@ function ecartWords(e){   // écart avec le cours en toutes lettres, toujours ch
   return (e > 0 ? 'Surévaluation de ' : 'Sous-évaluation de ') + p;
 }
 function valoVerdict(c){
-  const a = computeRadarAxes(c).find(x => x.id === 'valorisation'), e = computeEcart(c, 'valeurIntrinseque'), up = computeWallStreetTargets(c).pct.moy;
+  const a = computeRadarAxes(c).find(x => x.id === 'valorisation'), e = computeEcart(c, 'valeurIntrinseque'), ws = computeWallStreetTargets(c), up = ws ? ws.pct.moy : null;   // null sans prix actuel (fiche neuve)
   const got = a.parts.filter(p => p.score !== null), by = (f, d) => got.filter(f).sort((x, y) => d * (x.score - y.score)).slice(0, 3);
   return { score:a.score, title:a.score === null ? 'Conclusion à venir' : e !== null && ((a.score >= 60 && e > 20) || (a.score < 40 && e < -20)) ? 'Signaux partagés' : VALO_TITLES[scoreTier5(a.score)], iv:dcfTarget(c, 'valeurIntrinseque'), e, up, pros:by(p => p.score >= 70, -1), cons:by(p => p.score < 45, 1) };
 }
@@ -17816,7 +17816,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 426;
+const APP_BUILD = 427;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
