@@ -16551,12 +16551,14 @@ function fillFind(txt, label, per){
   const m = txt.match(new RegExp('(?:^|\\n) *' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (per ? ' *\\(' + per + '\\)' : '(?: *\\((?:TTM|FQ|FY)\\))?') + '[ :]*\\n? *(-?\\d+(?:[.,]\\d+)?) *([KMBT%])?(?= |\\n|$)', 'i'));
   return m ? { n:parseFloat(m[1].replace(',', '.')), raw:m[1], u:(m[2] || '').toUpperCase() } : null;
 }
+// Un seul chiffre après la virgule (demande de l'auteur) ; deux seulement si l'arrondi changerait la valeur de plus de 2 % (ex. 1,05 T, EPS de 0,94)
+function fillRound(v){ const r = Math.round(v * 10) / 10; return v && Math.abs(r / v - 1) > 0.02 ? Math.round(v * 100) / 100 : r; }
 function fillValue(f, kind){
   const mult = { K:1e3, M:1e6, B:1e9, T:1e12 }[f.u] || 1, dec = v => LANG === 'en' ? String(v) : String(v).replace('.', ',');
-  if(kind === 'num') return { n:f.n * mult, txt:dec(Math.round(f.n * mult * 100) / 100) };
-  if(kind === 'pct') return { n:f.n, txt:dec(f.n) };
+  if(kind === 'num') return { n:f.n * mult, txt:dec(fillRound(f.n * mult)) };
+  if(kind === 'pct') return { n:f.n, txt:dec(fillRound(f.n)) };
   const n = kind === 'abs' ? Math.abs(f.n) : f.n;
-  return { n:n * mult, txt:dec(n) + (f.u && f.u !== '%' ? ' ' + (f.u === 'B' ? MD_UNIT : f.u) : '') };
+  return { n:n * mult, txt:dec(fillRound(n)) + (f.u && f.u !== '%' ? ' ' + (f.u === 'B' ? MD_UNIT : f.u) : '') };
 }
 function fillParse(c, text){
   const txt = fillClean(text), out = { rows:[], same:0, ticker:'', period:'', scope:false };
@@ -16575,7 +16577,7 @@ function fillParse(c, text){
     const v = fillValue(f, kind), p = key.split('.'), box = c.fields[p[0]][p[1]];
     if(key === 'identite.politiqueDividende' && (!(f.n > 0) || (box && box.mode === 'aucun'))) return;
     const old = String((sub ? box && box[sub] : box) || '').trim(), on = parseMoney(old), cmp = kind === 'abs' && on !== null ? Math.abs(on) : on;
-    if(cmp !== null && Math.abs(cmp - v.n) <= Math.max(Math.abs(v.n) * 0.005, 1e-9)){ out.same++; return; }
+    if(cmp !== null && (cmp === parseMoney(v.txt) || Math.abs(cmp - v.n) <= Math.max(Math.abs(v.n) * 0.005, 1e-9))){ out.same++; return; }
     const def = SECTIONS.find(s => s.key === p[0]).fields.find(x => x.key === p[1]), scoped = out.scope && key === 'identite.marketCap';
     out.rows.push({ key, sub, txt:v.txt, old, unit:kind === 'pct' ? '%' : /^(financier\.nbActions|valorisation\.beta)$/.test(key) ? '' : c.currency, name:FILL_NAMES[key] || def.label, on:!old || !(careful || scoped), scoped });
   });
@@ -16724,7 +16726,7 @@ function fillPagesHtml(c, sym){
     + FILL_PAGES.map(x => '<a class="fill-page' + (done[x[0]] ? ' done' : '') + '" href="' + escapeHtml(base + x[1]) + '" target="_blank" rel="noopener noreferrer" data-fill-page="' + x[0] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>').join('') + '</div></div>';
 }
 function pageNum(t, en){ const m = String(t).replace(/ /g, '').match(/^([+-]?[\d.,]+)([KMBT%])?$/); if(!m || !/\d/.test(m[1])) return null; const n = parseFloat(en ? m[1].replace(/,/g, '') : m[1].replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : { n:n * ({ K:1e3, M:1e6, B:1e9, T:1e12 }[m[2]] || 1), u:m[2] || '' }; }
-function pageMoney(n){ const a = Math.abs(n), r = (v, u) => { const x = Math.round(v * 100) / 100; return (LANG === 'en' ? String(x) : String(x).replace('.', ',')) + (u ? ' ' + u : ''); }; return a >= 1e12 ? r(n / 1e12, 'T') : a >= 1e9 ? r(n / 1e9, MD_UNIT) : a >= 1e6 ? r(n / 1e6, 'M') : a >= 1e4 ? r(n / 1e3, 'K') : r(n, ''); }
+function pageMoney(n){ const a = Math.abs(n), r = (v, u) => { const x = fillRound(v); return (LANG === 'en' ? String(x) : String(x).replace('.', ',')) + (u ? ' ' + u : ''); }; return a >= 1e12 ? r(n / 1e12, 'T') : a >= 1e9 ? r(n / 1e9, MD_UNIT) : a >= 1e6 ? r(n / 1e6, 'M') : a >= 1e4 ? r(n / 1e3, 'K') : r(n, ''); }
 // « 26 janvier », « Jan 27 », « 12 févr. 2027 » : sans année, la prochaine date à venir
 function pageDate(t){
   const m = String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/(?:(\d{1,2}) )?([a-z]{3,9})\.?(?: (\d{1,2})(?!\d))?,?(?: (\d{4}))?/);
@@ -16751,7 +16753,7 @@ function pageParse(c, text){
     if(txt === '' || txt === null || txt === undefined) return;
     o = o || {};
     const p = key.split('.'), box = F[p[0]][p[1]], old = o.old !== undefined ? o.old : String((sub ? box && box[sub] : box) || '').trim();
-    const a = parseMoney(old), b = o.n, same = b !== undefined ? a !== null && Math.abs(a - b) <= Math.max(Math.abs(b) * 0.005, 1e-9) : normName(old) === normName(String(txt));
+    const a = parseMoney(old), b = o.n, same = b !== undefined ? a !== null && (a === parseMoney(String(txt)) || Math.abs(a - b) <= Math.max(Math.abs(b) * 0.005, 1e-9)) : normName(old) === normName(String(txt));
     if(old && same){ out.same++; return; }
     const def = SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]);
     out.rows.push({ key, sub, txt, old, unit:o.unit || '', name:o.name || def.label, on:o.on !== undefined ? o.on : !old, note:o.note || '', show:o.show, data:o.data, rich:o.rich });
@@ -16795,7 +16797,7 @@ function pageParse(c, text){
     if(ff) add('financier.nbActions', 'freeFloat', pageMoney(ff), { n:ff, name:'Free Float' });
     if(money && sh && dt !== null && ca !== null) add('financier.detteNette', '', pageMoney((dt - ca) * sh), { n:(dt - ca) * sh, unit:c.currency, note:'Calculée : dette moins trésorerie, par action, fois le nombre d\'actions.' });
     const fw = last('Price to earnings forward'), k = head.indexOf(sym), px = k < 0 ? null : pageNum(L[k + 1], en);
-    if(money && fw > 0 && px){ const e = Math.round(px.n / fw * 100) / 100; add('valorisation.epsEstime1an', '', LANG === 'en' ? String(e) : String(e).replace('.', ','), { n:e, unit:c.currency, on:false, note:'Calculé : cours ÷ PE prévisionnel de TradingView. Peut porter sur l\'exercice en cours plutôt que sur 12 mois : à vérifier.' }); }
+    if(money && fw > 0 && px){ const e = fillRound(px.n / fw); add('valorisation.epsEstime1an', '', LANG === 'en' ? String(e) : String(e).replace('.', ','), { n:e, unit:c.currency, on:false, note:'Calculé : cours ÷ PE prévisionnel de TradingView. Peut porter sur l\'exercice en cours plutôt que sur 12 mois : à vérifier.' }); }
   }
   if(kind === 'segments'){
     const part = (a, b, key, tr) => {
@@ -16928,7 +16930,7 @@ async function secRows(c, rows){
   const o = secRead(r.data);
   if(!o || !o.end || o.cur !== 'USD' || secDays(o.end, todayIso()) > 200) return 'old';
   const fin = isFinancialCompany(c), dec = v => LANG === 'en' ? String(v) : String(v).replace('.', ','), one = v => Math.round(v * 10) / 10;
-  const add = (key, sub, n, kind, note, soft) => { if(n === null || n === undefined || !isFinite(n)) return; if(kind === '%' || kind === 'x') n = kind === '%' ? one(n) : n; autoRow(c, rows, key, sub, kind === '$' ? pageMoney(n) : dec(n), { n, unit:kind === '%' ? '%' : '$', note, soft }); };
+  const add = (key, sub, n, kind, note, soft) => { if(n === null || n === undefined || !isFinite(n)) return; if(kind === '%' || kind === 'x') n = kind === '%' ? one(n) : n; autoRow(c, rows, key, sub, kind === '$' ? pageMoney(n) : dec(fillRound(n)), { n, unit:kind === '%' ? '%' : '$', note, soft }); };
   const chk = 'Peut différer selon les sites : à vérifier.';
   add('financier.chiffreAffaires', '', o.ca, '$', fin ? chk : '', fin);
   add('financier.beneficeNet', '', o.net, '$');
@@ -16952,7 +16954,8 @@ function todayIso(){ const d = new Date(); return d.getFullYear() + '-' + String
 // Une ligne de la fenêtre de validation ; une case déjà remplie n'est cochée que si un rapport attend d'être saisi
 function autoRow(c, rows, key, sub, txt, o){
   const p = key.split('.'), box = c.fields[p[0]][p[1]], old = String((sub ? box && typeof box === 'object' && box[sub] : box) || '').trim(), a = parseMoney(old);
-  if(old && (o.n !== undefined ? a !== null && Math.abs((key === 'financier.capex' || key === 'financier.impotsResultat' ? Math.abs(a) : a) - o.n) <= Math.max(Math.abs(o.n) * 0.005, 1e-9) : normName(old) === normName(txt))){ rows.same = (rows.same || 0) + 1; return; }
+  const v = a !== null && (key === 'financier.capex' || key === 'financier.impotsResultat') ? Math.abs(a) : a;
+  if(old && (o.n !== undefined ? a !== null && (v === parseMoney(txt) || Math.abs(v - o.n) <= Math.max(Math.abs(o.n) * 0.005, 1e-9)) : normName(old) === normName(txt))){ rows.same = (rows.same || 0) + 1; return; }
   const def = SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]), due = (reportInfo(c) || {}).due;
   rows.push({ key, sub, txt, old, unit:o.unit || '', name:o.name || def.label, on:!o.soft && (!old || (!!due && p[0] !== 'identite')), note:o.note || '' });
 }
@@ -17710,7 +17713,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 421;
+const APP_BUILD = 422;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
