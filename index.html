@@ -4625,13 +4625,14 @@ body.side-wide .si-px{ display:inline; }
 @media (max-width:640px){ .tvp{ padding:9px 10px 10px; border-radius:12px; } #tvPanel:not(:empty){ margin:12px 0; } .tvp-tabs button{ padding:6px 12px; font-size:12.5px; } }
 @media print{ #tvPanel, #tvFloat{ display:none !important; } }
 /* Remplir la fiche à partir du tableau TradingView */
-.fill-bar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin-top:10px; padding:10px 14px; border:1px solid var(--border); border-radius:12px; background:var(--blue-soft); font-size:13.5px; color:var(--ink); }
 .tv-frame.fill-on{ outline:3px solid var(--accent); outline-offset:-1px; }
-.fill-bar.on{ border:2px solid var(--accent); padding:14px 16px; } .fill-bar.on b{ font-size:16px; } .fill-keys{ display:flex; align-items:center; gap:10px; } .fill-bar .fill-keys kbd{ font-size:17px; font-weight:700; padding:6px 14px; border-radius:9px; border-width:1px 1px 3px; }
-@media (prefers-reduced-motion:no-preference){ .fill-bar.on{ animation:fillPulse 1.5s ease-in-out 3; } @keyframes fillPulse{ 50%{ box-shadow:0 0 0 6px var(--ring); } } }
- .fill-steps{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; } .fill-bar .btn{ flex:0 0 auto; }
-.fill-bar kbd{ font-family:var(--font-mono); font-size:12px; padding:1px 6px; border:1px solid var(--border-strong); border-radius:6px; background:var(--card); }
-#tvFloat .fill-bar{ margin:0; border-width:1px 0 0; border-radius:0; padding:9px 12px; }
+.fill-keys{ display:inline-flex; align-items:center; gap:8px; } .fill-keys kbd{ font-family:var(--font-mono); font-size:15px; font-weight:700; padding:5px 12px; border:1px solid var(--border-strong); border-bottom-width:3px; border-radius:8px; background:var(--card); color:var(--ink); white-space:nowrap; }
+.fg{ margin:16px 0; padding:16px 20px; border:1px solid var(--border); border-radius:16px; background:var(--card); color:var(--ink); font-size:14px; } .fg.on{ border:2px solid var(--accent); background:linear-gradient(180deg, var(--blue-soft), var(--card) 70%); }
+.fg-row{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; } .fg-t{ flex:1 1 320px; } .fg-t b{ display:block; font-family:var(--font-serif); font-size:19px; } .fg small{ display:block; margin-top:3px; font-size:13px; line-height:1.45; color:var(--ink-soft); }
+.fg-acts{ display:flex; gap:10px; flex-wrap:wrap; } .fg-top{ display:flex; align-items:center; gap:14px; margin-bottom:12px; font-size:13px; } .fg-n{ font-weight:700; white-space:nowrap; } .fg-bar{ flex:1 1 auto; height:6px; border-radius:6px; background:var(--border); overflow:hidden; } .fg-bar i{ display:block; height:100%; border-radius:6px; background:var(--accent); transition:width .3s; }
+.fg-do{ display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-top:12px; font-weight:600; } .fg-busy{ animation:autoPulse .8s ease-in-out infinite alternate; }
+.fg-msg{ display:flex; align-items:center; gap:8px; margin-bottom:12px; font-weight:600; } .fg-msg svg{ width:17px; height:17px; flex:0 0 auto; color:var(--green); } .fg-warn{ margin-top:12px; padding:8px 12px; border-left:3px solid #f2994a; border-radius:6px; background:rgba(242,153,74,.12); }
+.fg-more{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; } .fg-all{ margin-top:10px; } .fg-all summary{ cursor:pointer; font-size:13px; color:var(--ink-soft); }
 .modal-box.fill-box{ width:620px; max-height:88vh; display:flex; flex-direction:column; } .fill-box h2{ margin-bottom:10px; } .fill-p{ margin:0 0 12px; font-size:14px; line-height:1.5; color:var(--ink-soft); } .fill-p b{ color:var(--ink); }
 .fill-list{ overflow:auto; min-height:0; border:1px solid var(--border); border-radius:12px; }
 .fill-row{ display:grid; grid-template-columns:20px minmax(0,1fr) minmax(0,110px) 16px minmax(0,120px); gap:10px; align-items:center; padding:9px 14px; font-size:14px; cursor:pointer; color:var(--ink); } .fill-row + .fill-row{ border-top:1px solid var(--border); } .fill-row:hover{ background:var(--paper-line); }
@@ -4639,12 +4640,8 @@ body.side-wide .si-px{ display:inline; }
 .fill-old{ color:var(--ink-soft); font-size:13.5px; overflow-wrap:anywhere; } .fill-ar{ color:var(--ink-soft); } .fill-new{ font-weight:700; } .fill-row:not(:has(:checked)) .fill-new{ font-weight:500; color:var(--ink-soft); }
 .fill-note{ font-size:12.5px; color:var(--ink-soft); margin:12px 0 16px; line-height:1.45; } #fillText{ width:100%; resize:vertical; margin-bottom:16px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:16px; }
 .fill-box .modal-actions button:disabled{ opacity:.5; cursor:default; }
-@media (max-width:759px){ .fill-bar{ display:none; } }
-#tvPanel{ scroll-margin-top:78px; } .fill-box [data-fill-table]{ margin:12px 0 14px; } #tvPanel .fill-pages{ display:flex; flex-wrap:wrap; } #tvPanel .fill-page{ flex:1 1 190px; } .auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
-.fill-more{ margin-top:14px; font-size:13.5px; color:var(--ink); } .fill-how{ margin-left:10px; color:var(--ink-soft); } .fill-how.on{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin:8px 0 0; padding:10px 14px; border:2px solid var(--accent); border-radius:12px; background:var(--blue-soft); color:var(--ink); font-weight:600; }
-.fill-pages{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:10px; } .fill-page{ display:flex; flex-direction:column; gap:3px; padding:11px 13px; border:1px solid var(--border); border-radius:12px; background:var(--field); color:var(--ink); text-decoration:none; } .fill-page:hover{ border-color:var(--accent); }
-.fill-page b::after{ content:' \2197'; color:var(--ink-soft); font-weight:500; } .fill-page.done b::after{ content:' \2713'; color:var(--green); font-weight:700; } .fill-page small{ font-size:12px; line-height:1.35; color:var(--ink-soft); }
-@media (max-width:1100px){ .fill-pages{ grid-template-columns:repeat(2, minmax(0,1fr)); } } @media (max-width:759px){ .fill-more{ display:none; } }
+@media (max-width:759px){ #fillGuide{ display:none; } } @media print{ #fillGuide{ display:none; } }
+#tvPanel{ scroll-margin-top:78px; } .fill-box [data-fill-table]{ margin:12px 0 14px; } .auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
 .fill-row.long{ grid-template-columns:20px minmax(0,1fr); } .fill-row.long .fill-old, .fill-row.long .fill-ar{ display:none; } .fill-row.long .fill-new{ grid-column:2; font-weight:500; font-size:13px; line-height:1.45; }
 /* En-tête de la fiche allégé (build 423, demande de l'auteur) : une ligne de boutons, dates discrètes ; on archive depuis la barre de gauche */
 .chead-side{ max-width:390px; gap:8px; } .chead-side .ico-btn{ width:36px; height:36px; padding:0; justify-content:center; gap:0; } .chead-side .auto-btn{ border-color:var(--border-strong); display:inline-flex; align-items:center; gap:7px; }
@@ -16580,7 +16577,7 @@ function tvFinFrame(sym, h){ return tvFrame('financials', { symbol:sym, displayM
 function tvBodyHtml(c, sym){
   const small = window.innerWidth < 760;
   if(tvTab === 'chart') return tvFrame('symbol-overview', { symbols:[[sym + '|12M']], autosize:true, lineColor:'#5b8cf7', topColor:'rgba(91,140,247,.28)', bottomColor:'rgba(91,140,247,0)', lineWidth:2 }, 'Graphique du cours', small ? 320 : 400);
-  if(tvTab === 'fin') return tvFinFrame(sym, small ? 400 : 460) + (roCompany ? '' : fillBarHtml() + fillPagesHtml(c, sym)) + '<div class="s-note">M = millions, B = milliards, TTM = 12 derniers mois.</div>';
+  if(tvTab === 'fin') return tvFinFrame(sym, small ? 400 : 460) + '<div class="s-note">M = millions, B = milliards, TTM = 12 derniers mois.</div>';
   const q = encodeURIComponent((c.name || '') + (LANG === 'en' ? ' stock' : ' action')), loc = LANG === 'en' ? 'hl=en&gl=US&ceid=US:en' : 'hl=fr&gl=FR&ceid=FR:fr';
   return tvFrame('timeline', { feedMode:'symbol', symbol:sym, displayMode:'regular', locale:'en' }, 'Actualités', 400)
     + '<div class="tvp-more"><span>TradingView publie en anglais et ne couvre pas toutes les entreprises.</span><a class="btn btn-outline btn-sm" href="https://news.google.com/search?q=' + q + '&' + loc + '" target="_blank" rel="noopener noreferrer">Voir sur Google Actualités</a></div>';
@@ -16596,6 +16593,7 @@ function tvPanelInner(c){
 }
 function tvKey(c){ return [c.id, tvSymbol(c), marketsPref(), tvTab, LANG, document.documentElement.getAttribute('data-theme'), navigator.onLine !== false, ficheEditing(c) && !tvSymbol(c)].join('|'); }
 function paintTvPanel(){
+  paintGuide();
   const box = document.getElementById('tvPanel'), c = getActive();
   if(!box || !c) return;
   const k = tvKey(c);
@@ -16612,7 +16610,7 @@ function toggleTvFloat(){
   if(!sym) return;
   const f = document.createElement('div');
   f.id = 'tvFloat'; f.dataset.id = c.id; f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Chiffres TradingView');
-  f.innerHTML = '<div class="tvf-h"><b>Chiffres TradingView</b><button type="button" data-tv-float aria-label="Fermer">&#10005;</button></div>' + tvFinFrame(sym, 100).replace('height:100px', 'height:100%').replace('loading="lazy"', '') + fillBarHtml();
+  f.innerHTML = '<div class="tvf-h"><b>Chiffres TradingView</b><button type="button" data-tv-float aria-label="Fermer">&#10005;</button></div>' + tvFinFrame(sym, 100).replace('height:100px', 'height:100%').replace('loading="lazy"', '');
   document.body.appendChild(f);
   const h = f.querySelector('.tvf-h');
   h.addEventListener('pointerdown', e => {
@@ -16691,15 +16689,6 @@ function fillParse(c, text){
 }
 let fillState = null;
 function closeFill(){ const m = document.getElementById('fillModal'); if(m) m.remove(); fillState = null; }
-// « Remplir la fiche » rend le tableau actif (le navigateur interdit de le copier à la place de l'utilisateur, mais pas de lui donner le clavier). Après Ctrl+A et Ctrl+C,
-// la copie est détectée et la suite s'ouvre seule si le presse-papiers est autorisé ; sinon le bouton « Intégrer les chiffres » fait la même chose.
-// Le presse-papiers n'est lu que pendant cette attente (2 minutes au plus) et tout texte qui n'est pas le tableau de CETTE entreprise est ignoré, jamais gardé.
-function fillBarInner(ready){
-  const k = /Mac/i.test(navigator.platform || '') ? 'Cmd' : 'Ctrl';
-  return ready ? '<div class="fill-steps"><b>Le tableau est prêt. À vous, au clavier :</b><span class="fill-keys"><kbd>' + k + ' + A</kbd> <span>puis</span> <kbd>' + k + ' + C</kbd></span></div><button type="button" class="btn btn-primary" data-fill-go>Intégrer les chiffres</button>'
-    : '<div class="fill-steps"><b>Récupérer ces chiffres dans votre fiche</b></div><button type="button" class="btn btn-primary" data-fill-copy>Remplir la fiche</button>';
-}
-function fillBarHtml(){ return '<div class="fill-bar">' + fillBarInner(false) + '</div>'; }
 let fillWatch = 0;
 function fillMatches(text){
   const c = getActive();
@@ -16707,22 +16696,22 @@ function fillMatches(text){
   const r = fillParse(c, text);
   return r.found >= 3 && !!r.ticker && r.ticker === String(tvSymbol(c) || '').split(':').pop();
 }
-function armFill(btn){
-  const bar = btn.closest('.fill-bar'), box = btn.closest('#tvFloat, .tvp-b'), f = box && box.querySelector('iframe');
-  resetFillBars();
-  bar.innerHTML = fillBarInner(true);
-  bar.classList.add('on');
-  if(f) f.classList.add('fill-on');
-  const give = () => { if(f && f.isConnected){ try{ f.focus({ preventScroll:true }); f.contentWindow.focus(); }catch(e){} } };
-  give();
-  const me = ++fillWatch, until = Date.now() + 120000;
+// Étape « tableau » du parcours guidé : on donne le clavier au tableau TradingView (le navigateur interdit de le copier à la place de l'utilisateur). Après Ctrl+A et Ctrl+C
+// la copie est détectée si le presse-papiers est autorisé ; sinon le bouton « J'ai copié » fait la même chose. Le presse-papiers n'est lu que pendant cette étape
+// (5 minutes au plus) et tout texte qui n'est pas le tableau de CETTE entreprise est ignoré, jamais gardé.
+function armTable(){
+  const f = document.querySelector('#tvPanel iframe'), me = ++fillWatch, until = Date.now() + 300000;
+  if(!f) return;
+  f.classList.add('fill-on');
+  const give = () => { if(me === fillWatch && f.isConnected && !document.getElementById('fillModal')){ try{ f.focus({ preventScroll:true }); f.contentWindow.focus(); }catch(e){} } };
+  give(); f.addEventListener('load', give);
   (async () => {
-    let first;
-    try{ first = await navigator.clipboard.readText(); }catch(e){ return; }   // refusé ou indisponible : le bouton manuel suffit
+    let first = null;
+    try{ first = await navigator.clipboard.readText(); }catch(e){ return; }
     if(me !== fillWatch) return;
     if(fillMatches(first)){ openFill(first); return; }   // tableau de cette entreprise déjà copié
     give();   // la demande d'autorisation du navigateur a pu reprendre le clavier
-    while(me === fillWatch && Date.now() < until && bar.isConnected){
+    while(me === fillWatch && Date.now() < until){
       await new Promise(r => setTimeout(r, 500));
       if(me !== fillWatch) return;
       let t = '';
@@ -16730,11 +16719,6 @@ function armFill(btn){
       if(me === fillWatch && t !== first && fillMatches(t)){ openFill(t); return; }
     }
   })();
-}
-function resetFillBars(){
-  fillWatch++;
-  document.querySelectorAll('.tv-frame.fill-on').forEach(f => f.classList.remove('fill-on'));
-  document.querySelectorAll('.fill-bar.on').forEach(b => { b.classList.remove('on'); b.innerHTML = fillBarInner(false); });
 }
 async function startFill(){
   if(!getActive() || roCompany) return;
@@ -16746,14 +16730,15 @@ function openFill(text, auto){
   const c = getActive();
   if(!c || roCompany) return;
   closeFill();
-  resetFillBars();
   const res = auto || (text ? pageParse(c, text) || fillParse(c, text) : null), sym = String(tvSymbol(c) || '').split(':').pop();
   const wrong = res && res.ticker && sym && res.ticker !== sym, ok = auto || (res && res.found >= (res.page ? 1 : 3) && !wrong);
-  fillState = ok ? { id:c.id, rows:res.rows, page:res.page || '' } : null;
+  if(ok && !auto && guideOn(c)){ fillLastText = text; guideTake(c, res.rows, res.page || 'table'); return; }   // parcours guidé : aucune fenêtre, étape suivante
+  fillState = ok ? { id:c.id, rows:res.rows, page:res.page || '', review:!!(auto && auto.review) } : null;
   if(ok && res.page) fillLastText = text;
   let body;
   if(!ok){
     body = '<p class="fill-p">' + (wrong ? '<span>Le tableau copié est celui de</span> <b data-i18n="off">' + escapeHtml(res.ticker) + '</b><span>, pas celui de cette fiche. Copiez à nouveau le tableau, puis collez-le ici.</span>'
+      : guideOn(c) && guide.step !== 'table' ? '<span data-i18n="off">' + gT('Sur la page « ' + GUIDE[guide.step][0] + ' » ouverte, appuyez sur Ctrl+A puis Ctrl+C, et collez ici avec Ctrl+V.', 'On the open ' + GUIDE[guide.step][1] + ' page, press Ctrl+A then Ctrl+C, and paste here with Ctrl+V.') + '</span>'
       : text ? '<span>Ce texte ne ressemble pas au tableau de chiffres. Cliquez dans le tableau TradingView, appuyez sur Ctrl+A puis Ctrl+C, et collez ici avec Ctrl+V.</span>'
       : '<span>Cliquez dans le tableau TradingView, appuyez sur Ctrl+A puis Ctrl+C, et collez ici avec Ctrl+V.</span>') + '</p><textarea id="fillText" rows="5" placeholder="Collez ici"></textarea><div class="modal-actions"><button type="button" data-fill-close>Annuler</button></div>';
   }else{
@@ -16761,13 +16746,13 @@ function openFill(text, auto){
     body = '<p class="fill-p">' + per + (res.same ? (per ? ' &middot; ' : '') + '<span>' + res.same + (res.same > 1 ? ' cases déjà à jour.' : ' case déjà à jour.') + '</span>' : '') + '</p>'
       + (res.rows.length ? '<div class="fill-list">' + res.rows.map((r, i) => '<label class="fill-row' + (r.data || r.rich ? ' long' : '') + '"><input type="checkbox" data-fill-i="' + i + '"' + (r.on ? ' checked' : '') + '><span class="fill-n">' + r.name + (r.scoped ? '<small>Porte sur tout le groupe, contrairement aux autres chiffres : à vérifier.</small>' : r.note ? '<small>' + r.note + '</small>' : '') + '</span><span class="fill-old" data-i18n="off">' + (r.old ? escapeHtml(r.old) : '—') + '</span><span class="fill-ar" aria-hidden="true">&#8594;</span><span class="fill-new" data-i18n="off">' + escapeHtml(r.show || r.txt) + (r.unit ? ' ' + r.unit : '') + '</span></label>').join('') + '</div>'
         : auto && auto.why ? '' : '<p class="fill-p"><b>Tout est déjà à jour.</b></p>')
-      + (auto && some ? '<button type="button" class="link-btn" data-fill-all>Tout cocher</button>' : '') + (auto && auto.why ? '<p class="fill-p">' + auto.why + '</p>' + (auto.table ? '<button type="button" class="btn btn-outline btn-sm" data-fill-table>' + (res.rows.length ? 'Remplir, puis ouvrir le tableau TradingView' : 'Ouvrir le tableau TradingView') + '</button>' : '') : '')
-      + (auto && auto.period ? '<p class="fill-note">Chiffres publiés par l\'entreprise à la SEC. TradingView reclasse certaines lignes (marge brute, résultat d\'exploitation, dette) : un petit écart est normal.</p>' : '') + (auto ? (some ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '') : res.page ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '<p class="fill-note">Pour la suite (dette nette, croissances, profil, répartition des revenus), utilisez « Compléter la fiche » sous le tableau.</p>')
+      + (auto && some ? '<button type="button" class="link-btn" data-fill-all>Tout cocher</button>' : '') + (auto && auto.why ? '<p class="fill-p">' + auto.why + '</p>' + (auto.table ? '<button type="button" class="btn btn-outline btn-sm" data-fill-table>' + (res.rows.length ? 'Remplir, puis continuer avec TradingView' : 'Continuer avec TradingView') + '</button>' : '') : '')
+      + (auto && auto.period ? '<p class="fill-note">Chiffres publiés par l\'entreprise à la SEC. TradingView reclasse certaines lignes (marge brute, résultat d\'exploitation, dette) : un petit écart est normal.</p>' : '') + (auto ? (some && !auto.review ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '') : res.page ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '<p class="fill-note">Pour la suite, utilisez « Remplir ma fiche ».</p>')
       + '<div class="modal-actions"><button type="button" data-fill-close>' + (res.rows.length ? 'Annuler' : 'Fermer') + '</button>' + (res.rows.length ? '<button type="button" class="primary" data-fill-ok></button>' : '') + '</div>';
   }
   const m = document.createElement('div');
   m.id = 'fillModal'; m.className = 'modal-overlay'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-  m.innerHTML = '<div class="modal-box fill-box"><h2>' + (auto ? 'Importer les chiffres de la SEC' : 'Remplir la fiche') + '</h2>' + body + '</div>';
+  m.innerHTML = '<div class="modal-box fill-box"><h2>' + (auto && auto.review ? 'Valeurs à vérifier' : auto ? 'Importer les chiffres de la SEC' : 'Remplir la fiche') + '</h2>' + body + '</div>';
   document.body.appendChild(m);
   const ta = m.querySelector('#fillText');
   if(ta){ ta.addEventListener('input', () => { if(ta.value.length > 20) openFill(ta.value); }); ta.focus(); }
@@ -16788,16 +16773,21 @@ function growthAmtRow(c, key, past, last, note, due){
   const rate = r.cfg.total ? (last / past - 1) * 100 : (Math.pow(last / past, 1 / r.cfg.years) - 1) * 100;
   if(r.on && parseMoney(r.ref) === parseMoney(a) && parseMoney(r.base) === parseMoney(b)) return null;
   const pc = Math.round(rate * 10) / 10;
-  return { key, sub:'', amt:{ ref:a, base:b }, txt:a, old:old ? old + ' %' : '', unit:'', name:SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]).label,
+  return { key, sub:'', n:rate, amt:{ ref:a, base:b }, txt:a, old:old ? old + ' %' : '', unit:'', name:SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]).label,
     on:!old || !!due || (!(r.on && r.ref) && had !== null && Math.abs(had - rate) <= 0.5), note:note || '', show:a + ' → ' + b + ' ' + c.currency + ' (' + (LANG === 'en' ? pc : String(pc).replace('.', ',')) + ' %' + (r.cfg.total ? '' : LANG === 'en' ? '/yr' : '/an') + ')' };
 }
 function applyFill(){
   const c = getActive();
   if(!fillState || !c || c.id !== fillState.id || roCompany){ closeFill(); return; }
-  const pg = fillState.page, rows = Array.from(document.querySelectorAll('#fillModal [data-fill-i]:checked')).map(x => fillState.rows[+x.dataset.fillI]).filter(Boolean);
+  const pg = fillState.page, review = fillState.review, rows = Array.from(document.querySelectorAll('#fillModal [data-fill-i]:checked')).map(x => fillState.rows[+x.dataset.fillI]).filter(Boolean);
   closeFill();
+  if(review && guide) guide.check = [];
   if(!rows.length) return;
   if(pg) (fillDone[c.id] = fillDone[c.id] || {})[pg] = true;
+  writeRows(c, rows);
+  showToast(rows.length > 1 ? rows.length + ' cases remplies.' : '1 case remplie.');
+}
+function writeRows(c, rows){
   rows.forEach(r => {
     const p = r.key.split('.');
     if(r.amt){
@@ -16820,29 +16810,33 @@ function applyFill(){
   const y = window.scrollY;
   render();
   window.scrollTo(0, y);
-  showToast(rows.length > 1 ? rows.length + ' cases remplies.' : '1 case remplie.');
 }
 document.addEventListener('click', e => {
   const t = e.target.closest ? e.target : null;
   if(!t) return;
-  if(t.closest('[data-fill-copy]')) armFill(t.closest('[data-fill-copy]'));
-  else if(t.closest('[data-fill-go]')) startFill();
+  if(t.closest('[data-fill-go]')) startFill();
   else if(t.closest('[data-fill-close]') || t.id === 'fillModal') closeFill();
   else if(t.closest('[data-fill-ok]')) applyFill();
 });
 document.addEventListener('change', e => { if(e.target.dataset && e.target.dataset.fillI !== undefined) paintFillCount(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('fillModal')){ e.stopPropagation(); closeFill(); } }, true);
 // ---------- Pages publiques de TradingView, copiées par l'utilisateur (build 420) ----------
-// Quatre pages complètent le tableau : profil, compte de résultat, statistiques, segments. Même principe : l'utilisateur ouvre la page, Ctrl+A, Ctrl+C, revient ici ;
-// le texte est reconnu et validé dans la même fenêtre. La page « Prévisions » interdit la copie (choix de TradingView) : ne pas chercher à la contourner.
-const FILL_PAGES = [
-  ['profile', '', 'Profil', 'PDG, siège, secteur, activité, prochain rapport'],
-  ['income', 'financials-income-statement/', 'Résultats', 'Croissances sur 5 ans, impôts, SG&A'],
-  ['stats', 'financials-statistics-and-ratios/', 'Statistiques', 'Dette nette, PE sur 5 ans, EPS estimé'],
-  ['dividends', 'financials-dividends/', 'Dividendes', 'Croissance sur 5 ans, fréquence'],
-  ['segments', 'financials-segments/', 'Segments', 'Revenus par source et par pays'],
-  ['yahoo', '', 'Yahoo Finance', 'Position short, dirigeants et institutions'],
-];
+// PARCOURS GUIDÉ « Remplir ma fiche » (build 432, demande de l'auteur : sept copier-coller présentés d'un coup n'étaient pas intuitifs) : une seule étape affichée à la fois, les étapes
+// inutiles sont sautées, les cases VIDES se remplissent sans fenêtre. Ce qui diffère d'une valeur saisie, ou qui est à vérifier, est gardé pour UNE seule fenêtre à la fin.
+// La page « Prévisions » de TradingView interdit la copie : ne pas chercher à la contourner.
+const GUIDE = {   // nom, nom anglais, contenu, contenu anglais, adresse
+  sec:['Comptes officiels', 'Official accounts', 'Comptes publiés à la SEC', 'Accounts filed with the SEC'],
+  table:['Chiffres clés', 'Key figures', 'Chiffre d\'affaires, bénéfice, marges, rentabilité, dette, objectif des analystes', 'Revenue, profit, margins, returns, debt, analyst target'],
+  income:['Résultats', 'Results', 'Croissances sur 5 ans, impôts, SG&A', '5-year growth, taxes, SG&A', 'financials-income-statement/'],
+  stats:['Statistiques', 'Statistics', 'Dette nette, PE moyen sur 5 ans, nombre d\'actions', 'Net debt, 5-year average PE, number of shares', 'financials-statistics-and-ratios/'],
+  dividends:['Dividendes', 'Dividends', 'Croissance du dividende sur 5 ans, fréquence', '5-year dividend growth, frequency', 'financials-dividends/'],
+  profile:['Profil', 'Profile', 'PDG, siège, secteur, activité, prochain rapport', 'CEO, headquarters, sector, business, next report', ''],
+  segments:['Segments', 'Segments', 'Revenus par source et par pays', 'Revenue by source and by country', 'financials-segments/'],
+  yahoo:['Yahoo Finance', 'Yahoo Finance', 'Position short, parts des dirigeants et des institutions', 'Short interest, insider and institutional holdings', '']
+};
+const GUIDE_MAIN = ['sec', 'table', 'income', 'stats', 'dividends'], GUIDE_MORE = ['profile', 'segments', 'yahoo'];
+const gT = (fr, en) => LANG === 'en' ? en : fr;
+let guide = null;   // { id, step, n (étapes faites), skip, wrote, check, msg, warn, opened, single, busy } ; jamais enregistré
 const fillDone = {};   // pages déjà intégrées, par analyse (mémoire de la session seulement)
 let fillArmedUntil = 0, fillLastText = '';
 // Symbole Yahoo Finance : suffixe selon la bourse ; pour Euronext, la place dépend du pays (Paris par défaut)
@@ -16853,11 +16847,128 @@ function yahooSymbol(c){
   const eu = [[/^pays bas/, '.AS'], [/^belgique/, '.BR'], [/^portugal/, '.LS'], [/^irlande/, '.IR'], [/^ital/, '.MI']].find(x => x[0].test(pays.replace(/-/g, ' ')));
   return t + (ex.label === 'Euronext' ? (eu ? eu[1] : '.PA') : { 'Xetra':'.DE', 'Bolsa de Madrid':'.MC', 'Nasdaq Helsinki':'.HE', 'Wiener Börse':'.VI', 'Athens Exchange':'.AT' }[ex.label] || '');
 }
-function fillPagesHtml(c, sym){
-  const base = 'https://' + (LANG === 'en' ? 'www' : 'fr') + '.tradingview.com/symbols/' + encodeURIComponent(sym.replace(':', '-')) + '/', done = fillDone[c.id] || {};
-  return '<div class="fill-more"><b>Compléter la fiche</b><span class="fill-how">Ouvrez une page, faites Ctrl+A puis Ctrl+C, et revenez ici : les données sont reconnues.</span><div class="fill-pages">'
-    + FILL_PAGES.map(x => '<a class="fill-page' + (done[x[0]] ? ' done' : '') + '" href="' + escapeHtml(x[0] === 'yahoo' ? 'https://' + (LANG === 'en' ? '' : 'fr.') + 'finance.yahoo.com/quote/' + encodeURIComponent(yahooSymbol(c)) + '/key-statistics/' : base + x[1]) + '" target="_blank" rel="noopener noreferrer" data-fill-page="' + x[0] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>').join('') + '</div></div>';
+function guideUrl(c, key){
+  if(key === 'yahoo') return 'https://' + (LANG === 'en' ? '' : 'fr.') + 'finance.yahoo.com/quote/' + encodeURIComponent(yahooSymbol(c)) + '/key-statistics/';
+  return 'https://' + (LANG === 'en' ? 'www' : 'fr') + '.tradingview.com/symbols/' + encodeURIComponent(String(tvSymbol(c)).replace(':', '-')) + '/' + GUIDE[key][4];
 }
+function guideOn(c){ return !!(guide && c && guide.id === c.id && GUIDE[guide.step]); }
+// Une étape est-elle utile ? Oui si une de ses cases principales est vide, ou pas encore ressaisie depuis un rapport publié
+function guideNeeds(c, key){
+  const r = reportInfo(c), since = r && r.due ? new Date(r.iso + 'T00:00:00').getTime() : 0;
+  const miss = (k, sub) => { const q = k.split('.'), v = c.fields[q[0]][q[1]], x = sub ? v && typeof v === 'object' && v[sub] : v; return Array.isArray(v) ? !v.some(y => y && (y.label || y.value)) : !richToPlain(String(x || '')).trim(); };
+  const stale = k => !!since && !(((c.fTs || {})[k] || 0) >= since);
+  const div = c.fields.identite.politiqueDividende || {};
+  if(key === 'sec') return c.currency === '$' && !!cloud.session && ['financier.chiffreAffaires', 'financier.beneficeNet', 'financier.totalActif'].some(k => miss(k) || stale(k));
+  if(key === 'table') return marketsPref() === 'on' && (['identite.marketCap', 'financier.chiffreAffaires', 'financier.beneficeNet', 'financier.totalActif', 'valorisation.epsActuel'].some(k => miss(k)) || stale('identite.marketCap'));
+  if(key === 'income') return miss('financier.croissanceCA', 'cagr') || miss('financier.chargesVentes') || stale('financier.croissanceCA');
+  if(key === 'stats') return miss('financier.detteNette') || miss('financier.nbActions', 'closelyHeld') || stale('financier.detteNette');
+  if(key === 'dividends') return div.mode === 'verse' && (miss('identite.politiqueDividende', 'croissance') || miss('identite.politiqueDividende', 'frequence'));
+  if(key === 'profile') return miss('identite.ceo') || miss('identite.activitePrincipale') || miss('identite.secteur', 'secteur');
+  if(key === 'segments') return miss('financier.revenuSource');
+  return miss('financier.detenuInities');
+}
+function guideQueue(c){
+  const d = fillDone[c.id] || {}, sk = (guide && guide.id === c.id && guide.skip) || {};
+  const sec = !sk.sec && (d.sec || guideNeeds(c, 'sec'));   // les comptes de la SEC rendent la page « Résultats » inutile
+  return GUIDE_MAIN.filter(k => !d[k] && !sk[k] && !(k === 'income' && sec) && guideNeeds(c, k));
+}
+function guideNew(c){ guide = { id:c.id, step:'', n:0, skip:{}, wrote:{}, check:guide && guide.id === c.id ? guide.check : [], msg:'', warn:'' }; if(!ficheEditing(c) || ficheMode.id !== c.id){ ficheMode = { id:c.id, edit:true }; render(); } ficheMode = { id:c.id, edit:true }; }
+function guideStart(key){
+  const c = getActive();
+  if(!c || roCompany || !tvSymbol(c)) return;
+  const keep = guide && guide.id === c.id && guide.step === 'end' ? guide : null;
+  guideNew(c);
+  if(keep) guide.wrote = keep.wrote;
+  if(key){ guide.single = true; guideGo(c, key); } else guideNext(c);
+  const b = document.getElementById('fillGuide');
+  if(b) window.scrollTo({ top:b.getBoundingClientRect().top + window.scrollY - 78, behavior:'smooth' });
+}
+function guideNext(c){ const q = guide.single ? [] : guideQueue(c); guideGo(c, q[0] || 'end'); }
+function guideGo(c, key){
+  fillWatch++;
+  document.querySelectorAll('.tv-frame.fill-on').forEach(f => f.classList.remove('fill-on'));
+  guide.step = key; guide.opened = false; guide.warn = '';
+  if(key === 'table'){ tvTab = 'fin'; try{ localStorage.setItem('analytics-tv-tab', tvTab); }catch(e){} paintTvPanel(); armTable(); }
+  if(key === 'sec') guideSec(c);
+  paintGuide();
+}
+async function guideSec(c){
+  const g = guide, rows = [];
+  let why = 'net';
+  try{ why = await secRows(c, rows); }catch(e){}
+  if(guide !== g || g.step !== 'sec') return;
+  if(getActive() !== c || roCompany){ guide = null; return; }
+  if(why && why.period){ guideTake(c, rows, 'sec'); return; }
+  g.skip.sec = true;
+  g.msg = gT('La SEC n\'a pas répondu pour cette entreprise : on passe par TradingView.', 'The SEC had nothing usable for this company: using TradingView instead.');
+  guideNext(c);
+}
+// Reçoit les valeurs trouvées : les cases vides sont remplies tout de suite, le reste attend la vérification finale
+function guideTake(c, rows, key){
+  const g = guide, before = g.check.length, due = !!(reportInfo(c) || {}).due, now = [], id = r => r.key + '|' + (r.amt ? '' : r.sub || '');
+  rows.forEach(r => {
+    if(!r.old){ if(r.on && !r.scoped) now.push(r); else if(!g.check.some(x => id(x) === id(r))) g.check.push(r); return; }
+    if(g.wrote[id(r)] || r.data || r.rich) return;   // déjà rempli par une étape précédente, ou texte de l'utilisateur : on n'y touche pas
+    const a = parseMoney(String(r.old).replace('%', '')), b = r.amt ? r.n : parseMoney(r.txt), date = r.key === 'identite.prochainRapport';
+    if(!date && (a === null || b === null)) return;
+    const far = date || (r.amt ? Math.abs(a - b) > 1 : Math.abs(Math.abs(a) - Math.abs(b)) > Math.abs(b) * 0.05 || (a < 0) !== (b < 0) && !/capex|impots|charges/.test(r.key));
+    if((far || due) && !g.check.some(x => id(x) === id(r))) g.check.push(Object.assign({}, r, { on:due && !r.soft }));
+  });
+  (fillDone[c.id] = fillDone[c.id] || {})[key] = true;
+  now.forEach(r => { g.wrote[id(r)] = true; });
+  if(key === g.step || !g.single) g.n++;
+  const t = GUIDE[key] || GUIDE.table, k = now.length, later = g.check.length - before;
+  g.msg = gT(t[0] + ' : ' + (k ? k + (k > 1 ? ' cases remplies.' : ' case remplie.') : later ? 'aucune case vide.' : 'tout était déjà rempli.') + (later ? ' ' + later + (later > 1 ? ' valeurs à vérifier à la fin.' : ' valeur à vérifier à la fin.') : ''), t[1] + ': ' + (k ? k + (k > 1 ? ' fields filled in.' : ' field filled in.') : later ? 'no empty field.' : 'everything was already filled in.') + (later ? ' ' + later + (later > 1 ? ' values to check at the end.' : ' value to check at the end.') : ''));
+  if(k) writeRows(c, now);
+  guideNext(c);
+}
+// Valeurs à vérifier encore valables (une étape suivante a pu remplir la case entre-temps)
+function guideCheck(c){
+  return (guide && guide.id === c.id ? guide.check : []).filter(r => { if(r.old) return true; const q = r.key.split('.'), v = c.fields[q[0]][q[1]], s = r.amt ? growthCalcSubs(r.key).out : r.sub; return !String((s ? v && v[s] : v) || '').trim(); });
+}
+function guideHtml(c){
+  const on = guide && guide.id === c.id && guide.step, btn = (k, cls) => '<button type="button" class="btn ' + (cls || 'btn-outline') + ' btn-sm" data-guide="' + k + '" title="' + escapeHtml(gT(GUIDE[k][2], GUIDE[k][3])) + '">' + gT(GUIDE[k][0], GUIDE[k][1]) + '</button>';
+  const d = fillDone[c.id] || {}, more = GUIDE_MORE.filter(k => !d[k] && guideNeeds(c, k)), all = Object.keys(GUIDE).filter(k => k === 'sec' ? c.currency === '$' && cloud.session : k === 'table' ? marketsPref() === 'on' : true);
+  const moreHtml = more.length ? '<div class="fg-more"><span>' + gT('Pour aller plus loin :', 'To go further:') + '</span>' + more.map(k => btn(k)).join('') + '</div>' : '';
+  const check = guideCheck(c), checkBtn = check.length ? '<button type="button" class="btn btn-outline btn-sm" data-guide-check>' + gT('Vérifier ' + check.length + (check.length > 1 ? ' valeurs' : ' valeur'), 'Check ' + check.length + (check.length > 1 ? ' values' : ' value')) + '</button>' : '';
+  if(!on){
+    const q = guideQueue(c), r = reportInfo(c);
+    return '<div class="fg"><div class="fg-row"><div class="fg-t"><b>' + (q.length ? r && r.due ? gT('Mettre à jour ma fiche', 'Update my page') : gT('Remplir ma fiche', 'Fill in my page') : gT('Les chiffres principaux sont remplis', 'The main figures are filled in')) + '</b><small>'
+      + (q.length ? (q.length > 1 ? q.length + gT(' étapes guidées : ', ' guided steps: ') : gT('1 étape guidée : ', '1 guided step: ')) + q.map(k => gT(GUIDE[k][0], GUIDE[k][1])).join(', ') + '. ' + gT('Vos valeurs ne sont jamais remplacées sans votre accord.', 'Your values are never replaced without your approval.') : gT('Le reste relève surtout de votre analyse personnelle.', 'What remains is mostly your own analysis.')) + '</small></div>'
+      + '<div class="fg-acts">' + checkBtn + (q.length ? '<button type="button" class="btn btn-primary" data-guide="">' + gT('Commencer', 'Start') + '</button>' : '') + '</div></div>' + (q.length ? '' : moreHtml)
+      + '<details class="fg-all"><summary>' + gT('Choisir une étape précise', 'Choose a specific step') + '</summary><div class="fg-more">' + all.map(k => btn(k)).join('') + '</div></details></div>';
+  }
+  const g = guide, msg = g.msg ? '<div class="fg-msg">' + svgIcon('<path d="M5 13l4 4L19 7"/>') + '<span>' + g.msg + '</span></div>' : '';
+  if(g.step === 'end'){
+    const n = Object.keys(g.wrote).length;
+    return '<div class="fg on"><div class="fg-row"><div class="fg-t"><b>' + gT('C\'est terminé', 'All done') + '</b><small>' + (n ? gT(n + (n > 1 ? ' cases remplies.' : ' case remplie.'), n + (n > 1 ? ' fields filled in.' : ' field filled in.')) : gT('Aucune case vide à remplir.', 'No empty field to fill in.')) + (check.length ? ' ' + gT(check.length > 1 ? check.length + ' valeurs diffèrent des vôtres ou méritent un coup d\'œil.' : '1 valeur diffère de la vôtre ou mérite un coup d\'œil.', check.length > 1 ? check.length + ' values differ from yours or deserve a look.' : '1 value differs from yours or deserves a look.') : '') + '</small></div><div class="fg-acts">' + checkBtn + '<button type="button" class="btn btn-primary" data-guide-stop>' + gT('Fermer le guide', 'Close the guide') + '</button></div></div>' + moreHtml + '</div>';
+  }
+  const t = GUIDE[g.step], left = g.single ? 1 : guideQueue(c).length, k = /Mac/i.test(navigator.platform || '') ? 'Cmd' : 'Ctrl';
+  const keys = '<span class="fill-keys"><kbd>' + k + ' + A</kbd> <span>' + gT('puis', 'then') + '</span> <kbd>' + k + ' + C</kbd></span>', done = '<button type="button" class="btn btn-outline btn-sm" data-fill-go>' + gT('J\'ai copié', 'I have copied') + '</button>';
+  const body = g.step === 'sec' ? '<div class="fg-do"><span class="fg-busy">' + gT('Récupération des comptes officiels...', 'Fetching the official accounts...') + '</span></div>'
+    : g.step === 'table' ? '<div class="fg-do"><span>' + gT('Le tableau ci-dessous est prêt. Au clavier :', 'The table below is ready. On your keyboard:') + '</span>' + keys + done + '</div><small>' + gT('Rien ne se passe ? Cliquez une fois dans le tableau, puis recommencez.', 'Nothing happens? Click once inside the table, then try again.') + '</small>'
+    : '<div class="fg-do"><a class="btn ' + (g.opened ? 'btn-outline btn-sm' : 'btn-primary') + '" href="' + escapeHtml(guideUrl(c, g.step)) + '" target="_blank" rel="noopener noreferrer" data-guide-open>' + (g.opened ? gT('Rouvrir la page', 'Reopen the page') : gT('Ouvrir la page', 'Open the page')) + '</a>' + (g.opened ? '<span>' + gT('Sur la page :', 'On the page:') + '</span>' + keys + '<span>' + gT('puis revenez ici.', 'then come back here.') + '</span>' + done : '<span>' + gT('Ensuite : ', 'Then: ') + k + '+A, ' + k + '+C, ' + gT('et revenez ici.', 'and come back here.') + '</span>') + '</div>';
+  return '<div class="fg on"><div class="fg-top"><span class="fg-n">' + gT('Étape ' + (g.single ? 1 : g.n + 1) + ' sur ' + (g.single ? 1 : g.n + Math.max(left, 1)), 'Step ' + (g.single ? 1 : g.n + 1) + ' of ' + (g.single ? 1 : g.n + Math.max(left, 1))) + '</span><span class="fg-bar"><i style="width:' + Math.round((g.single ? 0 : g.n) / (g.single ? 1 : g.n + Math.max(left, 1)) * 100) + '%"></i></span><button type="button" class="link-btn" data-guide-skip>' + gT('Passer cette étape', 'Skip this step') + '</button><button type="button" class="link-btn" data-guide-stop>' + gT('Arrêter', 'Stop') + '</button></div>'
+    + msg + '<div class="fg-t"><b>' + gT(t[0], t[1]) + '</b><small>' + gT(t[2], t[3]) + '</small></div>' + body + (g.warn ? '<div class="fg-warn">' + g.warn + '</div>' : '') + '</div>';
+}
+function paintGuide(){
+  const b = document.getElementById('fillGuide'), c = getActive();
+  if(!b) return;
+  const open = b.querySelector('details[open]');
+  b.innerHTML = c && !roCompany && tvSymbol(c) && (ficheEditing(c) || (guide && guide.id === c.id && guide.step)) ? guideHtml(c) : '';
+  if(open && b.querySelector('details')) b.querySelector('details').open = true;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest ? e.target : null, c = getActive();
+  if(!t || !c || !t.closest('#fillGuide')) return;
+  const s = t.closest('[data-guide]');
+  if(s){ guideStart(s.dataset.guide); return; }
+  if(!guide || guide.id !== c.id) return;
+  if(t.closest('[data-guide-open]')){ fillArmedUntil = Date.now() + 15 * 60000; setTimeout(() => { if(guide){ guide.opened = true; guide.warn = ''; paintGuide(); } }, 50); }
+  else if(t.closest('[data-guide-skip]')){ guide.skip[guide.step] = true; guide.msg = ''; guideNext(c); }
+  else if(t.closest('[data-guide-stop]')){ guideGo(c, ''); guide = guide.check.length ? Object.assign(guide, { step:'' }) : null; paintGuide(); }
+  else if(t.closest('[data-guide-check]')){ const rows = guideCheck(c); openFill('', { auto:true, review:true, rows, same:0, found:rows.length }); }
+});
 function pageNum(t, en){ const m = String(t).replace(/ /g, '').match(/^([+-]?[\d.,]+)([KMBT%])?$/); if(!m || !/\d/.test(m[1])) return null; const n = parseFloat(en ? m[1].replace(/,/g, '') : m[1].replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : { n:n * ({ K:1e3, M:1e6, B:1e9, T:1e12 }[m[2]] || 1), u:m[2] || '' }; }
 function pageMoney(n){ const a = Math.abs(n), r = (v, u) => { const x = fillRound(v); return (LANG === 'en' ? String(x) : String(x).replace('.', ',')) + (u ? ' ' + u : ''); }; return a >= 1e12 ? r(n / 1e12, 'T') : a >= 1e9 ? r(n / 1e9, MD_UNIT) : a >= 1e6 ? r(n / 1e6, 'M') : a >= 1e4 ? r(n / 1e3, 'K') : r(n, ''); }
 // « 26 janvier », « Jan 27 », « 12 févr. 2027 » : sans année, la prochaine date à venir
@@ -16892,7 +17003,7 @@ function pageParse(c, text){
     const a = parseMoney(old), b = o.n, same = b !== undefined ? a !== null && (a === parseMoney(String(txt)) || Math.abs(a - b) <= Math.max(Math.abs(b) * 0.005, 1e-9)) : normName(old) === normName(String(txt));
     if(old && same){ out.same++; return; }
     const def = SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]);
-    out.rows.push({ key, sub, txt, old, unit:o.unit || '', name:o.name || def.label, on:o.on !== undefined ? o.on : !old, note:o.note || '', show:o.show, data:o.data, rich:o.rich });
+    out.rows.push({ key, sub, txt, old, unit:o.unit || '', name:o.name || def.label, on:o.on !== undefined ? o.on : !old, soft:o.on === false, note:o.note || '', show:o.show, data:o.data, rich:o.rich });
   };
   if(kind === 'profile'){
     const emp = pageNum(after('Employés (année fiscale)', 'Employees (FY)'), en), txt = x => /^(—|https?:)/.test(x) || x.length > 80 ? '' : x;
@@ -16995,22 +17106,16 @@ async function checkFillReturn(){
   if(Date.now() > fillArmedUntil || document.hidden || currentView !== 'company' || !c || document.getElementById('fillModal')) return;
   let t = '';
   try{ t = await navigator.clipboard.readText(); }catch(e){ return; }
-  if(!t || t === fillLastText || document.getElementById('fillModal') || getActive() !== c) return;
-  const r = pageParse(c, t);
-  if(!r) return;
-  fillLastText = t;
+  if(document.getElementById('fillModal') || getActive() !== c || (!guideOn(c) && (!t || t === fillLastText))) return;
+  const r = t && t !== fillLastText ? pageParse(c, t) : null;
+  if(!r || !(r.found >= 1)){   // rien d'utile copié : on le dit dans le guide, sans fenêtre
+    if(guideOn(c) && guide.opened){ guide.warn = r ? gT('La page copiée est celle de ' + escapeHtml(r.ticker) + ', pas celle de cette fiche.', 'The copied page is for ' + escapeHtml(r.ticker) + ', not for this company.') : gT('Aucune donnée reconnue pour l\'instant. Sur la page : Ctrl+A puis Ctrl+C, puis revenez ici.', 'Nothing recognised yet. On the page: Ctrl+A then Ctrl+C, then come back here.'); paintGuide(); }
+    return;
+  }
   openFill(t);
 }
 window.addEventListener('focus', () => setTimeout(checkFillReturn, 200));
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(checkFillReturn, 300); });
-document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('[data-fill-page]');
-  if(!a) return;
-  resetFillBars();
-  fillArmedUntil = Date.now() + 15 * 60000;
-  const h = a.closest('.fill-more').querySelector('.fill-how');
-  if(h){ h.classList.add('on'); h.innerHTML = '<span>Sur la page ouverte : Ctrl+A, Ctrl+C, puis revenez ici.</span> <button type="button" class="btn btn-primary btn-sm" data-fill-go>Intégrer les données</button>'; }
-});
 // ---------- Remplissage automatique : comptes de la SEC (build 421, SEC seule depuis le build 429, demande de l'auteur) ----------
 // La SEC ne répond pas à une page web : la fonction Supabase « comptes-sec » sert de relais (compte connecté obligatoire) et renvoie les lignes brutes ;
 // tout le calcul est ICI, pour ne pas avoir à réinstaller le relais à chaque correction.
@@ -17123,7 +17228,7 @@ function autoRow(c, rows, key, sub, txt, o){
   const v = a !== null && (key === 'financier.capex' || key === 'financier.impotsResultat') ? Math.abs(a) : a;
   if(old && (o.n !== undefined ? a !== null && (v === parseMoney(txt) || Math.abs(v - o.n) <= Math.max(Math.abs(o.n) * 0.005, 1e-9)) : normName(old) === normName(txt))){ rows.same = (rows.same || 0) + 1; return; }
   const def = SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]), due = (reportInfo(c) || {}).due;
-  rows.push({ key, sub, txt, old, unit:o.unit || '', name:o.name || def.label, on:!o.soft && (!old || !!due), note:o.note || '' });
+  rows.push({ key, sub, txt, old, unit:o.unit || '', name:o.name || def.label, on:!o.soft && (!old || !!due), soft:!!o.soft, note:o.note || '' });
 }
 const AUTO_WHY = {
   login:'Connectez-vous à votre compte pour importer les chiffres de la SEC.',
@@ -17151,10 +17256,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-auto-fill]');
   if(b) autoFill(b);
   if(e.target.closest && e.target.closest('[data-fill-table]')){   // actions en euros : on amène directement au tableau de chiffres à copier
-    applyFill(); tvTab = 'fin';   // les cases cochées sont d'abord remplies (le bouton le dit)
-    try{ localStorage.setItem('analytics-tv-tab', tvTab); }catch(err){}
-    paintTvPanel();
-    const p = document.getElementById('tvPanel'); if(p) p.scrollIntoView({ behavior:'smooth', block:'start' });
+    applyFill(); guideStart('');   // les cases cochées sont d'abord remplies, puis le parcours guidé prend la suite
     return;
   }
   const a = e.target.closest && e.target.closest('[data-fill-all]');
@@ -17862,7 +17964,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 431;
+const APP_BUILD = 432;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -19383,7 +19485,7 @@ function renderInner(){
       </div>
       <div class="kpis" id="company-kpis">${buildCompanyKpis(c)}</div>
     </div>
-    <div id="tvPanel"></div>
+    <div id="fillGuide" data-i18n="off"></div><div id="tvPanel"></div>
     ${buildSectionNav(c)}
   `;
 

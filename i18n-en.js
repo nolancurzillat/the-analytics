@@ -3092,7 +3092,7 @@ const I18N_EN = {
   "Calculée : dette moins trésorerie, par action, fois le nombre d'actions.": "Computed: debt minus cash, per share, times the number of shares.",
   "Calculé : cours ÷ PE prévisionnel de TradingView. Peut porter sur l'exercice en cours plutôt que sur 12 mois : à vérifier.": "Computed: price ÷ TradingView forward PE. May cover the current fiscal year rather than 12 months: please check.",
   "Les cases déjà remplies ne sont pas cochées d'avance.": "Fields already filled in are not ticked in advance.",
-  "Pour la suite (dette nette, croissances, profil, répartition des revenus), utilisez « Compléter la fiche » sous le tableau.": "For the rest (net debt, growth rates, profile, revenue breakdown), use Complete the page below the table.",
+  "Pour la suite, utilisez « Remplir ma fiche ».": "For the rest, use Fill in my page.",
   "<strong>SEC</strong> (autorité boursière américaine, comptes officiels des entreprises) : quand vous cliquez sur « Importer les chiffres de la SEC », notre serveur Supabase vérifie que vous êtes connecté puis demande à la SEC les comptes de l'entreprise. La SEC reçoit le nom du site, notre adresse de contact et l'entreprise demandée, jamais votre adresse IP ni rien sur vous.": "<strong>SEC</strong> (US market authority, official company accounts): when you click Import the SEC figures, our Supabase server checks that you are signed in, then asks the SEC for the accounts of the company. The SEC receives the name of the site, our contact address and the company requested, never your IP address or anything about you.",
   "1 janvier 2027": "1 January 2027",
   "Tout cocher": "Tick all",
@@ -3133,4 +3133,7 @@ const I18N_EN = {
   "Fréquence du dividende": "Dividend frequency",
   "Comprend la R&D chez TradingView : préférez le chiffre de la SEC.": "Includes R&D on TradingView: prefer the SEC figure.",
   "Comprend la R&D et les autres charges d'exploitation chez TradingView.": "Includes R&D and other operating expenses on TradingView.",
+  "Valeurs à vérifier": "Values to check",
+  "Remplir, puis continuer avec TradingView": "Fill in, then continue with TradingView",
+  "Continuer avec TradingView": "Continue with TradingView",
 };
