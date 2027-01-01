@@ -4632,6 +4632,7 @@ body.side-wide .si-px{ display:inline; }
 .fg-acts{ display:flex; gap:10px; flex-wrap:wrap; } .fg-top{ display:flex; align-items:center; gap:14px; margin-bottom:12px; font-size:13px; } .fg-n{ font-weight:700; white-space:nowrap; } .fg-bar{ flex:1 1 auto; height:6px; border-radius:6px; background:var(--border); overflow:hidden; } .fg-bar i{ display:block; height:100%; border-radius:6px; background:var(--accent); transition:width .3s; }
 .fg-do{ display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-top:12px; font-weight:600; } .fg-busy{ animation:autoPulse .8s ease-in-out infinite alternate; }
 .fg-msg{ display:flex; align-items:center; gap:8px; margin-bottom:12px; font-weight:600; } .fg-msg svg{ width:17px; height:17px; flex:0 0 auto; color:var(--green); } .fg-warn{ margin-top:12px; padding:8px 12px; border-left:3px solid #f2994a; border-radius:6px; background:rgba(242,153,74,.12); }
+.fg-form{ display:grid; grid-template-columns:minmax(0,3fr) minmax(0,5fr); gap:14px 26px; margin-top:14px; } .fg-form > div{ display:flex; gap:10px; } .fg-form label{ flex:1 1 0; min-width:0; font-size:13px; font-weight:600; } .fg-in{ display:flex; align-items:center; gap:6px; margin-top:5px; } .fg-in i{ font-style:normal; font-weight:700; } .fg-in input{ width:100%; min-width:0; padding:8px 10px; border:1px solid var(--border-strong); border-radius:9px; background:var(--field); color:var(--ink); font:inherit; font-size:16px; } .fg-in input:focus{ outline:2px solid var(--accent); outline-offset:-1px; } .fg-do #fcNote{ font-weight:500; } .fg-bad{ color:var(--red); } @media (max-width:1100px){ .fg-form{ grid-template-columns:1fr; } }
 .fg-more{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; } .fg-all{ margin-top:10px; } .fg-all summary{ cursor:pointer; font-size:13px; color:var(--ink-soft); }
 .modal-box.fill-box{ width:620px; max-height:88vh; display:flex; flex-direction:column; } .fill-box h2{ margin-bottom:10px; } .fill-p{ margin:0 0 12px; font-size:14px; line-height:1.5; color:var(--ink-soft); } .fill-p b{ color:var(--ink); }
 .fill-list{ overflow:auto; min-height:0; border:1px solid var(--border); border-radius:12px; }
@@ -12663,6 +12664,7 @@ function svgIcon(paths, size){
   return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 }
 const HOME_ICONS = {
+  fill:'<path d="M9 4h6v3H9zM8 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2M9 14l2 2 4-4"/>',
   check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>`,
   method: `<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>`,
   ratios: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>`,
@@ -14592,17 +14594,19 @@ const LEARN_CHAPTERS = [
     blocks:[
       LH(`Votre première analyse en 7 étapes`),
       LSTEPS([
-        [`Créez l'analyse`, `Tapez le nom de l'entreprise dans la recherche en haut : le ticker, la bourse et le logo se remplissent tout seuls. Choisissez la devise de la cotation, dollar ou euro.`],
-        [`Renseignez l'identité`, `Dans la section 1, indiquez le ticker et choisissez la place de cotation. L'application retrouve alors le logo et, avec une clé gratuite, le prix actuel.`],
-        [`Remplissez les sections dans l'ordre`, `Identité, Financier, Croissance, Valorisation, puis Décision. Vous n'avez pas besoin de tout remplir : chaque section a une barre de progression et l'analyse s'affine au fur et à mesure. Les chiffres se trouvent sur le site web de l'entreprise, sur TradingView, Alpha Spread ou Yahoo Finance : voir le chapitre <button type="button" class="link-btn" data-go-learn="sections">Remplir chaque section</button>.`],
+        [`Créez l'analyse`, `Tapez le nom de l'entreprise dans la recherche en haut : le ticker, la bourse, la devise et le logo se remplissent tout seuls.`],
+        [`Laissez-vous guider pour les chiffres`, `Sur ordinateur, l'encadré « Remplir ma fiche » vous emmène page par page : vous copiez la page ouverte, et l'application remplit les cases vides. Pour une action américaine, avec un compte, elle récupère aussi toute seule les comptes officiels publiés à la SEC. Vos propres valeurs ne sont jamais remplacées sans votre accord.`],
+        [`Complétez avec votre regard`, `Il reste l'essentiel : ce que fait l'entreprise, son avantage concurrentiel, sa croissance future, ses risques. Vous n'avez pas besoin de tout remplir, l'analyse s'affine au fur et à mesure. Le détail est dans le chapitre <button type="button" class="link-btn" data-go-learn="sections">Remplir chaque section</button>.`],
         [`Repérez les couleurs`, `Une pastille verte, jaune ou rouge à côté d'un chiffre vous dit s'il est très bon, moyen ou mauvais. Survolez-la pour voir le barème exact.`],
-        [`Lisez la synthèse`, `La section 6 résume tout : score sur 100, radar, points forts, points à surveiller et résumé rédigé. Elle est calculée automatiquement à partir de vos saisies.`],
+        [`Lisez la synthèse`, `La section 6 résume tout : score sur 100, radar, points forts et points à surveiller. Elle est calculée automatiquement à partir de votre fiche.`],
         [`Notez votre décision`, `Dans la section 5, donnez votre conviction en étoiles, choisissez votre décision (Acheter, Surveiller ou Écarter si vous ne possédez pas l'action ; Conserver, Renforcer ou Vendre si vous la possédez) et fixez un prix d'achat cible.`],
         [`Suivez votre position`, `Si vous détenez l'action, cochez « J'ai une position actuelle » en bas de la fiche : la quantité et le prix d'achat suffisent pour voir votre gain ou votre perte. La page Portefeuille rassemble ensuite toutes vos positions.`],
       ]),
       LH(`Les repères visuels à connaître`),
       LDEFS([
-        [`Le petit « i »`, `Survolez-le pour lire la définition d'un champ. Rien ne s'affiche en survolant le texte seul, seulement le « i » et les cases calculées.`],
+        [`Lire ou modifier`, `Une fiche bien remplie s'ouvre en lecture, comme une page mise en forme. Cliquez sur « Modifier » pour changer une case, puis sur « Terminer » pour revenir à la lecture.`],
+        [`Le graphique et les chiffres`, `Sous l'en-tête de la fiche, trois onglets fournis par TradingView : le graphique du cours, les chiffres clés et les actualités. Ils s'affichent une fois que vous avez accepté les marchés.`],
+        [`Le petit « i »`, `En modification, survolez-le pour lire la définition d'un champ. En lecture, il suffit de survoler la case.`],
         [`Les cases sur fond bleu`, `Elles sont calculées automatiquement (PE, PEG, marges...) : vous n'avez rien à saisir.`],
         [`Les pastilles de couleur`, `Le barème d'un indicateur : vert foncé très bon, vert clair bon, jaune moyen, rouge mauvais. Une pastille grise signifie « pas assez de données ».`],
         [`La barre de navigation`, `En haut de la fiche, elle vous fait sauter d'une section à l'autre. La pastille « Position » passe au vert ou au rouge selon votre gain.`],
@@ -14616,7 +14620,7 @@ const LEARN_CHAPTERS = [
         `Un texte collé depuis un site web perd sa mise en forme d'origine, pour rester lisible et uniforme.`,
       ]),
       LH(`Le prix automatique`),
-      LP(`Pour éviter de ressaisir le cours chaque jour, l'application peut le récupérer toute seule via des services gratuits. Il faut créer un compte gratuit une seule fois, et coller sa clé dans les Préférences (Mon espace) : <strong>Twelve Data</strong> pour les actions américaines (en dollars), <strong>Alpha Vantage</strong> pour les actions européennes (en euros, cours différé : dernière séance ou quelques minutes de retard, pas de temps réel). Un guide pas à pas vous accompagne pour Twelve Data. Ces clés servent aussi à la recherche d'entreprises : <strong>nous vous conseillons de les ajouter pour profiter pleinement de The Analytics</strong>.`),
+      LP(`Pour éviter de ressaisir le cours chaque jour, l'application peut le récupérer toute seule via des services gratuits. Il faut créer un compte gratuit une seule fois, et coller sa clé dans les Préférences (Mon espace) : <strong>Twelve Data</strong> pour les actions américaines (en dollars), <strong>Alpha Vantage</strong> pour les actions européennes (en euros, cours différé : dernière séance ou quelques minutes de retard, pas de temps réel). Un guide pas à pas vous accompagne pour chacune des deux clés. Ces clés servent aussi à la recherche d'entreprises : <strong>nous vous conseillons de les ajouter pour profiter pleinement de The Analytics</strong>.`),
       { t:'btn', x:`Ouvrir le guide du prix automatique`, a:'data-open-price-guide' },
       LH(`Les pages de l'application`),
       LDEFS([
@@ -14624,10 +14628,11 @@ const LEARN_CHAPTERS = [
       [`Mon espace`, `La vue d'ensemble de toutes vos analyses : tableau, recommandations, classements, filtre par secteur. Le journal de bord et le bilan annuel s'ouvrent depuis la carte « Votre capital ».`],
         [`Portefeuille`, `Vos positions réelles : capital investi, résultat, dividendes attendus et ordres clôturés.`],
         [`Comparateur`, `Jusqu'à 3 entreprises côte à côte, sur les mêmes indicateurs.`],
+        [`Calendrier`, `Les dates de tous vos rapports d'entreprise, mois par mois, avec les logos. Un clic ouvre la fiche, et les entreprises sans date sont listées dessous.`],
         [`Notifications (la cloche)`, `Ce qui demande votre attention : alertes de cours déclenchées et rapports publiés dont il faut mettre à jour les données.`],
         [`Compte et sauvegarde`, `Avec un compte gratuit, vos analyses vous suivent sur tous vos appareils. Sans compte, elles restent sur cet appareil : téléchargez une sauvegarde de temps en temps (Mon espace, Préférences).`],
       ]),
-      LP(`Le thème clair ou sombre se change avec le bouton en haut à droite, et l'application s'installe comme une vraie appli : cherchez « Installer » dans le menu de votre navigateur.`),
+      LP(`Le thème clair ou sombre et la langue se changent dans le menu du profil, en haut à droite. L'application s'installe aussi comme une vraie appli : cherchez « Installer » dans le menu de votre navigateur.`),
     ],
   },
   {
@@ -14676,12 +14681,13 @@ const LEARN_CHAPTERS = [
       LP(`Toutes les informations nécessaires sont publiques et gratuites :`),
       LUL([
         `<strong>Le site web de l'entreprise elle-même</strong> : prenez toujours le temps de le visiter, on y trouve souvent des informations très pertinentes. Sa rubrique « Investisseurs » (ou « Relations investisseurs ») regroupe les rapports annuels et trimestriels, les présentations aux actionnaires, le calendrier des résultats et des explications claires sur l'activité. Le rapport annuel est la source la plus fiable (« 10-K » pour les sociétés américaines, « document d'enregistrement universel » en France).`,
+        `<strong>La SEC</strong>, l'autorité boursière américaine : les comptes officiels des entreprises cotées aux États-Unis. Avec un compte, le bouton « Importer les chiffres de la SEC » les récupère en un clic (fiches en dollars).`,
         `<strong>TradingView</strong> (<a href="https://www.tradingview.com" target="_blank" rel="noopener noreferrer">tradingview.com</a>) : graphiques de cours et nombreuses données financières (résultats, bilan, flux de trésorerie, ratios). Sa version gratuite est déjà assez complète.`,
         `<strong>Alpha Spread</strong> (<a href="https://www.alphaspread.com" target="_blank" rel="noopener noreferrer">alphaspread.com</a>) : données financières et estimations de valorisation. Utile pour recouper la <strong>valeur intrinsèque</strong> calculée par l'application. Sa version gratuite est elle aussi assez complète.`,
       `<strong>Yahoo Finance</strong> (<a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">finance.yahoo.com</a>) : gratuit et très complet (résultats, bilan, flux de trésorerie, ratios). C'est aussi l'endroit où trouver la <strong>position short</strong>, souvent absente de TradingView et d'Alpha Spread : ouvrez la page de l'action, puis l'onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), et relevez « Short % of Float ».`,
         `<strong>Les communiqués de résultats trimestriels</strong>, publiés sur le site de l'entreprise, pour les chiffres les plus récents.`,
       ]),
-      LTIP('astuce', `Sur ordinateur, vous pouvez remplir une vingtaine de cases d'un coup : en haut de la fiche, ouvrez l'onglet « Chiffres », cliquez sur « Remplir la fiche », puis appuyez sur Ctrl+A et Ctrl+C. L'application montre l'ancienne et la nouvelle valeur, et n'écrit que ce que vous validez.`),
+      LTIP('astuce', `Sur ordinateur, ne recopiez pas les chiffres un par un : l'encadré « Remplir ma fiche », en haut de la fiche, ouvre les bonnes pages l'une après l'autre. Faites Ctrl+A puis Ctrl+C sur chaque page et revenez : les cases vides se remplissent. À la fin, l'application vous montre les valeurs qui diffèrent des vôtres, et vous décidez.`),
       LTIP('astuce', `Croisez toujours au moins deux sources : les chiffres du site de l'entreprise (fiables mais parfois arides) et un site de données comme TradingView, Alpha Spread ou Yahoo Finance (rapides et pratiques). En cas d'écart, fiez-vous au rapport officiel de l'entreprise.`),
       LDEFS([
         [`Compte de résultat`, `Ce que l'entreprise a gagné sur une période : chiffre d'affaires, charges, bénéfice.`],
@@ -14725,8 +14731,8 @@ const LEARN_CHAPTERS = [
       LP(`<strong>Objectif</strong> : savoir si le prix demandé est justifié. Renseignez le cours (automatique si possible), le bénéfice par action actuel et estimé, le PE du secteur et la croissance estimée du bénéfice. L'application en déduit le PE et le PEG, et calcule elle-même une valeur intrinsèque prudente (avec un scénario pessimiste et un scénario optimiste) pour la comparer au cours. Les prévisions des analystes de Wall Street s'affichent dans un graphique en éventail.`),
       LTIP('astuce', `La valeur intrinsèque est calculée par l'application : la moyenne d'un DCF (Free Cash Flow, bénéfice net, dette nette, nombre d'actions) et du bénéfice par action attendu multiplié par un PE de référence (moyenne du PE sur 5 ans et du PE du secteur). Tout vient de la fiche et le détail est dans l'infobulle. Pour recouper, vous pouvez la comparer à celle d'un site comme Alpha Spread.`),
       LTIP('astuce', `Le PE sectoriel n'est pas toujours facile à trouver directement. Deux pistes : <a href="https://stockanalysis.com" target="_blank" rel="noopener noreferrer">stockanalysis.com</a> propose des pages par industrie avec une moyenne déjà calculée ; le tableau sectoriel de <a href="https://pages.stern.nyu.edu/~adamodar/" target="_blank" rel="noopener noreferrer">Damodaran (NYU Stern)</a> est la référence académique, en anglais.`),
-      LH(`Section 5, Décision`),
-      LP(`<strong>Objectif</strong> : trancher, par écrit. Cochez la checklist, listez points forts et points faibles, rédigez votre thèse d'investissement (les raisons pour lesquelles vous investissez et ce qui vous ferait changer d'avis), notez votre conviction et fixez un prix d'achat cible.`),
+      LH(`Section 5, Analyse personnelle`),
+      LP(`<strong>Objectif</strong> : trancher, par écrit. Complétez la checklist (un seul critère est à cocher vous-même), listez points forts et points faibles, rédigez votre thèse d'investissement (les raisons pour lesquelles vous investissez et ce qui vous ferait changer d'avis), notez votre conviction et fixez un prix d'achat cible.`),
       LTIP('retenir', `Écrire sa thèse avant d'acheter est la meilleure protection contre les décisions émotionnelles : quand le cours chute, vous relisez vos raisons initiales au lieu de paniquer.`),
       LH(`Section 6 et bloc Position`),
       LP(`La <strong>Synthèse globale</strong> est entièrement calculée : vous n'y saisissez rien. Le bloc <strong>Position</strong> sert à suivre votre investissement réel : quantité, prix d'achat et montant investi, avec la plus ou moins-value latente.`),
@@ -14846,7 +14852,7 @@ const LEARN_FAQ = [
   [`L'application me dit-elle quoi acheter ?`, `Non. Elle vous aide à structurer votre réflexion et à comparer vos idées. Elle ne recommande jamais d'acheter ou de vendre : la décision vous appartient.`],
   [`Comment être prévenu d'un rapport ou d'un cours à surveiller ?`, `Renseignez la « Date du prochain rapport » dans l'Identité d'une analyse, et créez des alertes de cours dans la section Décision. La cloche en haut vous signale ce qui demande votre attention. Ce sont des rappels dans l'application : aucun e-mail n'est envoyé.`],
   [`Comment envoyer une analyse à quelqu'un ?`, `Ouvrez l'analyse et cliquez sur « Partager » en haut à droite. Avec un compte, créez un <strong>lien</strong> à envoyer par message ; sans compte, téléchargez un <strong>fichier</strong>. Vous choisissez d'inclure ou non vos notes, et votre position, vos ordres, votre journal et vos alertes ne partent jamais. Le destinataire (avec ou sans compte) reçoit l'analyse dans « Analyses reçues », séparée des siennes, et peut l'ajouter ou non à ses analyses.`],
-  [`Comment supprimer une analyse ou ajouter un champ personnalisé ?`, `Pour supprimer, survolez l'analyse dans la barre de gauche et cliquez sur la croix. Pour ajouter un champ, utilisez le bouton « Ajouter un champ » en bas de chaque section.`],
+  [`Comment archiver ou supprimer une analyse, ou ajouter un champ personnalisé ?`, `Pour archiver, survolez l'analyse dans la barre de gauche et cliquez sur l'icône d'archive : elle quitte vos listes mais reste conservée dans « Archivées ». C'est là que vous pouvez la faire revenir ou la supprimer définitivement. Pour ajouter un champ, utilisez le bouton « Ajouter un champ » en bas de chaque section, en modification.`],
   [`Puis-je installer l'application ?`, `Oui : c'est une application web installable. Cherchez « Installer » dans le menu de votre navigateur pour obtenir une icône sur votre bureau ou votre écran d'accueil.`],
 ];
 
@@ -16830,11 +16836,12 @@ const GUIDE = {   // nom, nom anglais, contenu, contenu anglais, adresse
   income:['Résultats', 'Results', 'Croissances sur 5 ans, impôts, SG&A', '5-year growth, taxes, SG&A', 'financials-income-statement/'],
   stats:['Statistiques', 'Statistics', 'Dette nette, PE moyen sur 5 ans, nombre d\'actions', 'Net debt, 5-year average PE, number of shares', 'financials-statistics-and-ratios/'],
   dividends:['Dividendes', 'Dividends', 'Croissance du dividende sur 5 ans, fréquence', '5-year dividend growth, frequency', 'financials-dividends/'],
+  forecast:['Prévisions', 'Forecast', 'Objectifs des analystes et consensus', 'Analyst targets and consensus', 'forecast-price-target/'],
   profile:['Profil', 'Profile', 'PDG, siège, secteur, activité, prochain rapport', 'CEO, headquarters, sector, business, next report', ''],
   segments:['Segments', 'Segments', 'Revenus par source et par pays', 'Revenue by source and by country', 'financials-segments/'],
   yahoo:['Yahoo Finance', 'Yahoo Finance', 'Position short, parts des dirigeants et des institutions', 'Short interest, insider and institutional holdings', '']
 };
-const GUIDE_MAIN = ['sec', 'table', 'income', 'stats', 'dividends'], GUIDE_MORE = ['profile', 'segments', 'yahoo'];
+const GUIDE_MAIN = ['sec', 'table', 'income', 'stats', 'dividends', 'forecast'], GUIDE_MORE = ['profile', 'segments', 'yahoo'];
 const gT = (fr, en) => LANG === 'en' ? en : fr;
 let guide = null;   // { id, step, n (étapes faites), skip, wrote, check, msg, warn, opened, single, busy } ; jamais enregistré
 const fillDone = {};   // pages déjà intégrées, par analyse (mémoire de la session seulement)
@@ -16863,6 +16870,7 @@ function guideNeeds(c, key){
   if(key === 'income') return miss('financier.croissanceCA', 'cagr') || miss('financier.chargesVentes') || stale('financier.croissanceCA');
   if(key === 'stats') return miss('financier.detteNette') || miss('financier.nbActions', 'closelyHeld') || stale('financier.detteNette');
   if(key === 'dividends') return div.mode === 'verse' && (miss('identite.politiqueDividende', 'croissance') || miss('identite.politiqueDividende', 'frequence'));
+  if(key === 'forecast') return !!since || ['max', 'min', 'reco'].some(k => miss('valorisation.wallStreet', k));
   if(key === 'profile') return miss('identite.ceo') || miss('identite.activitePrincipale') || miss('identite.secteur', 'secteur');
   if(key === 'segments') return miss('financier.revenuSource');
   return miss('financier.detenuInities');
@@ -16887,7 +16895,7 @@ function guideNext(c){ const q = guide.single ? [] : guideQueue(c); guideGo(c, q
 function guideGo(c, key){
   fillWatch++;
   document.querySelectorAll('.tv-frame.fill-on').forEach(f => f.classList.remove('fill-on'));
-  guide.step = key; guide.opened = false; guide.warn = '';
+  guide.step = key; guide.opened = false; guide.fc = null; guide.warn = '';
   if(key === 'table'){ tvTab = 'fin'; try{ localStorage.setItem('analytics-tv-tab', tvTab); }catch(e){} paintTvPanel(); armTable(); }
   if(key === 'sec') guideSec(c);
   paintGuide();
@@ -16947,10 +16955,45 @@ function guideHtml(c){
   const keys = '<span class="fill-keys"><kbd>' + k + ' + A</kbd> <span>' + gT('puis', 'then') + '</span> <kbd>' + k + ' + C</kbd></span>', done = '<button type="button" class="btn btn-outline btn-sm" data-fill-go>' + gT('J\'ai copié', 'I have copied') + '</button>';
   const body = g.step === 'sec' ? '<div class="fg-do"><span class="fg-busy">' + gT('Récupération des comptes officiels...', 'Fetching the official accounts...') + '</span></div>'
     : g.step === 'table' ? '<div class="fg-do"><span>' + gT('Le tableau ci-dessous est prêt. Au clavier :', 'The table below is ready. On your keyboard:') + '</span>' + keys + done + '</div><small>' + gT('Rien ne se passe ? Cliquez une fois dans le tableau, puis recommencez.', 'Nothing happens? Click once inside the table, then try again.') + '</small>'
+    : g.step === 'forecast' ? '<div class="fg-do"><a class="btn btn-outline" href="' + escapeHtml(guideUrl(c, g.step)) + '" target="_blank" rel="noopener noreferrer">' + gT('Ouvrir la page', 'Open the page') + '</a><span>' + gT('Cette page ne se copie pas : recopiez ces quelques nombres, dans l\'ordre où ils s\'affichent.', 'This page cannot be copied: type these few numbers, in the order shown on screen.') + '</span></div>' + forecastForm(c)
     : '<div class="fg-do"><a class="btn ' + (g.opened ? 'btn-outline btn-sm' : 'btn-primary') + '" href="' + escapeHtml(guideUrl(c, g.step)) + '" target="_blank" rel="noopener noreferrer" data-guide-open>' + (g.opened ? gT('Rouvrir la page', 'Reopen the page') : gT('Ouvrir la page', 'Open the page')) + '</a>' + (g.opened ? '<span>' + gT('Sur la page :', 'On the page:') + '</span>' + keys + '<span>' + gT('puis revenez ici.', 'then come back here.') + '</span>' + done : '<span>' + gT('Ensuite : ', 'Then: ') + k + '+A, ' + k + '+C, ' + gT('et revenez ici.', 'and come back here.') + '</span>') + '</div>';
   return '<div class="fg on"><div class="fg-top"><span class="fg-n">' + gT('Étape ' + (g.single ? 1 : g.n + 1) + ' sur ' + (g.single ? 1 : g.n + Math.max(left, 1)), 'Step ' + (g.single ? 1 : g.n + 1) + ' of ' + (g.single ? 1 : g.n + Math.max(left, 1))) + '</span><span class="fg-bar"><i style="width:' + Math.round((g.single ? 0 : g.n) / (g.single ? 1 : g.n + Math.max(left, 1)) * 100) + '%"></i></span><button type="button" class="link-btn" data-guide-skip>' + gT('Passer cette étape', 'Skip this step') + '</button><button type="button" class="link-btn" data-guide-stop>' + gT('Arrêter', 'Stop') + '</button></div>'
     + msg + '<div class="fg-t"><b>' + gT(t[0], t[1]) + '</b><small>' + gT(t[2], t[3]) + '</small></div>' + body + (g.warn ? '<div class="fg-warn">' + g.warn + '</div>' : '') + '</div>';
 }
+// Étape « Prévisions » : TradingView interdit la copie de cette page, l'utilisateur recopie donc quelques nombres, dans l'ordre de l'écran ; le consensus est calculé.
+const FORECAST_VOTES = [['v5', 'Strong Buy'], ['v4', 'Buy'], ['v3', gT('Maintenir', 'Hold')], ['v2', 'Sell'], ['v1', 'Strong Sell']];
+function forecastReco(f){
+  const v = FORECAST_VOTES.map((x, i) => { const n = num(f[x[0]]); return [n !== null && n > 0 ? n : 0, 5 - i]; }), t = v.reduce((a, x) => a + x[0], 0);
+  return t ? Math.round(v.reduce((a, x) => a + x[0] * x[1], 0) / t * 10) / 10 : null;
+}
+function forecastNote(f){
+  const r = forecastReco(f), a = parseMoney(f.max), b = parseMoney(f.min);
+  if(a !== null && b !== null && b > a) return '<span class="fg-bad">' + gT('Le Min est plus grand que le Max : vérifiez.', 'Min is higher than Max: please check.') + '</span>';
+  if(r === null) return gT('Le consensus se calcule avec les votes.', 'The consensus is worked out from the votes.');
+  return gT('Consensus : ', 'Consensus: ') + '<b>' + (LANG === 'en' ? String(r) : String(r).replace('.', ',')) + ' / 5, ' + WS_RECO[wsRecoIndex(r)].label + '</b>';
+}
+function forecastForm(c){
+  const ws = c.fields.valorisation.wallStreet || {}, f = guide.fc = guide.fc || { max:ws.max || '', moy:ws.moy || '', min:ws.min || '' };
+  const box = (k, l, unit) => '<label><span>' + l + '</span><span class="fg-in"><input type="text" inputmode="decimal" autocomplete="off" data-fc="' + k + '" value="' + escapeHtml(String(f[k] || '')) + '">' + (unit ? '<i>' + unit + '</i>' : '') + '</span></label>';
+  return '<div class="fg-form"><div>' + [['max', 'Max'], ['moy', gT('Moy', 'Avg')], ['min', 'Min']].map(x => box(x[0], x[1], c.currency)).join('') + '</div><div>' + FORECAST_VOTES.map(x => box(x[0], x[1])).join('') + '</div></div>'
+    + '<div class="fg-do"><button type="button" class="btn btn-primary" data-fc-save>' + gT('Enregistrer', 'Save') + '</button><span id="fcNote">' + forecastNote(f) + '</span></div>';
+}
+function saveForecast(c){
+  const f = guide.fc || {}, ws = c.fields.valorisation.wallStreet || {}, rows = [], r = forecastReco(f), a = parseMoney(f.max), b = parseMoney(f.min);
+  if(a !== null && b !== null && b > a) return;
+  ['max', 'moy', 'min'].forEach(k => { const t = String(f[k] || '').trim(), v = parseMoney(t); if(v !== null && v > 0 && t !== String(ws[k] || '').trim()) rows.push({ key:'valorisation.wallStreet', sub:k, txt:t, old:'', on:true }); });
+  if(r !== null && String(r) !== String(ws.reco || '')) rows.push({ key:'valorisation.wallStreet', sub:'reco', txt:String(r), old:'', on:true });
+  guide.fc = null;
+  guideTake(c, rows, 'forecast');
+}
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.fc;
+  if(!k || !guide || !guide.fc) return;
+  guide.fc[k] = e.target.value;
+  const n = document.getElementById('fcNote');
+  if(n) n.innerHTML = forecastNote(guide.fc);
+});
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.dataset && e.target.dataset.fc && guideOn(getActive())) saveForecast(getActive()); });
 function paintGuide(){
   const b = document.getElementById('fillGuide'), c = getActive();
   if(!b) return;
@@ -16964,6 +17007,7 @@ document.addEventListener('click', e => {
   const s = t.closest('[data-guide]');
   if(s){ guideStart(s.dataset.guide); return; }
   if(!guide || guide.id !== c.id) return;
+  if(t.closest('[data-fc-save]')){ saveForecast(c); return; }
   if(t.closest('[data-guide-open]')){ fillArmedUntil = Date.now() + 15 * 60000; setTimeout(() => { if(guide){ guide.opened = true; guide.warn = ''; paintGuide(); } }, 50); }
   else if(t.closest('[data-guide-skip]')){ guide.skip[guide.step] = true; guide.msg = ''; guideNext(c); }
   else if(t.closest('[data-guide-stop]')){ guideGo(c, ''); guide = guide.check.length ? Object.assign(guide, { step:'' }) : null; paintGuide(); }
@@ -17106,7 +17150,7 @@ async function checkFillReturn(){
   if(Date.now() > fillArmedUntil || document.hidden || currentView !== 'company' || !c || document.getElementById('fillModal')) return;
   let t = '';
   try{ t = await navigator.clipboard.readText(); }catch(e){ return; }
-  if(document.getElementById('fillModal') || getActive() !== c || (!guideOn(c) && (!t || t === fillLastText))) return;
+  if(document.getElementById('fillModal') || getActive() !== c || (guideOn(c) && guide.step === 'forecast') || (!guideOn(c) && (!t || t === fillLastText))) return;
   const r = t && t !== fillLastText ? pageParse(c, t) : null;
   if(!r || !(r.found >= 1)){   // rien d'utile copié : on le dit dans le guide, sans fenêtre
     if(guideOn(c) && guide.opened){ guide.warn = r ? gT('La page copiée est celle de ' + escapeHtml(r.ticker) + ', pas celle de cette fiche.', 'The copied page is for ' + escapeHtml(r.ticker) + ', not for this company.') : gT('Aucune donnée reconnue pour l\'instant. Sur la page : Ctrl+A puis Ctrl+C, puis revenez ici.', 'Nothing recognised yet. On the page: Ctrl+A then Ctrl+C, then come back here.'); paintGuide(); }
@@ -17424,29 +17468,29 @@ function renderHomeView(){
     ["Gratuit", "sans abonnement, compte facultatif, données privées"],
   ].map(s => `<div class="stat"><div class="stat-n">${s[0]}</div><div class="stat-l">${s[1]}</div></div>`).join('');
 
-  // Les 6 grandes fonctions de l'application, dans l'ordre d'un parcours d'investisseur : analyser, noter, valoriser, décider, suivre, comparer.
+  // Les 9 grandes fonctions (9 au plus), dans l'ordre d'un parcours d'investisseur : remplir, analyser, noter, valoriser, décider, suivre, comparer, partager.
   const features = [
+    ['fill', "Une fiche remplie en quelques copier-coller", "Un guide ouvre les bonnes pages l'une après l'autre : vous copiez, les cases se remplissent. Pour les actions américaines, les comptes officiels de la SEC arrivent en un clic avec un compte gratuit."],
     ['method', "Analysez avec une méthode éprouvée", "Un cadre value et quality inspiré de Warren Buffett et Peter Lynch : qualité de l'activité, rentabilité, solidité financière, croissance et prix. Chaque entreprise est passée au même crible."],
     ['score', "Un score sur 100, des ratios colorés", "Chaque indicateur est noté du très bon au mauvais, avec son barème au survol. Un score composite et un radar de profil résument l'entreprise d'un regard."],
     ['value', "Une valorisation sans angle mort", "PE, PEG, valeur intrinsèque avec un Bear case et un Bull case, consensus de Wall Street : mesurez l'écart entre le prix du marché et la valeur de l'entreprise."],
     ['decide', "Décidez avec discipline", "Checklist Buffett, thèse d'investissement, conviction, prix d'achat cible. Un journal de bord garde l'évolution de votre regard, et un bilan annuel le résume."],
-    ['portfolio', "Suivez votre portefeuille", "Positions, résultat latent, dividendes attendus, ordres clôturés et courbe dans le temps : tout est calculé à partir de vos propres saisies, en dollars comme en euros."],
-    ['compare', "Comparez et restez alerté", "Comparez jusqu'à 3 entreprises côte à côte. Fixez des alertes de cours et des dates de rapport : l'application vous prévient quand il est temps de mettre à jour vos données."],
-    ['image', "Des résumés prêts à partager", "Chaque analyse se résume en images nettes, une par section, plus une fiche complète qui réunit l'essentiel. Téléchargez-les pour les publier ou les envoyer."],
+    ['portfolio', "Votre tableau de bord d'investisseur", "Ce qu'il y a à faire aujourd'hui, vos positions et leur résultat, les dividendes attendus, et les marchés si vous le souhaitez : tout est réuni sur la page d'accueil et le portefeuille, en dollars comme en euros."],
+    ['compare', "Comparez, et ne manquez aucun rapport", "Jusqu'à 3 entreprises côte à côte. Un calendrier affiche les dates de tous vos rapports, et des alertes vous signalent dans l'application les cours à surveiller."],
+    ['image', "Des analyses prêtes à partager", "Téléchargez une fiche complète et une image nette par section, ou envoyez l'analyse par lien ou par fichier. Votre position et vos ordres ne sont jamais transmis."],
     ['timeline', "Suivez l'évolution dans le temps", "À chaque rapport publié, vos chiffres sont relevés : chiffre d'affaires, bénéfice, marges. La note de l'entreprise est aussi suivie jour après jour."],
-    ['share', "Partagez une analyse", "Envoyez une analyse par fichier, ou par lien avec un compte, avec ou sans vos notes personnelles. Votre position et vos ordres ne sont jamais transmis."],
   ].map(f => `<div class="feature"><div class="feature-ico">${svgIcon(HOME_ICONS[f[0]])}</div><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('');
 
   const learnBullets = [
     "Une définition claire de chaque champ, au survol de la souris.",
     "Le barème complet de chaque ratio, pour situer un chiffre en un instant.",
     "La formule affichée avec vos propres valeurs, pour comprendre d'où vient le résultat.",
-    "Une synthèse rédigée automatiquement à partir de votre analyse.",
+    "Une synthèse calculée automatiquement : score, points forts et points à surveiller.",
   ].map(t => `<li>${HOME_ICONS.check}<span>${t}</span></li>`).join('');
 
   const steps = [
-    ["1", "Créez une fiche", "Nommez l'entreprise et renseignez ce que vous savez : identité, chiffres clés, perspectives. Ajoutez vos propres champs si besoin."],
-    ["2", "Laissez les ratios parler", "PE, PEG, marges, endettement, conversion du cash : les ratios se calculent seuls et se colorent selon leur qualité."],
+    ["1", "Cherchez une entreprise", "Tapez son nom : la fiche se crée avec son logo, son ticker et sa bourse."],
+    ["2", "Récupérez ses chiffres", "Le guide vous mène page par page, sans rien recopier à la main ou presque. Les ratios se calculent seuls et se colorent selon leur qualité."],
     ["3", "Décidez avec méthode", "Score, radar, synthèse et checklist Buffett vous donnent une vue claire. Notez votre conviction et votre prix d'achat cible."],
   ].map(s => `<div class="step"><div class="step-n">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
 
@@ -17964,7 +18008,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 432;
+const APP_BUILD = 433;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
