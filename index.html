@@ -4651,6 +4651,17 @@ body.side-wide .si-px{ display:inline; }
 .chead-side .company-dates{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 14px; font-size:12px; opacity:.75; }
 .side-item .del svg{ display:block; } .side-arch-x{ flex:0 0 auto; margin-left:2px; padding:4px 7px; border:0; border-radius:8px; background:transparent; color:#8fa0c2; font:inherit; font-size:12px; cursor:pointer; } .side-arch-x:hover{ background:rgba(255,255,255,.12); color:#fff; }
 @media (max-width:1180px){ .chead-side .company-dates{ justify-content:flex-start; } }
+/* Bandeau de conclusion de la valorisation (build 426) : --v = couleur de la note */
+.vb{ display:flex; align-items:center; gap:18px 26px; flex-wrap:wrap; width:100%; padding:20px 24px; border:1px solid color-mix(in srgb, var(--v) 45%, var(--border)); border-left:5px solid var(--v); border-radius:16px; background:linear-gradient(100deg, color-mix(in srgb, var(--v) 15%, var(--card)), var(--card) 65%); color:var(--ink); }
+.vb-ring{ position:relative; flex:0 0 92px; width:92px; height:92px; display:flex; flex-direction:column; align-items:center; justify-content:center; } .vb-ring svg{ position:absolute; inset:0; } .vb-ring circle{ fill:none; stroke-width:7; stroke-linecap:round; } .vb-ring .vb-tr{ stroke:var(--border); }
+.vb-ring b{ position:relative; font-size:28px; line-height:1; font-weight:750; font-variant-numeric:tabular-nums; } .vb-ring small{ position:relative; margin-top:3px; font-size:10.5px; color:var(--ink-soft); }
+.vb-m{ flex:1 1 250px; min-width:0; } .vb-t{ font-family:var(--font-serif); font-size:25px; font-weight:700; line-height:1.2; } .vb-m p{ margin:6px 0 0; font-size:14px; color:var(--ink-soft); } .vb i, .vb em{ font-style:normal; }
+.vb-f{ display:flex; flex-direction:column; gap:5px; margin-top:9px; font-size:14.5px; } .vb-f i{ color:var(--ink-soft); } .vb-f em{ display:inline-block; font-weight:700; } .vb-f b{ font-weight:700; }
+.vb-s{ flex:1 1 340px; display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:14px 24px; min-width:0; } .vb-l > b{ display:block; margin-bottom:5px; font-size:12.5px; } .vb-l span{ display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-top:1px solid var(--border); font-size:13.5px; } .vb-l i{ color:var(--ink); } .vb-l em{ font-weight:700; font-variant-numeric:tabular-nums; }
+.vb-f .vb-good, .vb-l.vb-good > b, .vb-l.vb-good em{ color:var(--green); } .vb-f .vb-bad, .vb-l.vb-bad > b, .vb-l.vb-bad em{ color:var(--red); }
+.vb-dark{ --card:#111c36; --border:rgba(255,255,255,.14); --ink:#f4f7ff; --ink-soft:#b6c3de; --green:#4ade80; --red:#f87171; padding:16px 20px; }
+.lecture .section-body .lv-panel > .field-row.lv-wide:has(.vb){ padding:0 !important; border:0 !important; background:none; }
+@media (max-width:640px){ .vb:not(.vb-dark){ padding:15px 16px; gap:14px; } .vb:not(.vb-dark) .vb-ring{ flex-basis:74px; width:74px; height:74px; } .vb:not(.vb-dark) .vb-ring b{ font-size:22px; } .vb:not(.vb-dark) .vb-m{ flex:1 1 170px; } .vb:not(.vb-dark) .vb-t{ font-size:20px; } .vb:not(.vb-dark) .vb-s{ flex-basis:100%; } }
 </style>
 </head>
 <body>
@@ -5103,7 +5114,7 @@ const FIELD_DESCRIPTIONS = {
   beta: "La volatilité du titre par rapport au marché : au-dessus de 1, il bouge plus fort que le marché.",
   positionShort: "La part du flottant vendue à découvert par les investisseurs qui parient sur une baisse. À relever sur Yahoo Finance, onglet Statistiques (« Short % of Float »).",
   wallStreet: "Les prix cibles à 1 an des analystes (Max, Moy, Min). Vous saisissez le prix prévu, la hausse ou baisse en % par rapport au prix actuel est calculée automatiquement, avec sa couleur : rouge sous 0 %, jaune de 0 à 10 %, vert clair de 10 à 30 %, vert foncé au-dessus. Une jauge « Consensus des analystes » (Strong Sell, Sell, Hold, Buy, Strong Buy) se règle à la main.",
-  conclusionValorisation: "Ta synthèse personnelle sur si le titre est cher, bon marché, ou correctement valorisé.",
+  conclusionValorisation: "Conclusion calculée à partir des indicateurs de valorisation de la fiche : la note sur 100 est celle de l'axe Valorisation du score composite. Aucune saisie.",
   regleBuffett: "Une checklist des critères classiques de l'investissement value/qualité façon Warren Buffett.",
   pointsForts: "Les principales qualités de l'entreprise qui soutiennent la thèse d'investissement.",
   pointsFaibles: "Les faiblesses ou zones de vigilance à surveiller.",
@@ -5350,7 +5361,7 @@ const SECTIONS = [
       {key:'beta', label:'Beta', type:'number', suffix:'β', span:6, group:'Risque de marché'},
       {key:'positionShort', label:'Position short', type:'text', percent:true, span:6},
       {key:'wallStreet', label:'Wall Street Analyse (1 an)', type:'wallStreetTrio', group:'Prévisions des analystes'},
-      {key:'conclusionValorisation', label:'Conclusion valorisation', type:'textarea', group:'Conclusion'},
+      {key:'conclusionValorisation', label:'Conclusion valorisation', type:'computed-valo', span:12, group:'Conclusion'},
     ]
   },
   {
@@ -8107,6 +8118,8 @@ function refreshAllComputed(){
   setText('computed-valorisation-peRelatifHisto', fmtRatioPos(computePeRelatifHisto(c)), tipPeRelatifHisto(c));
   const peVis = document.getElementById('peVisual');
   if(peVis) peVis.innerHTML = peVisualHtml(c);
+  const vBan = document.getElementById('valoBanner');
+  if(vBan) vBan.innerHTML = valoBannerHtml(c);
   refreshDcf(c);
   const skVis = document.getElementById('sankeyVisual');
   if(skVis) skVis.innerHTML = sankeyHtml(c);
@@ -8971,13 +8984,33 @@ function refreshDcf(c){
 
 // Une valeur intrinsèque est une estimation : à 10 % près, on ne parle ni de surévaluation ni de sous-évaluation (2026-12-28)
 const ECART_PROCHE = 10;
+// ---------- Conclusion de la valorisation (build 426, demande de l'auteur : un bandeau calculé à la place du texte) ----------
+// Note = axe Valorisation du score (donc 100 % dérivée). Les anciens textes (`valorisation.conclusionValorisation`) restent dans les données, sans être affichés.
+const VALO_TITLES = ['Nettement trop chère', 'Plutôt chère', 'Prix correct', 'Prix intéressant', 'Prix très attractif'];
+function ecartWords(e){   // écart avec le cours en toutes lettres, toujours chiffré
+  const p = fmtNum(Math.abs(e), 1) + ' %';
+  if(Math.abs(e) < 0.05) return 'Proche de sa valeur';
+  if(Math.abs(e) <= ECART_PROCHE) return 'Proche de sa valeur : ' + p + (e > 0 ? ' au-dessus' : ' en dessous');
+  return (e > 0 ? 'Surévaluation de ' : 'Sous-évaluation de ') + p;
+}
+function valoVerdict(c){
+  const a = computeRadarAxes(c).find(x => x.id === 'valorisation'), e = computeEcart(c, 'valeurIntrinseque'), up = computeWallStreetTargets(c).pct.moy;
+  const got = a.parts.filter(p => p.score !== null), by = (f, d) => got.filter(f).sort((x, y) => d * (x.score - y.score)).slice(0, 3);
+  return { score:a.score, title:a.score === null ? 'Conclusion à venir' : e !== null && ((a.score >= 60 && e > 20) || (a.score < 40 && e < -20)) ? 'Signaux partagés' : VALO_TITLES[scoreTier5(a.score)], iv:dcfTarget(c, 'valeurIntrinseque'), e, up, pros:by(p => p.score >= 70, -1), cons:by(p => p.score < 45, 1) };
+}
+function valoBannerHtml(c, dark){
+  const v = valoVerdict(c), col = v.score === null ? (dark ? '#8fa0c2' : 'var(--border-strong)') : scoreColor5(v.score, dark), C = 2 * Math.PI * 34;
+  const ring = `<div class="vb-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="vb-tr"/><circle cx="40" cy="40" r="34" stroke="${col}" stroke-dasharray="${((v.score || 0) / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><b>${v.score === null ? '—' : Math.round(v.score)}</b><small>sur 100</small></div>`;
+  const facts = [];
+  if(v.e !== null) facts.push(`<span><i>Valeur estimée</i> <b data-i18n="off">${fmtMoney(v.iv, c.currency)}</b> <em class="${Math.abs(v.e) <= ECART_PROCHE ? '' : (v.e > 0 ? 'vb-bad' : 'vb-good')}">${ecartWords(v.e)}</em></span>`);
+  if(v.up !== null && v.up !== undefined) facts.push(`<span><i>Objectif moyen des analystes</i> <em class="${v.up < 0 ? 'vb-bad' : 'vb-good'}" data-i18n="off">${(v.up < 0 ? '−' : '+') + fmtNum(Math.abs(v.up), 1)} %</em></span>`);
+  const list = (t, L, k) => L.length ? `<div class="vb-l ${k}"><b>${t}</b>${L.map(p => `<span><i>${escapeHtml(p.label)}</i><em data-i18n="off">${Math.round(p.score)}</em></span>`).join('')}</div>` : '';
+  const sides = list('Points favorables', v.pros, 'vb-good') + list('Points défavorables', v.cons, 'vb-bad');
+  return `<div class="vb${dark ? ' vb-dark' : ''}" style="--v:${col}">${ring}<div class="vb-m"><div class="vb-t">${v.title}</div>${v.score === null ? '<p>Renseignez au moins deux indicateurs de valorisation pour obtenir une conclusion.</p>' : ''}${facts.length ? `<div class="vb-f">${facts.join('')}</div>` : ''}</div>${sides ? `<div class="vb-s">${sides}</div>` : ''}</div>`;
+}
 function ecartMarkup(e){
   if(e === null) return `<span class="ecart-text ecart-empty">—</span>`;
-  const pct = Math.abs(e).toFixed(1);
-  if(Math.abs(e) <= ECART_PROCHE) return `<span class="ecart-text">Proche de sa valeur</span>`;
-  if(e > 0.05) return `<span class="ecart-text ecart-over">Surévaluation de ${pct}%</span>`;
-  if(e < -0.05) return `<span class="ecart-text ecart-under">Sous-évaluation de ${pct}%</span>`;
-  return '';
+  return `<span class="ecart-text${Math.abs(e) <= ECART_PROCHE ? '' : (e > 0 ? ' ecart-over' : ' ecart-under')}">${ecartWords(e)}</span>`;
 }
 // Barème Wall Street (hausse attendue à 1 an par rapport au prix actuel, demande de l'auteur le 2026-09-25) :
 // négatif rouge, de 0 à 10 % jaune, de 10 à 30 % vert clair, 30 % et plus vert foncé.
@@ -14250,7 +14283,6 @@ function compareTableHtml(list, opts){
     body += textRow('Innovation tech', c => c.fields.croissance.innovationTech);
     body += textRow('Catalyseurs potentiels', c => c.fields.croissance.catalyseurs);
     body += textRow('Risque', c => c.fields.croissance.risque);
-    body += textRow('Conclusion sur la valorisation', c => c.fields.valorisation.conclusionValorisation);
   }
   if(!received) body += textRow('Avantage concurrentiel (MOAT)', c => c.fields.identite.moatDescription);   // déjà listé plus haut pour une analyse reçue
   body += textRow('Paysage concurrentiel', c => c.fields.croissance.concurrents);
@@ -14897,7 +14929,7 @@ const LEARN_INDICATORS = {
   beta: { how:`La sensibilité de l'action aux mouvements du marché. 1 : évolue comme le marché ; plus de 1 : plus volatile ; moins de 1 : plus stable.`, ex:`Avec un bêta de 1,3, si le marché baisse de 10 %, l'action baisse en moyenne de 13 %.` },
   positionShort: { how:`La part des actions vendues à découvert (pari à la baisse). Un pourcentage élevé signifie que beaucoup d'investisseurs parient contre l'entreprise.`, warn:`Introuvable sur TradingView et Alpha Spread : utilisez <a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>. Ouvrez la page de l'action, onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics) : c'est la ligne « Short % of Float ».` },
   wallStreet: { how:`Les prix cibles à 1 an des analystes : maximum, moyenne et minimum. Vous saisissez les prix, l'application calcule la hausse attendue en % par rapport au prix actuel (rouge sous 0 %, jaune de 0 à 10 %, vert clair de 10 à 30 %, vert foncé au-dessus) et les trace en éventail.`, ex:`Prix actuel de 100 $ et prix cible moyen de 118 $ : hausse attendue de +18 %, en vert clair. À droite, la carte « Prévision long terme » : vous saisissez le chiffre d'affaires et le bénéfice net estimés dans 5 ans, et l'application en déduit la croissance annuelle (CAGR) de chacun, la marge nette future, le PE sur le bénéfice futur et un cours théorique à PE constant. La jauge du consensus (Strong Sell, Sell, Hold, Buy, Strong Buy) reprend la recommandation moyenne des analystes : réglez l'aiguille à la main d'après TradingView ou le site de votre courtier.`, warn:`Les analystes se trompent souvent : servez-vous-en comme d'un ordre de grandeur, pas comme d'une promesse.` },
-  conclusionValorisation: { how:`Votre verdict sur le prix : cher, correct ou bon marché, et pourquoi.` },
+  conclusionValorisation: { how:`Un résumé automatique : plus la note est haute, plus le prix est attractif. Il rassemble le PEG, la marge de sécurité, les PE de comparaison, le rendement du FCF et l'avis des analystes.` },
   regleBuffett: { how:`La checklist en 10 critères. Certains se cochent tout seuls à partir de vos chiffres (voir le chapitre « La méthode »).` },
   pointsForts: { how:`Ce qui vous plaît dans l'entreprise, en une liste courte.` },
   pointsFaibles: { how:`Ce qui vous inquiète. Chercher volontairement les arguments contraires protège du biais de confirmation.` },
@@ -15562,6 +15594,7 @@ function lvNice(s){
 function lectureShown(c, section, f, row){
   const v = c.fields[section.key][f.key], str = x => x !== undefined && x !== null && String(x).trim() !== '';
   if(f.type === 'computed-dcf') return dcfTarget(c, f.key) !== null;
+  if(f.type === 'computed-valo') return valoVerdict(c).score !== null;
   if(f.type === 'computed-sankey') return !!row.querySelector('.skv-scroll');
   if(f.type === 'computed-pe-visual') return !!row.querySelector('.pev-bars');
   if(f.type === 'computed-report-history') return (c.reportSnaps || []).length >= 2;
@@ -15581,7 +15614,7 @@ const LV_LAYOUT = {
   identite:[['En bref','size',['marketCap','nbEmployes','dateCreation','prochainRapport'],'hero'], ['Carte d\'identité','id',['secteur','paysSiege','cotation','ceo','dateIPO'],'facts half'], ['Dividende','coin',['politiqueDividende'],'facts half'], ['Activité','work',['activitePrincipale','autresActivites','clients'],'story'], ['Avantage concurrentiel (MOAT)','shield',['moatDescription']]],
   financier:[['Résultats et croissance','bars',['chiffreAffaires','beneficeNet','croissanceCA','croissanceBenef'],'hero'], ['Rentabilité','target',['margeBrute','margeNette','margeFcf','roe','roic','roa'],'bars half'], ['Solidité','shield',['conversionFcf','detteActif','detteTotalActif','tresorerieDette','scoreSolvabilite','probaFaillite'],'bars half'], ['Cash et investissements','coin',['fcf','capex','capexRatio'],'facts half'], ['Bilan','size',['totalActif','tresorerie','detteTotal','detteNette'],'facts half'], ['Compte de résultat','flow',['profitBrut','operatingIncome','impotsResultat','chargesVentes'],'hero'], ['Du chiffre d\'affaires au bénéfice','flow',['sankeyVisuel']], ['Origine du chiffre d\'affaires','pie',['revenuSource','revenuPays']], ['Actionnariat','people',['nbActions']], ['Évolution dans le temps','trend',['reportHistory']]],
   croissance:[['Perspectives chiffrées','trend',['croissanceAttendueCA','croissanceAttendueBenef'],'hero'], ['Marché et concurrence','work',['marcheEnCroissance','partMarche','concurrents','diversificationSecteur','innovationTech'],'story'], ['Catalyseurs et risques','flow',['catalyseurs','risque']]],
-  valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps'],'hero'], ['Valeur estimée','target',['bearCase','valeurIntrinseque','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales'],'bars'], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel'],'facts'], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort'],'facts half'], ['Conclusion','check',['conclusionValorisation'],'story half']],
+  valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps'],'hero'], ['Valeur estimée','target',['bearCase','valeurIntrinseque','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales'],'bars'], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel'],'facts'], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort'],'facts half'], ['Conclusion','check',['conclusionValorisation']]],
   personnelle:[['Décision','target',['conviction','decision','prixAchatCible']], ['Thèse d\'investissement','work',['these']], ['Forces et faiblesses','shield',['pointsForts','pointsFaibles']], ['Checklist Buffett','buffett',['regleBuffett']]]
 };
 // Répètent une information déjà visible : ticker (en-tête), taille (se lit dans le Market Cap) ; le PE est déjà dans le graphique des PE, le compte de résultat dans son schéma (voir lvRepeats)
@@ -15604,7 +15637,7 @@ function lvPanels(body, key){
     const h = document.createElement('div'); h.className = 'field-group'; h.innerHTML = lvIcon(icon) + `<span>${title}</span>`; p.appendChild(h);
     els.forEach(el => {
       used.add(el);
-      if(el.classList.contains('field-row')) el.classList.add(kind === 'story' ? 'lv-story' : kind && !el.querySelector('.pev') ? 'lv-' + kind : el.querySelector('.rich-textarea, .client-list, .pie-wrap') ? 'lv-text' : (el.querySelector('.checklist, .ws-top, .pev, #sharesViz, .div-grid, .trio-row') ? 'lv-wide' : 'lv-tile'));
+      if(el.classList.contains('field-row')) el.classList.add(kind === 'story' ? 'lv-story' : kind && !el.querySelector('.pev') ? 'lv-' + kind : el.querySelector('.rich-textarea, .client-list, .pie-wrap') ? 'lv-text' : (el.querySelector('.checklist, .ws-top, .pev, .vb, #sharesViz, .div-grid, .trio-row') ? 'lv-wide' : 'lv-tile'));
       if(kind === 'bars'){ const m = document.createElement('span'); m.className = 'lv-meter'; m.innerHTML = '<i></i>'; el.appendChild(m); }
       p.appendChild(el);
     });
@@ -17783,7 +17816,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 425;
+const APP_BUILD = 426;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -18576,7 +18609,7 @@ function buildSummaryPages(c){
     ${sxTile('PE / secteur', sxFr(fmtRatioPos(peRel)), sxTier('peRelatifSecteur', peRel), peSect === null ? '' : 'PE secteur : ' + fmtNum(peSect, 1))}${sxTile('Rendement FCF', rFcf === null ? '—' : (rFcf < 0 ? neg : sxPct(rFcf, 1)), sxTier('rendementFcf', rFcf))}${sxTile('EPS', eps === null ? '—' : plain(eps), null, epsF === null ? '' : 'estimé : ' + plain(epsF))}${sxTile('Prix actuel', price === null ? '—' : plain(price), '#5b8cf7')}${sxTile('Position short', pshort === null ? '—' : sxPct(pshort, 1), sxTier('positionShort', pshort))}</div>
     ${objBlock}
     ${bar ? `<div class="sx-tx sx-frb"><div class="sx-txl">Fourchette de valorisation</div>${bar}</div>` : ''}
-    ${sxText('Conclusion', val.conclusionValorisation)}`;
+    ${valoBannerHtml(c, true)}`;
 
   // ----- 5. Décision -----
   const conv5 = parseFloat(pers.conviction) || 0;
@@ -19352,7 +19385,12 @@ function renderInner(){
         html += `<div class="field-row"><div class="field-label" data-tooltip="${fieldDescTooltip(field.key)}">${field.key === 'bearCase' ? picto('bear', 22) : (field.key === 'bullCase' ? picto('bull', 22) : '')}${field.label}</div>
           <div class="field-value"><div class="value-with-ecart"><span class="computed" id="computed-${section.key}-${field.key}" data-tooltip="${cell.tip}">${escapeHtml(cell.text)}</span><span class="ecart-slot" id="ecart-${section.key}-${field.key}" data-tooltip="${cell.slotTip}">${cell.slot}</span></div></div></div>`;
         return;
-      }      if(field.type === 'computed-pe-visual'){
+      }
+      if(field.type === 'computed-valo'){
+        html += `<div class="field-row"><div id="valoBanner" style="width:100%">${valoBannerHtml(c)}</div></div>`;
+        return;
+      }
+      if(field.type === 'computed-pe-visual'){
         html += `<div class="field-row"><div class="pev" id="peVisual">${peVisualHtml(c)}</div></div>`;
         return;
       }
