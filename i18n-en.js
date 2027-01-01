@@ -3126,4 +3126,7 @@ const I18N_EN = {
   "Conclusion calculée à partir des indicateurs de valorisation de la fiche : la note sur 100 est celle de l'axe Valorisation du score composite. Aucune saisie.": "Conclusion computed from the valuation indicators of the page: the score out of 100 is that of the Valuation axis of the composite score. Nothing to enter.",
   "Un résumé automatique : plus la note est haute, plus le prix est attractif. Il rassemble le PEG, la marge de sécurité, les PE de comparaison, le rendement du FCF et l'avis des analystes.": "An automatic summary: the higher the score, the more attractive the price. It combines the PEG, the margin of safety, the comparison PEs, the FCF yield and analyst opinions.",
   "Signaux partagés": "Mixed signals",
+  "Ouvrir le tableau TradingView": "Open the TradingView table",
+  "Actions en euros : les chiffres ne peuvent pas être récupérés automatiquement. Copiez-les depuis le tableau TradingView de la fiche.": "Stocks in euros: the figures cannot be retrieved automatically. Copy them from the TradingView table on the page.",
+  "Remplir, puis ouvrir le tableau TradingView": "Fill in, then open the TradingView table",
 };

@@ -4640,7 +4640,7 @@ body.side-wide .si-px{ display:inline; }
 .fill-note{ font-size:12.5px; color:var(--ink-soft); margin:12px 0 16px; line-height:1.45; } #fillText{ width:100%; resize:vertical; margin-bottom:16px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:16px; }
 .fill-box .modal-actions button:disabled{ opacity:.5; cursor:default; }
 @media (max-width:759px){ .fill-bar{ display:none; } }
-.auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
+#tvPanel{ scroll-margin-top:78px; } .fill-box [data-fill-table]{ margin:12px 0 14px; } .auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
 .fill-more{ margin-top:14px; font-size:13.5px; color:var(--ink); } .fill-how{ margin-left:10px; color:var(--ink-soft); } .fill-how.on{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin:8px 0 0; padding:10px 14px; border:2px solid var(--accent); border-radius:12px; background:var(--blue-soft); color:var(--ink); font-weight:600; }
 .fill-pages{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:10px; } .fill-page{ display:flex; flex-direction:column; gap:3px; padding:11px 13px; border:1px solid var(--border); border-radius:12px; background:var(--field); color:var(--ink); text-decoration:none; } .fill-page:hover{ border-color:var(--accent); }
 .fill-page b::after{ content:' \2197'; color:var(--ink-soft); font-weight:500; } .fill-page.done b::after{ content:' \2713'; color:var(--green); font-weight:700; } .fill-page small{ font-size:12px; line-height:1.35; color:var(--ink-soft); }
@@ -6763,11 +6763,11 @@ async function resolveWikidataLabels(ids){
   const list = ids.filter(Boolean);
   if(!list.length) return {};
   try{
-    const e = await wdJson({ action:'wbgetentities', ids:list.join('|'), props:'labels', languages:'fr|en' });
+    const e = await wdJson({ action:'wbgetentities', ids:list.join('|'), props:'labels', languages:'fr|en|mul' });
     const out = {};
     list.forEach(id => {
       const lbls = e.entities && e.entities[id] && e.entities[id].labels;
-      out[id] = (lbls && (lbls.fr || lbls.en) && (lbls.fr || lbls.en).value) || '';
+      out[id] = (lbls && (lbls.fr || lbls.en || lbls.mul) && (lbls.fr || lbls.en || lbls.mul).value) || '';   // « mul » : nom identique dans toutes les langues (beaucoup de personnes)
     });
     return out;
   }catch(err){ return {}; }
@@ -16761,7 +16761,7 @@ function openFill(text, auto){
     body = '<p class="fill-p">' + per + (res.same ? (per ? ' &middot; ' : '') + '<span>' + res.same + (res.same > 1 ? ' cases déjà à jour.' : ' case déjà à jour.') + '</span>' : '') + '</p>'
       + (res.rows.length ? '<div class="fill-list">' + res.rows.map((r, i) => '<label class="fill-row' + (r.data || r.rich ? ' long' : '') + '"><input type="checkbox" data-fill-i="' + i + '"' + (r.on ? ' checked' : '') + '><span class="fill-n">' + r.name + (r.scoped ? '<small>Porte sur tout le groupe, contrairement aux autres chiffres : à vérifier.</small>' : r.note ? '<small>' + r.note + '</small>' : '') + '</span><span class="fill-old" data-i18n="off">' + (r.old ? escapeHtml(r.old) : '—') + '</span><span class="fill-ar" aria-hidden="true">&#8594;</span><span class="fill-new" data-i18n="off">' + escapeHtml(r.show || r.txt) + (r.unit ? ' ' + r.unit : '') + '</span></label>').join('') + '</div>'
         : auto && auto.why ? '' : '<p class="fill-p"><b>Tout est déjà à jour.</b></p>')
-      + (auto && some ? '<button type="button" class="link-btn" data-fill-all>Tout cocher</button>' : '') + (auto && auto.why ? '<p class="fill-p">' + auto.why + '</p>' : '')
+      + (auto && some ? '<button type="button" class="link-btn" data-fill-all>Tout cocher</button>' : '') + (auto && auto.why ? '<p class="fill-p">' + auto.why + '</p>' + (auto.table ? '<button type="button" class="btn btn-outline btn-sm" data-fill-table>' + (res.rows.length ? 'Remplir, puis ouvrir le tableau TradingView' : 'Ouvrir le tableau TradingView') + '</button>' : '') : '')
       + (auto && auto.period ? '<p class="fill-note">Chiffres publiés par l\'entreprise à la SEC. TradingView reclasse certaines lignes (marge brute, résultat d\'exploitation, dette) : un petit écart est normal.</p>' : '') + (auto ? (some ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '') : res.page ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '<p class="fill-note">Pour la suite (dette nette, croissances, profil, répartition des revenus), utilisez « Compléter la fiche » sous le tableau.</p>')
       + '<div class="modal-actions"><button type="button" data-fill-close>' + (res.rows.length ? 'Annuler' : 'Fermer') + '</button>' + (res.rows.length ? '<button type="button" class="primary" data-fill-ok></button>' : '') + '</div>';
   }
@@ -17070,23 +17070,24 @@ async function wikiRows(c, rows){
   if(!tk || !(empty(I.ceo) || empty(I.dateCreation) || empty(I.nbEmployes) || empty(ps.pays) || empty(ps.siegeSocial))) return;
   const ids = await searchByTickerIds(tk);
   if(!ids.length) return;
-  const e = await wdJson({ action:'wbgetentities', ids:ids.join('|'), props:'claims|labels|aliases', languages:'fr|en' }), me = normName(c.name).split(' ')[0];
+  const e = await wdJson({ action:'wbgetentities', ids:ids.join('|'), props:'claims|labels|aliases', languages:'fr|en|mul' }), me = normName(c.name).split(' ')[0];
   const ent = ids.map(id => e.entities && e.entities[id]).find(x => x && Object.values(x.labels || {}).concat(...Object.values(x.aliases || {})).some(l => normName(l.value).split(' ')[0] === me));
   if(!ent) return;
   const q = (x, p) => { const v = ((x.qualifiers || {})[p] || [])[0]; return v && v.datavalue && v.datavalue.value.time || ''; };
   const best = (p, by) => { const L = ((ent.claims || {})[p] || []).filter(x => x.rank !== 'deprecated' && x.mainsnak.datavalue && !(x.qualifiers || {}).P582), P = L.filter(x => x.rank === 'preferred'); return (P.length ? P : L).sort((a, b) => q(a, by) < q(b, by) ? 1 : -1)[0]; };
-  const val = x => x && x.mainsnak.datavalue.value, ceo = val(best('P169', 'P580')), hq = val(best('P159', 'P580')), cty = val(best('P17', 'P580')), born = val(best('P571', 'P585')), E = best('P1128', 'P585');
-  const lb = await resolveWikidataLabels([ceo, hq, cty].map(x => x && x.id)), t = x => (x && lb[x.id]) || '', src = 'Source : Wikidata.';
+  const val = x => x && x.mainsnak.datavalue.value, ceo = val(best('P169', 'P580')), hqs = ((ent.claims || {}).P159 || []).filter(x => x.rank !== 'deprecated' && x.mainsnak.datavalue && !(x.qualifiers || {}).P582).sort((a, b) => (b.rank === 'preferred') - (a.rank === 'preferred')).map(val), cty = val(best('P17', 'P580')), born = val(best('P571', 'P585')), E = best('P1128', 'P585');
+  const lb = await resolveWikidataLabels([ceo, cty].concat(hqs).map(x => x && x.id)), t = x => (x && lb[x.id]) || '', src = 'Source : Wikidata.';
   const add = (key, sub, old, txt, name, n) => { if(txt && empty(old)) autoRow(c, rows, key, sub, txt, { name, note:src, n }); };
   add('identite.ceo', '', I.ceo, t(ceo));
   add('identite.paysSiege', 'pays', ps.pays, matchKnownCountry(t(cty)), 'Pays');
-  add('identite.paysSiege', 'siegeSocial', ps.siegeSocial, t(hq), 'Siège social');
+  // Wikidata cite parfois le bâtiment (« Siège social de LVMH ») avant la ville : on ne garde qu'un nom de lieu
+  add('identite.paysSiege', 'siegeSocial', ps.siegeSocial, hqs.map(t).find(x => x && !/si[eè]ge|headquarter|\btour\b|tower|building|immeuble|b[aâ]timent|campus|\bplaza\b|office/i.test(x)) || '', 'Siège social');
   add('identite.dateCreation', '', I.dateCreation, born ? born.time.slice(1, 5) : '');
   const when = E && +q(E, 'P585').slice(1, 5);
   if(when >= new Date().getFullYear() - 3){ const n = +E.mainsnak.datavalue.value.amount; add('identite.nbEmployes', '', I.nbEmployes, pageMoney(n), '', n); }
 }
 const AUTO_WHY = {
-  eur:'Les comptes officiels ne sont disponibles que pour les entreprises cotées en dollars. Pour les chiffres, utilisez le tableau TradingView ci-dessous.',
+  eur:'Actions en euros : les chiffres ne peuvent pas être récupérés automatiquement. Copiez-les depuis le tableau TradingView de la fiche.',
   login:'Connectez-vous à votre compte pour récupérer aussi les chiffres des comptes officiels.',
   off:'La récupération des comptes officiels n\'est pas encore activée sur le site.',
   rate:'Trop de demandes en une minute : réessayez dans un instant.',
@@ -17106,11 +17107,18 @@ async function autoFill(btn){
   finally{ autoBusy = false; if(btn.isConnected){ btn.disabled = false; btn.classList.remove('busy'); } }
   if(getActive() !== c || roCompany) return;
   const all = prof.concat(rows), same = rows.same || 0;
-  openFill('', { auto:true, rows:all, same, found:all.length + same, period:why.period || '', why:AUTO_WHY[why] || '' });
+  openFill('', { auto:true, rows:all, same, found:all.length + same, period:why.period || '', why:AUTO_WHY[why] || '', table:['eur', 'none', 'old', 'net', 'off'].includes(why) && !!tvSymbol(c) });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-auto-fill]');
   if(b) autoFill(b);
+  if(e.target.closest && e.target.closest('[data-fill-table]')){   // actions en euros : on amène directement au tableau de chiffres à copier
+    applyFill(); tvTab = 'fin';   // les cases cochées sont d'abord remplies (le bouton le dit)
+    try{ localStorage.setItem('analytics-tv-tab', tvTab); }catch(err){}
+    paintTvPanel();
+    const p = document.getElementById('tvPanel'); if(p) p.scrollIntoView({ behavior:'smooth', block:'start' });
+    return;
+  }
   const a = e.target.closest && e.target.closest('[data-fill-all]');
   if(a){ document.querySelectorAll('#fillModal [data-fill-i]').forEach(x => { x.checked = true; }); paintFillCount(); }
 });
@@ -17816,7 +17824,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 427;
+const APP_BUILD = 428;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
