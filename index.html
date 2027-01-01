@@ -4646,6 +4646,11 @@ body.side-wide .si-px{ display:inline; }
 .fill-page b::after{ content:' \2197'; color:var(--ink-soft); font-weight:500; } .fill-page.done b::after{ content:' \2713'; color:var(--green); font-weight:700; } .fill-page small{ font-size:12px; line-height:1.35; color:var(--ink-soft); }
 @media (max-width:1100px){ .fill-pages{ grid-template-columns:repeat(2, minmax(0,1fr)); } } @media (max-width:759px){ .fill-more{ display:none; } }
 .fill-row.long{ grid-template-columns:20px minmax(0,1fr); } .fill-row.long .fill-old, .fill-row.long .fill-ar{ display:none; } .fill-row.long .fill-new{ grid-column:2; font-weight:500; font-size:13px; line-height:1.45; }
+/* En-tête de la fiche allégé (build 423, demande de l'auteur) : une ligne de boutons, dates discrètes ; on archive depuis la barre de gauche */
+.chead-side{ max-width:390px; gap:8px; } .chead-side .ico-btn{ width:36px; height:36px; padding:0; justify-content:center; gap:0; } .chead-side .auto-btn{ border-color:var(--border-strong); display:inline-flex; align-items:center; gap:7px; }
+.chead-side .company-dates{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 14px; font-size:12px; opacity:.75; }
+.side-item .del svg{ display:block; } .side-arch-x{ flex:0 0 auto; margin-left:2px; padding:4px 7px; border:0; border-radius:8px; background:transparent; color:#8fa0c2; font:inherit; font-size:12px; cursor:pointer; } .side-arch-x:hover{ background:rgba(255,255,255,.12); color:#fff; }
+@media (max-width:1180px){ .chead-side .company-dates{ justify-content:flex-start; } }
 </style>
 </head>
 <body>
@@ -12227,6 +12232,7 @@ function initSideFind(){
     else if(e.key === 'Enter'){ const f = document.querySelector('#tabs .side-item'); if(f){ i.value = ''; x.hidden = true; i.blur(); f.click(); } }
   });
 }
+const ARCHIVE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>';
 function renderTabs(){
   refreshNotifBadge();
   renderRecvTabs();
@@ -12279,8 +12285,8 @@ function renderTabs(){
         <span class="si-l2">${(() => { const sc = (c.fields.identite && c.fields.identite.secteur) || {}; const ind = String(sc.industrie || sc.secteur || '').trim(); return (ticker || ind) ? `<span class="si-sub">${escapeHtml(ticker)}${ind ? `<span class="si-ind">${ticker ? ' · ' : ''}${escapeHtml(ind)}</span>` : ''}</span>` : ''; })()}${conviction ? starsRowHtml(conviction, 'si-stars') + `<span class="si-st1" data-i18n="off">★ ${fmtNum(conviction, 1)}</span>` : ''}${sidePrice(c)}</span>
       </span>
       ${(() => { const si = computeScoreInfo(c); return si.score === null ? '' : `<span class="si-ring-wrap">${scoreRingHtml(si.score, si.provisional, 30, true)}</span>`; })()}
-      <span class="del" title="Supprimer">✕</span>`;
-    el.querySelector('.del').onclick = (e) => deleteCompany(c.id, e);
+      <span class="del" role="button" title="Archiver cette analyse">${ARCHIVE_SVG}</span>`;
+    el.querySelector('.del').onclick = (e) => { e.stopPropagation(); setArchived(c.id, true); };
     list.appendChild(el);
   });
   });
@@ -12291,9 +12297,10 @@ function renderTabs(){
     const box = document.createElement('div');
     box.className = 'side-arch' + (open ? ' open' : '');
     box.innerHTML = `<button type="button" class="side-arch-h" aria-expanded="${open}"><span class="side-arch-t">Archivées</span><span class="side-arch-n">${arch.length}</span><svg class="side-arch-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`
-      + `<div class="side-arch-list">` + arch.map(c => { const av = avatarInner(c); return `<div class="side-item side-item-arch${currentView === 'company' && c.id === state.activeId ? ' active' : ''}" data-arch-open="${escapeHtml(c.id)}"><span class="si-ico${av.cls}">${av.html}</span><span class="si-text"><span class="si-line1"><span class="si-name">${escapeHtml(c.name || 'Sans nom')}</span></span></span><button type="button" class="side-arch-un" data-arch-restore="${escapeHtml(c.id)}" title="Désarchiver : remettre dans mes analyses">Désarchiver</button></div>`; }).join('') + `</div>`;
+      + `<div class="side-arch-list">` + arch.map(c => { const av = avatarInner(c); return `<div class="side-item side-item-arch${currentView === 'company' && c.id === state.activeId ? ' active' : ''}" data-arch-open="${escapeHtml(c.id)}"><span class="si-ico${av.cls}">${av.html}</span><span class="si-text"><span class="si-line1"><span class="si-name">${escapeHtml(c.name || 'Sans nom')}</span></span></span><button type="button" class="side-arch-un" data-arch-restore="${escapeHtml(c.id)}" title="Désarchiver : remettre dans mes analyses">Désarchiver</button><button type="button" class="side-arch-x" data-arch-del="${escapeHtml(c.id)}" title="Supprimer définitivement" aria-label="Supprimer définitivement">✕</button></div>`; }).join('') + `</div>`;
     box.querySelector('.side-arch-h').onclick = () => { state.settings.sideArchOpen = !state.settings.sideArchOpen; saveState(); renderTabs(); };
-    box.querySelectorAll('[data-arch-open]').forEach(el => el.onclick = e => { if(e.target.closest('[data-arch-restore]')) return; selectCompany(el.dataset.archOpen); closeMenu(); });
+    box.querySelectorAll('[data-arch-open]').forEach(el => el.onclick = e => { if(e.target.closest('[data-arch-restore], [data-arch-del]')) return; selectCompany(el.dataset.archOpen); closeMenu(); });
+    box.querySelectorAll('[data-arch-del]').forEach(el => el.onclick = e => deleteCompany(el.dataset.archDel, e));
     box.querySelectorAll('[data-arch-restore]').forEach(el => el.onclick = e => { e.stopPropagation(); setArchived(el.dataset.archRestore, false); });
     list.appendChild(box);
   }
@@ -12968,7 +12975,7 @@ function buildRecsCard(){
     return `<div class="rec rec-${r.type}">
       ${miniAv(r.c)}
       <div class="rec-body"><div class="rec-top"><span class="pill ${tag[1]}">${tag[0]}</span><span class="rec-title">${escapeHtml(r.title)}</span></div><div class="rec-text">${escapeHtml(r.text)}</div></div>
-      <span class="rec-btns"><button class="btn btn-outline btn-sm" data-rec-open="${escapeHtml(r.c.id)}" data-rec-jump="${escapeHtml(r.jump)}"${r.type === 'todo' ? ' data-rec-edit="1"' : ''}>Ouvrir</button>${r.archive ? `<button class="btn btn-outline btn-sm" data-rec-archive="${escapeHtml(r.c.id)}" data-tooltip="<div class='tt-desc'>Ranger cette analyse hors de votre vue. Elle reste conservée dans « Archivées ».</div>">Archiver</button>` : ''}</span>
+      <span class="rec-btns"><button class="btn btn-outline btn-sm" data-rec-open="${escapeHtml(r.c.id)}" data-rec-jump="${escapeHtml(r.jump)}"${r.type === 'todo' ? ' data-rec-edit="1"' : ''}>Ouvrir</button></span>
     </div>`;
   }).join('') + `</div>` + spaceMoreBtn('recs', all.length) : `<div class="s-empty s-empty-ok"><strong>Tout est en ordre.</strong> Aucune piste pour l'instant : vos analyses sont complètes et à jour.</div>`;
   const sub = all.length ? `${all.length} piste${all.length > 1 ? 's' : ''} à examiner` : '';
@@ -17480,13 +17487,11 @@ async function copyShareText(text){
 }
 function bindShare(){
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-share-open]'); if(b){ const c = getActive(); if(c) openShareModal(c.id); } });
-  // Archiver / désarchiver : bouton de l'en-tête de la fiche, bouton « Désarchiver » de la carte de Mon espace, « Archiver » d'une recommandation
+  // « Désarchiver » de la carte de Mon espace (on archive UNIQUEMENT depuis la barre de gauche, build 423)
   document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('[data-archive-toggle], [data-unarchive], [data-rec-archive]');
+    const t = e.target.closest && e.target.closest('[data-unarchive]');
     if(!t) return;
-    if(t.hasAttribute('data-archive-toggle')){ const c = getActive(); if(c) setArchived(c.id, !c.archived); }
-    else if(t.hasAttribute('data-unarchive')) setArchived(t.getAttribute('data-unarchive'), false);
-    else setArchived(t.getAttribute('data-rec-archive'), true);
+    setArchived(t.getAttribute('data-unarchive'), false);
   });
   const modal = document.getElementById('shareModal');
   modal.addEventListener('click', async e => {
@@ -17713,7 +17718,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 422;
+const APP_BUILD = 423;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -19219,10 +19224,9 @@ function renderInner(){
         </div>
         <div class="chead-side">
           ${roCompany ? '' : `<button type="button" class="btn btn-primary btn-sm fiche-pen" data-fiche-edit="${editing ? 0 : 1}">${editing ? HOME_ICONS.check : FICHE_PEN}<span>${editing ? 'Terminer' : 'Modifier'}</span></button>`}
-          <button type="button" class="btn btn-outline btn-sm sx-open" data-summary-open data-tooltip="<div class='tt-desc'>Une carte qui résume toute l'analyse (les 6 sections) sur un seul écran, prête à être capturée pour la partager.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Afficher le résumé</button>
-          ${roCompany ? '' : `<button type="button" class="btn btn-outline btn-sm arch-btn${c.archived ? ' on' : ''}" data-archive-toggle data-tooltip="<div class='tt-desc'>${c.archived ? 'Remettre cette analyse dans vos analyses (barre de gauche et Mon espace).' : 'Ranger cette analyse hors de la vue : elle disparaît de la barre de gauche et de Mon espace, mais reste conservée dans « Archivées » si vous voulez la revoir.'}</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>${c.archived ? 'Désarchiver' : 'Archiver'}</button>`}
-                    ${roCompany ? '' : `<button type="button" class="btn btn-outline btn-sm auto-btn" data-auto-fill data-tooltip="<div class='tt-desc'>Chercher les comptes officiels (actions américaines) et le profil de l'entreprise. Rien n'est écrit sans votre accord.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Remplir automatiquement</button>`}
-      <button type="button" class="btn btn-outline btn-sm share-btn" data-share-open data-tooltip="<div class='tt-desc'>Envoyer cette analyse à quelqu'un : par lien ou par fichier. Il la reçoit à part de ses analyses et choisit de l'ajouter ou non.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Partager</button>
+          <button type="button" class="btn btn-outline btn-sm sx-open" data-summary-open data-tooltip="<div class='tt-desc'>Une carte qui résume toute l'analyse (les 6 sections) sur un seul écran, prête à être capturée pour la partager.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Résumé</button>
+          ${roCompany ? '' : `<button type="button" class="btn btn-outline btn-sm auto-btn${editing ? '' : ' ico-btn'}" data-auto-fill aria-label="Remplir automatiquement" data-tooltip="${editing ? '' : "<b>Remplir automatiquement</b>"}<div class='tt-desc'>Chercher les comptes officiels (actions américaines) et le profil de l'entreprise. Rien n'est écrit sans votre accord.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${editing ? 'Remplir automatiquement' : ''}</button>`}
+          <button type="button" class="btn btn-outline btn-sm share-btn ico-btn" data-share-open aria-label="Partager" data-tooltip="<b>Partager</b><div class='tt-desc'>Envoyer cette analyse à quelqu'un : par lien ou par fichier. Il la reçoit à part de ses analyses et choisit de l'ajouter ou non.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
           <div class="currency-toggle" id="companyCurrencyToggle" data-tooltip="<div class='tt-desc'>Devise de cette analyse : appliquée automatiquement à toutes les valeurs monétaires (prix, chiffres financiers, position...), sans avoir à écrire le symbole. Changer la devise ne convertit pas les montants déjà saisis.</div>">
             <button type="button" class="cur-opt${c.currency === '$' ? ' active' : ''}" data-currency="$">$ Dollar</button>
             <button type="button" class="cur-opt${c.currency === '€' ? ' active' : ''}" data-currency="€">€ Euro</button>

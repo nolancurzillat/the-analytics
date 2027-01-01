@@ -3108,4 +3108,6 @@ const I18N_EN = {
   "Les comptes officiels ne répondent pas pour le moment. Réessayez plus tard.": "The official accounts are not responding right now. Please try again later.",
   "Cette entreprise ne publie pas ses comptes auprès de la SEC. Pour les chiffres, utilisez le tableau TradingView ci-dessous.": "This company does not file its accounts with the SEC. For the figures, use the TradingView table below.",
   "La SEC n'a pas de comptes récents exploitables pour cette entreprise (fréquent pour les sociétés étrangères). Utilisez le tableau TradingView ci-dessous.": "The SEC has no recent usable accounts for this company (common for foreign companies). Use the TradingView table below.",
+  "Résumé": "Summary",
+  "Archiver cette analyse": "Archive this analysis",
 };
