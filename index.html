@@ -16837,17 +16837,26 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.ge
 // le texte est reconnu et validé dans la même fenêtre. La page « Prévisions » interdit la copie (choix de TradingView) : ne pas chercher à la contourner.
 const FILL_PAGES = [
   ['profile', '', 'Profil', 'PDG, siège, secteur, activité, prochain rapport'],
-  ['income', 'financials-income-statement/', 'Résultats', 'Croissances sur 5 ans (montants), impôts'],
+  ['income', 'financials-income-statement/', 'Résultats', 'Croissances sur 5 ans, impôts, SG&A'],
   ['stats', 'financials-statistics-and-ratios/', 'Statistiques', 'Dette nette, PE sur 5 ans, EPS estimé'],
-  ['dividends', 'financials-dividends/', 'Dividendes', 'Croissance du dividende sur 5 ans'],
+  ['dividends', 'financials-dividends/', 'Dividendes', 'Croissance sur 5 ans, fréquence'],
   ['segments', 'financials-segments/', 'Segments', 'Revenus par source et par pays'],
+  ['yahoo', '', 'Yahoo Finance', 'Position short, dirigeants et institutions'],
 ];
 const fillDone = {};   // pages déjà intégrées, par analyse (mémoire de la session seulement)
 let fillArmedUntil = 0, fillLastText = '';
+// Symbole Yahoo Finance : suffixe selon la bourse ; pour Euronext, la place dépend du pays (Paris par défaut)
+function yahooSymbol(c){
+  const sym = String(tvSymbol(c) || ''), t = sym.split(':').pop().replace(/[._]/g, '-'), ex = findExchange(c.fields.identite.cotation);
+  if(!t || !ex) return '';
+  const pays = normName(String((c.fields.identite.paysSiege || {}).pays || ''));
+  const eu = [[/^pays bas/, '.AS'], [/^belgique/, '.BR'], [/^portugal/, '.LS'], [/^irlande/, '.IR'], [/^ital/, '.MI']].find(x => x[0].test(pays.replace(/-/g, ' ')));
+  return t + (ex.label === 'Euronext' ? (eu ? eu[1] : '.PA') : { 'Xetra':'.DE', 'Bolsa de Madrid':'.MC', 'Nasdaq Helsinki':'.HE', 'Wiener Börse':'.VI', 'Athens Exchange':'.AT' }[ex.label] || '');
+}
 function fillPagesHtml(c, sym){
   const base = 'https://' + (LANG === 'en' ? 'www' : 'fr') + '.tradingview.com/symbols/' + encodeURIComponent(sym.replace(':', '-')) + '/', done = fillDone[c.id] || {};
   return '<div class="fill-more"><b>Compléter la fiche</b><span class="fill-how">Ouvrez une page, faites Ctrl+A puis Ctrl+C, et revenez ici : les données sont reconnues.</span><div class="fill-pages">'
-    + FILL_PAGES.map(x => '<a class="fill-page' + (done[x[0]] ? ' done' : '') + '" href="' + escapeHtml(base + x[1]) + '" target="_blank" rel="noopener noreferrer" data-fill-page="' + x[0] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>').join('') + '</div></div>';
+    + FILL_PAGES.map(x => '<a class="fill-page' + (done[x[0]] ? ' done' : '') + '" href="' + escapeHtml(x[0] === 'yahoo' ? 'https://' + (LANG === 'en' ? '' : 'fr.') + 'finance.yahoo.com/quote/' + encodeURIComponent(yahooSymbol(c)) + '/key-statistics/' : base + x[1]) + '" target="_blank" rel="noopener noreferrer" data-fill-page="' + x[0] + '"><b>' + x[2] + '</b><small>' + x[3] + '</small></a>').join('') + '</div></div>';
 }
 function pageNum(t, en){ const m = String(t).replace(/ /g, '').match(/^([+-]?[\d.,]+)([KMBT%])?$/); if(!m || !/\d/.test(m[1])) return null; const n = parseFloat(en ? m[1].replace(/,/g, '') : m[1].replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : { n:n * ({ K:1e3, M:1e6, B:1e9, T:1e12 }[m[2]] || 1), u:m[2] || '' }; }
 function pageMoney(n){ const a = Math.abs(n), r = (v, u) => { const x = fillRound(v); return (LANG === 'en' ? String(x) : String(x).replace('.', ',')) + (u ? ' ' + u : ''); }; return a >= 1e12 ? r(n / 1e12, 'T') : a >= 1e9 ? r(n / 1e9, MD_UNIT) : a >= 1e6 ? r(n / 1e6, 'M') : a >= 1e4 ? r(n / 1e3, 'K') : r(n, ''); }
@@ -16865,10 +16874,13 @@ function pageDate(t){
 const PAGE_REGIONS = { 'United States':'États-Unis', 'Other Countries':'Autres pays', 'Asia-Pacific':'Asie-Pacifique', 'Americas':'Amériques', 'Japan':'Japon', 'China':'Chine', 'Germany':'Allemagne', 'United Kingdom':'Royaume-Uni', 'Rest of the World':'Reste du monde', 'International':'International', 'South Korea':'Corée du Sud', 'Taiwan':'Taïwan', 'Canada':'Canada', 'India':'Inde', 'Other':'Autres', 'Others':'Autres', 'North America':'Amérique du Nord', 'Asia':'Asie', 'Netherlands':'Pays-Bas', 'Singapore':'Singapour', 'Ireland':'Irlande', 'Switzerland':'Suisse', 'Spain':'Espagne', 'Italy':'Italie' };
 function pageParse(c, text){
   const L = fillClean(text).split('\n').map(x => x.trim()).filter(Boolean), has = (...a) => a.some(x => L.includes(x));
-  const kind = has('Siège social', 'Headquarters') && has('Statistiques clés', 'Key stats') ? 'profile' : has('Ratios de valorisation', 'Valuation ratios') ? 'stats' : has('Revenu avant impôts', 'Pretax income') && has('Taxes') ? 'income' : has('Par source', 'By source', 'Par pays', 'By country') && has('Métriques', 'Metrics') ? 'segments' : has('Dividendes par action (par an)', 'Dividends per share (FY)') ? 'dividends' : '';
+  const yLine = re => { const i = L.findIndex(x => re.test(x)); if(i < 0) return null; const m = (L[i].replace(re, '') + ' ' + (/^[\d.,]+ ?%$/.test(L[i + 1] || '') ? L[i + 1] : '')).match(/(?:^|\s)(\d[\d.,]*) ?%/); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+  const Y_IN = /^% (Held by Insiders|détenus? par des initiés)/i, Y_ORG = /^% (Held by Institutions|détenus? par des institutions)/i;
+  const kind = L.some(x => Y_IN.test(x)) ? 'yahoo' : has('Siège social', 'Headquarters') && has('Statistiques clés', 'Key stats') ? 'profile' : has('Ratios de valorisation', 'Valuation ratios') ? 'stats' : has('Revenu avant impôts', 'Pretax income') && has('Taxes') ? 'income' : has('Par source', 'By source', 'Par pays', 'By country') && has('Métriques', 'Metrics') ? 'segments' : has('Dividendes par action (par an)', 'Dividends per share (FY)') ? 'dividends' : '';
   if(!kind) return null;
   const en = has('Key stats', 'Valuation ratios', 'Pretax income', 'By source', 'By country', 'Dividends per share (FY)'), sym = String(tvSymbol(c) || '').split(':').pop(), head = L.slice(0, 45);
   const out = { page:kind, rows:[], same:0, period:'', ticker:head.includes(sym) ? sym : (head.find(x => /^[A-Z][A-Z0-9._]{0,9}$/.test(x) && !/^(FR|EN|D|R|USD|EUR)$/.test(x)) || '?') };
+  if(kind === 'yahoo'){ const t = (L.map(x => x.match(/\(([A-Z0-9][A-Z0-9.-]{0,11})\)$/)).find(m => m && /[A-Z]/.test(m[1])) || [])[1] || '?', bare = x => x.replace(/\.[A-Z]{2}$/, '').replace(/[._]/g, '-'); out.ticker = bare(t) === bare(yahooSymbol(c)) ? sym : t; }
   if(out.ticker !== sym) return out;
   const F = c.fields, start = L.findIndex(x => /^(Devise|Currency): ?/.test(x)), cur = start < 0 ? '' : (/USD/.test(L[start]) ? '$' : /EUR/.test(L[start]) ? '€' : '?'), money = cur === c.currency;
   const after = (...lab) => { const i = L.findIndex(x => lab.includes(x)); return i < 0 ? '' : L[i + 1] === '≈' ? L[i + 2] || '' : L[i + 1] || ''; };
@@ -16917,6 +16929,16 @@ function pageParse(c, text){
     pct('financier.croissanceBenef', cagr('Revenu net', 'Net income'));
     const tax = row('Taxes').filter(Boolean).pop(); if(tax && money) add('financier.impotsResultat', '', pageMoney(Math.abs(tax.n)), { n:Math.abs(tax.n), unit:c.currency, on:true });
   }
+  if(kind === 'income' && money){   // SG&A : TradingView y range aussi la R&D, d'où la note ; en dollars, les comptes de la SEC sont plus précis
+    let g = row('Frais de vente/généraux/administratifs (total)', 'Selling/general/admin expenses (total)').filter(Boolean).pop();
+    if(!g) g = row('Dépenses d\'exploitation (hors COGS)', 'Operating expenses (excl. COGS)').filter(Boolean).pop();
+    if(g && g.n) add('financier.chargesVentes', '', pageMoney(Math.abs(g.n)), { n:Math.abs(g.n), unit:c.currency, on:c.currency === '$' ? false : undefined, note:c.currency === '$' ? 'Comprend la R&D chez TradingView : préférez le chiffre de la SEC.' : 'Comprend la R&D et les autres charges d\'exploitation chez TradingView.' });
+  }
+  if(kind === 'yahoo'){
+    const put = (key, v) => { if(v !== null && v >= 0 && v <= 150) add(key, '', LANG === 'en' ? String(fillRound(v)) : String(fillRound(v)).replace('.', ','), { n:fillRound(v), unit:'%' }); };
+    put('valorisation.positionShort', yLine(/^(Short % of Float|% de positions courtes dans les moyens de paiement)/i));
+    put('financier.detenuInities', yLine(Y_IN)); put('financier.detenuInstitutions', yLine(Y_ORG));
+  }
   if(kind === 'dividends'){   // 5 exercices affichés gratuitement, donc 4 ans d'écart : le rythme annuel est prolongé à 5 ans ; 6 exercices ou plus : les vrais montants
     const v = row('Dividendes par action (par an)', 'Dividends per share (FY)'), z = v.length - 1, ok = x => x && x.n > 0, six = z >= 5 && ok(v[z - 5]), k = six ? z - 5 : z - 4;
     if(z >= 4 && ok(v[z]) && ok(v[k])){
@@ -16926,6 +16948,11 @@ function pageParse(c, text){
         add('identite.politiqueDividende', 'croissance', LANG === 'en' ? String(g) : String(g).replace('.', ','), { n:g, unit:'%', name:'Croissance du dividende, total sur 5 ans', note:six ? '' : 'Calculée sur les 5 exercices affichés (4 ans d\'écart), prolongée à 5 ans au même rythme.' });
       }
     }
+  }
+  if(kind === 'dividends'){
+    const map = { 'Trimestrielle':'Trimestrielle', 'Quarterly':'Trimestrielle', 'Semi-annuelle':'Semestrielle', 'Semestrielle':'Semestrielle', 'Semi-annual':'Semestrielle', 'Semiannual':'Semestrielle', 'Annuelle':'Annuelle', 'Annual':'Annuelle', 'Mensuelle':'Mensuelle', 'Monthly':'Mensuelle' };
+    const i = L.findIndex(x => /^(Fréquence|Frequency)$/.test(x)), f = i < 0 ? '' : map[L.slice(i + 1).find(x => map[x])] || '';
+    if(f) add('identite.politiqueDividende', 'frequence', f, { name:'Fréquence du dividende' });
   }
   if(kind === 'stats'){
     const last = (...lab) => { const v = row(...lab); return v.length && v[v.length - 1] ? v[v.length - 1].n : null; };
@@ -17835,7 +17862,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 430;
+const APP_BUILD = 431;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
