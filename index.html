@@ -16638,7 +16638,7 @@ function fillParse(c, text){
   const per = txt.match(/(?:Date de fin de la dernière période fiscale|Last fiscal period end date) *\n? *(\d{4}-\d{2}-\d{2})/i);
   if(per) out.period = per[1];
   const get = (a, b, p) => fillFind(txt, a, p) || fillFind(txt, b, p);
-  const real = f => f ? f.n * ({ K:1e3, M:1e6, B:1e9, T:1e12 }[f.u] || 1) : null;
+  const real = f => f ? f.n * ({ K:1e3, M:1e6, B:1e9, T:1e12 }[f.u] || 1) : null, due = !!(reportInfo(c) || {}).due;
   // Capitalisation et chiffre d'affaires sur deux périmètres différents (plusieurs classes d'actions, ex. Interactive Brokers) : le ratio P/S du tableau ne colle pas
   const cap = real(get('Capitalisation boursière', 'Market capitalization')), ca = real(get('Recettes totales', 'Total revenue')), ps = real(get('Ratio P/S', 'P/S ratio'));
   if(cap > 0 && ca > 0 && ps > 0){ const k = cap / ca / ps; out.scope = k > 1.5 || k < 0.67; }
@@ -16650,7 +16650,8 @@ function fillParse(c, text){
     const old = String((sub ? box && box[sub] : box) || '').trim(), on = parseMoney(old), cmp = kind === 'abs' && on !== null ? Math.abs(on) : on;
     if(cmp !== null && (cmp === parseMoney(v.txt) || Math.abs(cmp - v.n) <= Math.max(Math.abs(v.n) * 0.005, 1e-9))){ out.same++; return; }
     const def = SECTIONS.find(s => s.key === p[0]).fields.find(x => x.key === p[1]), scoped = out.scope && key === 'identite.marketCap';
-    out.rows.push({ key, sub, txt:v.txt, old, unit:kind === 'pct' ? '%' : /^(financier\.nbActions|valorisation\.beta)$/.test(key) ? '' : c.currency, name:FILL_NAMES[key] || def.label, on:!old || !(careful || scoped), scoped });
+    const close = !!old && !due && !careful && !/marketCap/.test(key) && cmp !== null && Math.abs(cmp - v.n) <= Math.abs(v.n) * 0.05;   // comptes officiels et TradingView ne classent pas tout de la même façon
+    out.rows.push({ key, sub, txt:v.txt, old, unit:kind === 'pct' ? '%' : /^(financier\.nbActions|valorisation\.beta)$/.test(key) ? '' : c.currency, name:FILL_NAMES[key] || def.label, on:!old || (!(careful || scoped) && !close), scoped, note:close ? 'Petit écart avec votre fiche, sans doute une différence de calcul entre les sites.' : '' });
   });
   out.found = out.rows.length + out.same;
   return out;
@@ -16728,7 +16729,7 @@ function openFill(text, auto){
       + (res.rows.length ? '<div class="fill-list">' + res.rows.map((r, i) => '<label class="fill-row' + (r.data || r.rich ? ' long' : '') + '"><input type="checkbox" data-fill-i="' + i + '"' + (r.on ? ' checked' : '') + '><span class="fill-n">' + r.name + (r.scoped ? '<small>Porte sur tout le groupe, contrairement aux autres chiffres : à vérifier.</small>' : r.note ? '<small>' + r.note + '</small>' : '') + '</span><span class="fill-old" data-i18n="off">' + (r.old ? escapeHtml(r.old) : '—') + '</span><span class="fill-ar" aria-hidden="true">&#8594;</span><span class="fill-new" data-i18n="off">' + escapeHtml(r.show || r.txt) + (r.unit ? ' ' + r.unit : '') + '</span></label>').join('') + '</div>'
         : auto && auto.why ? '' : '<p class="fill-p"><b>Tout est déjà à jour.</b></p>')
       + (auto && some ? '<button type="button" class="link-btn" data-fill-all>Tout cocher</button>' : '') + (auto && auto.why ? '<p class="fill-p">' + auto.why + '</p>' : '')
-      + (auto ? (some ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '') : res.page ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '<p class="fill-note">Pour la suite (dette nette, croissances, profil, répartition des revenus), utilisez « Compléter la fiche » sous le tableau.</p>')
+      + (auto && auto.period ? '<p class="fill-note">Chiffres publiés par l\'entreprise à la SEC. TradingView reclasse certaines lignes (marge brute, résultat d\'exploitation, dette) : un petit écart est normal.</p>' : '') + (auto ? (some ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '') : res.page ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '<p class="fill-note">Pour la suite (dette nette, croissances, profil, répartition des revenus), utilisez « Compléter la fiche » sous le tableau.</p>')
       + '<div class="modal-actions"><button type="button" data-fill-close>' + (res.rows.length ? 'Annuler' : 'Fermer') + '</button>' + (res.rows.length ? '<button type="button" class="primary" data-fill-ok></button>' : '') + '</div>';
   }
   const m = document.createElement('div');
@@ -17782,7 +17783,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 424;
+const APP_BUILD = 425;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.

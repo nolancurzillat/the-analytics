@@ -3110,4 +3110,6 @@ const I18N_EN = {
   "La SEC n'a pas de comptes récents exploitables pour cette entreprise (fréquent pour les sociétés étrangères). Utilisez le tableau TradingView ci-dessous.": "The SEC has no recent usable accounts for this company (common for foreign companies). Use the TradingView table below.",
   "Résumé": "Summary",
   "Archiver cette analyse": "Archive this analysis",
+  "Petit écart avec votre fiche, sans doute une différence de calcul entre les sites.": "Small gap with your page, probably a difference in how sites calculate it.",
+  "Chiffres publiés par l'entreprise à la SEC. TradingView reclasse certaines lignes (marge brute, résultat d'exploitation, dette) : un petit écart est normal.": "Figures filed by the company with the SEC. TradingView reclassifies some lines (gross margin, operating income, debt): a small gap is normal.",
 };
