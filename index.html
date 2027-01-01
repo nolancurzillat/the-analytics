@@ -4640,6 +4640,7 @@ body.side-wide .si-px{ display:inline; }
 .fill-note{ font-size:12.5px; color:var(--ink-soft); margin:12px 0 16px; line-height:1.45; } #fillText{ width:100%; resize:vertical; margin-bottom:16px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:16px; }
 .fill-box .modal-actions button:disabled{ opacity:.5; cursor:default; }
 @media (max-width:759px){ .fill-bar{ display:none; } }
+.auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
 .fill-more{ margin-top:14px; font-size:13.5px; color:var(--ink); } .fill-how{ margin-left:10px; color:var(--ink-soft); } .fill-how.on{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin:8px 0 0; padding:10px 14px; border:2px solid var(--accent); border-radius:12px; background:var(--blue-soft); color:var(--ink); font-weight:600; }
 .fill-pages{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:10px; } .fill-page{ display:flex; flex-direction:column; gap:3px; padding:11px 13px; border:1px solid var(--border); border-radius:12px; background:var(--field); color:var(--ink); text-decoration:none; } .fill-page:hover{ border-color:var(--accent); }
 .fill-page b::after{ content:' \2197'; color:var(--ink-soft); font-weight:500; } .fill-page.done b::after{ content:' \2713'; color:var(--green); font-weight:700; } .fill-page small{ font-size:12px; line-height:1.35; color:var(--ink-soft); }
@@ -15918,8 +15919,8 @@ const CONTACT_FORM_HTML = `<form id="contactForm" class="contact-form" novalidat
 
 // ---------- Informations légales : confidentialité, conditions, mentions légales ----------
 // Textes rédigés comme base de travail, à faire relire avant une ouverture large au public. Pas de `${` ni de guillemet oblique dans les textes.
-const LEGAL_VERSION = '2026-12-31';
-const LEGAL_DATE_TXT = '31 décembre 2026';
+const LEGAL_VERSION = '2027-01-01';
+const LEGAL_DATE_TXT = '1 janvier 2027';
 // Le nom de l'éditeur n'apparaît plus dans les textes (demande de l'auteur, 2026-10-04) : éditeur anonyme, voir « Éditeur du site » des mentions légales.
 const LEGAL_CONTACT = `<a href="mailto:the.analytics.app@gmail.com">the.analytics.app@gmail.com</a>`;
 const LEGAL_TABS = [
@@ -15952,6 +15953,7 @@ const LEGAL_CONTENT = {
       `<strong>GitHub Pages</strong> (hébergement du site) : comme tout site web, reçoit votre adresse IP quand vous ouvrez l'application. Les polices d'écriture sont hébergées sur le site lui-même : aucune n'est chargée depuis un service tiers.`,
       `<strong>Wikidata, Wikimedia et le service d'icônes de Google</strong> (recherche d'entreprises et logos) : Wikidata reçoit le texte que vous tapez dans la barre de recherche (nom ou ticker) pour proposer des entreprises, et le nom de l'entreprise analysée pour retrouver son logo. Les logos sont ensuite chargés directement depuis Wikimedia ou Google à chaque affichage : ces services reçoivent alors votre adresse IP et l'adresse du logo demandé.`,
       `<strong>Twelve Data</strong> (prix actuels en dollars, cours des indices) et <strong>Alpha Vantage</strong> (prix différés en euros) : reçoivent le ticker de l'action et votre clé API, si vous en avez renseigné une. Twelve Data reçoit aussi le texte que vous tapez dans la recherche d'entreprises.`,
+      `<strong>SEC</strong> (autorité boursière américaine, comptes officiels des entreprises) : quand vous cliquez sur « Remplir automatiquement », notre serveur Supabase vérifie que vous êtes connecté puis demande à la SEC les comptes de l'entreprise. La SEC reçoit le nom du site, notre adresse de contact et l'entreprise demandée, jamais votre adresse IP ni rien sur vous. Le ticker est aussi envoyé à Wikidata pour retrouver le profil de l'entreprise.`,
       `<strong>TradingView</strong> (marchés de l'accueil, graphique, chiffres et actualités des entreprises, graphique du Comparateur) : seulement si vous donnez votre accord. Reçoit alors votre adresse IP, l'adresse du site, les modules affichés et le ticker des actions que vous ouvrez ou comparez, jamais le contenu de vos analyses. TradingView indique que ces modules ne déposent pas de cookie. Vous pouvez retirer votre accord à tout moment dans le menu du profil.`,
       `<strong>Resend</strong> (Resend, Inc., États-Unis, envoi depuis des serveurs situés en Europe) : sert à envoyer les e-mails de l'application (confirmation de compte, réinitialisation du mot de passe). Reçoit votre adresse e-mail et le contenu du message.`,
       `<strong>Web3Forms</strong> (formulaire « Nous contacter ») : reçoit votre nom (si indiqué), votre adresse e-mail et le contenu de votre message, uniquement si vous utilisez ce formulaire, pour nous transmettre votre message par e-mail.`,
@@ -16633,13 +16635,13 @@ async function startFill(){
   try{ t = await Promise.race([navigator.clipboard.readText(), new Promise((r, ko) => setTimeout(() => ko(new Error('delai')), 15000))]); }catch(e){}
   openFill(t);
 }
-function openFill(text){
+function openFill(text, auto){
   const c = getActive();
   if(!c || roCompany) return;
   closeFill();
   resetFillBars();
-  const res = text ? pageParse(c, text) || fillParse(c, text) : null, sym = String(tvSymbol(c) || '').split(':').pop();
-  const wrong = res && res.ticker && sym && res.ticker !== sym, ok = res && res.found >= (res.page ? 1 : 3) && !wrong;
+  const res = auto || (text ? pageParse(c, text) || fillParse(c, text) : null), sym = String(tvSymbol(c) || '').split(':').pop();
+  const wrong = res && res.ticker && sym && res.ticker !== sym, ok = auto || (res && res.found >= (res.page ? 1 : 3) && !wrong);
   fillState = ok ? { id:c.id, rows:res.rows, page:res.page || '' } : null;
   if(ok && res.page) fillLastText = text;
   let body;
@@ -16648,11 +16650,12 @@ function openFill(text){
       : text ? '<span>Ce texte ne ressemble pas au tableau de chiffres. Cliquez dans le tableau TradingView, appuyez sur Ctrl+A puis Ctrl+C, et collez ici avec Ctrl+V.</span>'
       : '<span>Cliquez dans le tableau TradingView, appuyez sur Ctrl+A puis Ctrl+C, et collez ici avec Ctrl+V.</span>') + '</p><textarea id="fillText" rows="5" placeholder="Collez ici"></textarea><div class="modal-actions"><button type="button" data-fill-close>Annuler</button></div>';
   }else{
-    const per = res.period ? '<span>Dernière période publiée :</span> <b>' + formatDateFr(res.period) + '</b>' : '';
+    const per = res.period ? '<span>Dernière période publiée :</span> <b>' + formatDateFr(res.period) + '</b>' : '', some = res.rows.some(r => !r.on);
     body = '<p class="fill-p">' + per + (res.same ? (per ? ' &middot; ' : '') + '<span>' + res.same + (res.same > 1 ? ' cases déjà à jour.' : ' case déjà à jour.') + '</span>' : '') + '</p>'
       + (res.rows.length ? '<div class="fill-list">' + res.rows.map((r, i) => '<label class="fill-row' + (r.data || r.rich ? ' long' : '') + '"><input type="checkbox" data-fill-i="' + i + '"' + (r.on ? ' checked' : '') + '><span class="fill-n">' + r.name + (r.scoped ? '<small>Porte sur tout le groupe, contrairement aux autres chiffres : à vérifier.</small>' : r.note ? '<small>' + r.note + '</small>' : '') + '</span><span class="fill-old" data-i18n="off">' + (r.old ? escapeHtml(r.old) : '—') + '</span><span class="fill-ar" aria-hidden="true">&#8594;</span><span class="fill-new" data-i18n="off">' + escapeHtml(r.show || r.txt) + (r.unit ? ' ' + r.unit : '') + '</span></label>').join('') + '</div>'
-        : '<p class="fill-p"><b>Tout est déjà à jour.</b></p>')
-      + (res.page ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '<p class="fill-note">Pour la suite (dette nette, croissances, profil, répartition des revenus), utilisez « Compléter la fiche » sous le tableau.</p>')
+        : auto && auto.why ? '' : '<p class="fill-p"><b>Tout est déjà à jour.</b></p>')
+      + (auto && some ? '<button type="button" class="link-btn" data-fill-all>Tout cocher</button>' : '') + (auto && auto.why ? '<p class="fill-p">' + auto.why + '</p>' : '')
+      + (auto ? (some ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '') : res.page ? '<p class="fill-note">Les cases déjà remplies ne sont pas cochées d\'avance.</p>' : '<p class="fill-note">Pour la suite (dette nette, croissances, profil, répartition des revenus), utilisez « Compléter la fiche » sous le tableau.</p>')
       + '<div class="modal-actions"><button type="button" data-fill-close>' + (res.rows.length ? 'Annuler' : 'Fermer') + '</button>' + (res.rows.length ? '<button type="button" class="primary" data-fill-ok></button>' : '') + '</div>';
   }
   const m = document.createElement('div');
@@ -16839,6 +16842,169 @@ document.addEventListener('click', e => {
   fillArmedUntil = Date.now() + 15 * 60000;
   const h = a.closest('.fill-more').querySelector('.fill-how');
   if(h){ h.classList.add('on'); h.innerHTML = '<span>Sur la page ouverte : Ctrl+A, Ctrl+C, puis revenez ici.</span> <button type="button" class="btn btn-primary btn-sm" data-fill-go>Intégrer les données</button>'; }
+});
+// ---------- Remplissage automatique : comptes de la SEC et fiche Wikidata (build 421, demande de l'auteur) ----------
+// La SEC ne répond pas à une page web : la fonction Supabase « comptes-sec » sert de relais (compte connecté obligatoire) et renvoie les lignes brutes ;
+// tout le calcul est ICI, pour ne pas avoir à réinstaller le relais à chaque correction.
+// Lecture des comptes publiés à la SEC (format « companyfacts »)
+const SEC_DAY = 864e5, secT = d => Date.parse(d + 'T00:00:00Z'), secDays = (a, b) => Math.round((secT(b) - secT(a)) / SEC_DAY);
+const SEC_TAGS = {
+  ca:['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenuesNetOfInterestExpense', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'SalesRevenueNet', 'i:Revenue', 'i:RevenueFromContractsWithCustomers'],
+  net:['NetIncomeLoss', 'NetIncomeLossAvailableToCommonStockholdersBasic', 'ProfitLoss', 'i:ProfitLossAttributableToOwnersOfParent', 'i:ProfitLoss'],
+  brut:['GrossProfit', 'i:GrossProfit'],
+  cout:['CostOfRevenue', 'CostOfGoodsAndServicesSold', 'CostOfGoodsSold', 'i:CostOfSales'],
+  op:['OperatingIncomeLoss', 'i:ProfitLossFromOperatingActivities'],
+  impot:['IncomeTaxExpenseBenefit', 'i:IncomeTaxExpenseContinuingOperations'],
+  sga:['SellingGeneralAndAdministrativeExpense', 'i:SellingGeneralAndAdministrativeExpense'],
+  vente:['SellingAndMarketingExpense', 'MarketingExpense', 'i:SellingExpense'], admin:['GeneralAndAdministrativeExpense', 'i:AdministrativeExpense'],
+  cfo:['NetCashProvidedByUsedInOperatingActivities', 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations', 'i:CashFlowsFromUsedInOperatingActivities'],
+  capex:['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets', 'PaymentsToAcquireOtherPropertyPlantAndEquipment', 'PaymentsForCapitalImprovements', 'i:PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities'],
+  logi:['PaymentsToDevelopSoftware', 'PaymentsToAcquireSoftware', 'PaymentsForSoftware'],
+  dil:['WeightedAverageNumberOfDilutedSharesOutstanding'],
+  eps:['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'i:DilutedEarningsLossPerShare'],
+  actif:['Assets', 'i:Assets'], cp:['StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest', 'i:EquityAttributableToOwnersOfParent', 'i:Equity'],
+  cash:['CashAndCashEquivalentsAtCarryingValue', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents', 'i:CashAndCashEquivalents'],
+  plac:['ShortTermInvestments', 'MarketableSecuritiesCurrent', 'DebtSecuritiesCurrent', 'AvailableForSaleSecuritiesDebtSecuritiesCurrent', 'DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent', 'OtherShortTermInvestments'],
+  dtot:['DebtLongtermAndShorttermCombinedAmount', 'DebtAndCapitalLeaseObligations'],
+  dlt:['LongTermDebtNoncurrent', 'LongTermDebtAndCapitalLeaseObligations', 'UnsecuredLongTermDebt', 'LongTermNotesPayable', 'ConvertibleLongTermNotesPayable', 'LongTermDebt'],
+  dct:['LongTermDebtCurrent', 'DebtCurrent', 'NotesPayableCurrent', 'LongTermDebtAndCapitalLeaseObligationsCurrent'], pc:['ShortTermBorrowings', 'CommercialPaper'],
+  lolt:['OperatingLeaseLiabilityNoncurrent'], loct:['OperatingLeaseLiabilityCurrent'], lft:['FinanceLeaseLiability'], lflt:['FinanceLeaseLiabilityNoncurrent'], lfct:['FinanceLeaseLiabilityCurrent'],
+  div:['CommonStockDividendsPerShareDeclared', 'CommonStockDividendsPerShareCashPaid'],
+};
+function secSeries(F, tag, unit){   // une valeur par période : la plus récemment publiée
+  const ifrs = tag.startsWith('i:'), n = ifrs ? tag.slice(2) : tag, k = (F[ifrs ? 'ifrs-full' : 'us-gaap'] || {})[n];
+  if(!k) return null;
+  const u = k.units[unit]; if(!u) return null;
+  const m = new Map(); u.forEach(x => { const key = (x.start || '') + '|' + x.end, o = m.get(key); const k10 = (o && o.k10) || /^(10-K|20-F|40-F)/.test(x.form); m.set(key, Object.assign({}, !o || x.filed >= o.filed ? x : o, { k10 })); });
+  return [...m.values()].sort((a, b) => a.end < b.end ? -1 : 1);
+}
+function secTtm(S){   // 12 derniers mois = dernier exercice + cumul en cours - même cumul un an avant
+  if(!S) return null;
+  const D = S.filter(x => x.start); if(!D.length) return null;
+  const len = x => secDays(x.start, x.end), end = D[D.length - 1].end, last = D.filter(x => x.end === end).sort((a, b) => len(b) - len(a))[0];
+  const yr = D.filter(x => len(x) > 340 && len(x) < 385); if(!yr.length) return null;
+  if(len(last) > 340 && len(last) < 385) return { v:last.val, end, yr };
+  const A = yr.filter(x => Math.abs(secDays(x.end, last.start)) <= 5).pop(); 
+  const P = A && D.filter(x => Math.abs(len(x) - len(last)) <= 9 && Math.abs(secDays(x.end, last.end) - 365) <= 10).pop();
+  const y = yr[yr.length - 1];
+  return A && P ? { v:A.val + last.val - P.val, end, yr } : { v:y.val, end:y.end, yr, annual:true };
+}
+function secRead(J){
+  const F = J.facts, cnt = {}, all = Object.assign({}, F['us-gaap'], F['ifrs-full']);
+  ['Assets', 'NetIncomeLoss', 'ProfitLoss'].forEach(t => { const k = all[t]; if(k) Object.keys(k.units).forEach(u => { cnt[u] = Math.max(cnt[u] || '', k.units[u].reduce((a, x) => x.end > a ? x.end : a, '')); }); });
+  const cur = Object.keys(cnt).filter(u => /^[A-Z]{3}$/.test(u)).sort((a, b) => cnt[a] < cnt[b] ? 1 : -1)[0]; if(!cur) return null;
+  const flow = (k, unit) => { let b = null; SEC_TAGS[k].forEach(t => { const r = secTtm(secSeries(F, t, unit || cur)); if(r && (!b || secDays(b.end, r.end) > 20 || (k === 'ca' && Math.abs(secDays(b.end, r.end)) <= 20 && r.v > b.v * 1.001))) b = Object.assign(r, { tag:t }); }); return b; };
+  const net = flow('net'), o = { cur, end:net && net.end }; if(!net) return o;
+  const ok = r => r && Math.abs(secDays(r.end, net.end)) < 20 ? r : null;
+  const stock = (k, ago) => { for(const t of SEC_TAGS[k]){ const S = secSeries(F, t, cur); if(!S) continue; const x = S.filter(z => !z.start && Math.abs(secDays(z.end, net.end) - (ago || 0)) < 20).pop(); if(x) return x.val; } return null; };
+  const ca = ok(flow('ca')), eps = ok(flow('eps', cur + '/shares')), f = k => { const r = ok(flow(k)); return r ? r.v : null; };
+  o.net = net.v; o.annual = !!net.annual; o.ca = ca && ca.v; o.caTag = ca && ca.tag; o.eps = eps && Math.round(eps.v * 100) / 100;
+  const cout = f('cout'); o.brut = f('brut'); if(o.brut === null && cout !== null && o.ca) o.brut = o.ca - cout;
+  o.op = f('op'); o.impot = f('impot'); o.sga = f('sga'); if(o.sga === null){ const a = f('vente'), b = f('admin'); if(a !== null && b !== null) o.sga = a + b; }
+  const cfo = f('cfo'), cx = f('capex'); o.capex = cx === null ? null : Math.abs(cx) + Math.abs(f('logi') || 0); o.fcf = cfo !== null && cx !== null ? cfo - Math.abs(cx) : null;
+  o.actif = stock('actif'); o.cp = stock('cp'); const cash = stock('cash'), pl = stock('plac');
+  // Dette : total publié s'il existe, sinon somme des lignes ; une partie à court terme sans partie à long terme = lecture incomplète, on ne propose rien
+  const z = k => stock(k) || 0, tot = stock('dtot'), lt = stock('dlt'), leases = z('lolt') + z('loct') + (z('lft') || z('lflt') + z('lfct'));
+  o.dette = tot !== null ? tot + z('lolt') + z('loct') : lt !== null ? lt + z('dct') + z('pc') + leases : null;
+  o.tres = cash === null ? null : cash + (pl || 0); o.dn = o.dette !== null && o.tres !== null ? o.dette - o.tres : null;
+  const g5 = r => { if(!r) return null; const Y = r.yr.filter(x => x.k10), y = Y[Y.length - 1], b = y && Y.filter(x => Math.abs(secDays(x.end, y.end) - 1826) < 12).pop(); return b && b.val > 0 && y.val > 0 ? (Math.pow(y.val / b.val, 0.2) - 1) * 100 : null; };
+  o.gca = g5(ca); o.gnet = g5(net);
+  const W = (secSeries(F, 'WeightedAverageNumberOfDilutedSharesOutstanding', 'shares') || []).pop(), chk = W && W.val > 0 ? net.v / W.val : null;
+  if(o.eps !== null && chk && Math.abs(o.eps / chk - 1) > 0.12) o.eps = null;   // nombre d'actions très changé dans l'année : somme des trimestres trompeuse
+  o.mb = o.brut !== null && o.ca ? o.brut / o.ca * 100 : null; const avg = k => { const a = stock(k), b = stock(k, 365); return a !== null && b !== null ? (a + b) / 2 : null; }, mc = avg('cp'), ma = avg('actif'); o.roe = mc > 0 ? o.net / mc * 100 : null; o.roa = ma > 0 ? o.net / ma * 100 : null;
+  return o;
+}
+// Lignes proposées à partir des comptes ; r.why explique pourquoi il n'y en a pas
+async function secRows(c, rows){
+  if(c.currency !== '$' || !String(c.fields.identite.ticker || '').trim()) return 'eur';
+  if(!cloud.session) return 'login';
+  let r;
+  try{ r = await sbFetch('/functions/v1/comptes-sec', { method:'POST', token:await cloudToken(), body:{ ticker:String(c.fields.identite.ticker).trim(), tags:[].concat(...Object.values(SEC_TAGS)) } }); }catch(e){ return 'net'; }
+  if(r.status === 404) return 'off';
+  if(r.status === 401) return 'login';
+  if(r.status === 429) return 'rate';
+  if(!r.ok || !r.data) return 'net';
+  if(!r.data.found) return 'none';
+  const o = secRead(r.data);
+  if(!o || !o.end || o.cur !== 'USD' || secDays(o.end, todayIso()) > 200) return 'old';
+  const fin = isFinancialCompany(c), dec = v => LANG === 'en' ? String(v) : String(v).replace('.', ','), one = v => Math.round(v * 10) / 10;
+  const add = (key, sub, n, kind, note, soft) => { if(n === null || n === undefined || !isFinite(n)) return; if(kind === '%' || kind === 'x') n = kind === '%' ? one(n) : n; autoRow(c, rows, key, sub, kind === '$' ? pageMoney(n) : dec(n), { n, unit:kind === '%' ? '%' : '$', note, soft }); };
+  const chk = 'Peut différer selon les sites : à vérifier.';
+  add('financier.chiffreAffaires', '', o.ca, '$', fin ? chk : '', fin);
+  add('financier.beneficeNet', '', o.net, '$');
+  add('valorisation.epsActuel', '', o.eps, 'x');
+  add('financier.fcf', '', o.fcf, '$', fin ? chk : '', fin);
+  add('financier.capex', '', o.capex, '$');
+  add('financier.margeBrute', '', o.mb, '%');
+  add('financier.roe', '', o.roe, '%'); add('financier.roa', '', o.roa, '%');
+  add('financier.totalActif', '', o.actif, '$');
+  add('financier.detteTotal', '', o.dette, '$', 'Loyers compris.');
+  add('financier.detteNette', '', o.dn, '$', chk, true);
+  add('financier.profitBrut', '', o.brut, '$');
+  add('financier.operatingIncome', '', o.op, '$');
+  add('financier.impotsResultat', '', o.impot === null ? null : Math.abs(o.impot), '$');
+  add('financier.chargesVentes', '', o.sga, '$');
+  const five = 'Taux annuel sur les 5 derniers exercices publiés.';
+  add('financier.croissanceCA', 'cagr', o.gca, '%', five); add('financier.croissanceBenef', 'cagr', o.gnet, '%', five);
+  return { period:o.end };
+}
+function todayIso(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// Une ligne de la fenêtre de validation ; une case déjà remplie n'est cochée que si un rapport attend d'être saisi
+function autoRow(c, rows, key, sub, txt, o){
+  const p = key.split('.'), box = c.fields[p[0]][p[1]], old = String((sub ? box && typeof box === 'object' && box[sub] : box) || '').trim(), a = parseMoney(old);
+  if(old && (o.n !== undefined ? a !== null && Math.abs((key === 'financier.capex' || key === 'financier.impotsResultat' ? Math.abs(a) : a) - o.n) <= Math.max(Math.abs(o.n) * 0.005, 1e-9) : normName(old) === normName(txt))){ rows.same = (rows.same || 0) + 1; return; }
+  const def = SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]), due = (reportInfo(c) || {}).due;
+  rows.push({ key, sub, txt, old, unit:o.unit || '', name:o.name || def.label, on:!o.soft && (!old || (!!due && p[0] !== 'identite')), note:o.note || '' });
+}
+// Profil de l'entreprise : uniquement pour les cases encore vides, et seulement si l'entité est sûre (même ticker)
+async function wikiRows(c, rows){
+  const I = c.fields.identite, tk = String(I.ticker || '').trim().toUpperCase(), empty = v => !String(v || '').trim(), ps = I.paysSiege || {};
+  if(!tk || !(empty(I.ceo) || empty(I.dateCreation) || empty(I.nbEmployes) || empty(ps.pays) || empty(ps.siegeSocial))) return;
+  const ids = await searchByTickerIds(tk);
+  if(!ids.length) return;
+  const e = await wdJson({ action:'wbgetentities', ids:ids.join('|'), props:'claims|labels|aliases', languages:'fr|en' }), me = normName(c.name).split(' ')[0];
+  const ent = ids.map(id => e.entities && e.entities[id]).find(x => x && Object.values(x.labels || {}).concat(...Object.values(x.aliases || {})).some(l => normName(l.value).split(' ')[0] === me));
+  if(!ent) return;
+  const q = (x, p) => { const v = ((x.qualifiers || {})[p] || [])[0]; return v && v.datavalue && v.datavalue.value.time || ''; };
+  const best = (p, by) => { const L = ((ent.claims || {})[p] || []).filter(x => x.rank !== 'deprecated' && x.mainsnak.datavalue && !(x.qualifiers || {}).P582), P = L.filter(x => x.rank === 'preferred'); return (P.length ? P : L).sort((a, b) => q(a, by) < q(b, by) ? 1 : -1)[0]; };
+  const val = x => x && x.mainsnak.datavalue.value, ceo = val(best('P169', 'P580')), hq = val(best('P159', 'P580')), cty = val(best('P17', 'P580')), born = val(best('P571', 'P585')), E = best('P1128', 'P585');
+  const lb = await resolveWikidataLabels([ceo, hq, cty].map(x => x && x.id)), t = x => (x && lb[x.id]) || '', src = 'Source : Wikidata.';
+  const add = (key, sub, old, txt, name, n) => { if(txt && empty(old)) autoRow(c, rows, key, sub, txt, { name, note:src, n }); };
+  add('identite.ceo', '', I.ceo, t(ceo));
+  add('identite.paysSiege', 'pays', ps.pays, matchKnownCountry(t(cty)), 'Pays');
+  add('identite.paysSiege', 'siegeSocial', ps.siegeSocial, t(hq), 'Siège social');
+  add('identite.dateCreation', '', I.dateCreation, born ? born.time.slice(1, 5) : '');
+  const when = E && +q(E, 'P585').slice(1, 5);
+  if(when >= new Date().getFullYear() - 3){ const n = +E.mainsnak.datavalue.value.amount; add('identite.nbEmployes', '', I.nbEmployes, pageMoney(n), '', n); }
+}
+const AUTO_WHY = {
+  eur:'Les comptes officiels ne sont disponibles que pour les entreprises cotées en dollars. Pour les chiffres, utilisez le tableau TradingView ci-dessous.',
+  login:'Connectez-vous à votre compte pour récupérer aussi les chiffres des comptes officiels.',
+  off:'La récupération des comptes officiels n\'est pas encore activée sur le site.',
+  rate:'Trop de demandes en une minute : réessayez dans un instant.',
+  net:'Les comptes officiels ne répondent pas pour le moment. Réessayez plus tard.',
+  none:'Cette entreprise ne publie pas ses comptes auprès de la SEC. Pour les chiffres, utilisez le tableau TradingView ci-dessous.',
+  old:'La SEC n\'a pas de comptes récents exploitables pour cette entreprise (fréquent pour les sociétés étrangères). Utilisez le tableau TradingView ci-dessous.',
+};
+let autoBusy = false;
+async function autoFill(btn){
+  const c = getActive();
+  if(!c || roCompany || autoBusy) return;
+  autoBusy = true;
+  btn.disabled = true; btn.classList.add('busy');
+  const rows = [], prof = [];
+  let why = 'net';
+  try{ const r = await Promise.all([secRows(c, rows).catch(() => 'net'), wikiRows(c, prof).catch(() => {})]); why = r[0]; }
+  finally{ autoBusy = false; if(btn.isConnected){ btn.disabled = false; btn.classList.remove('busy'); } }
+  if(getActive() !== c || roCompany) return;
+  const all = prof.concat(rows), same = rows.same || 0;
+  openFill('', { auto:true, rows:all, same, found:all.length + same, period:why.period || '', why:AUTO_WHY[why] || '' });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-auto-fill]');
+  if(b) autoFill(b);
+  const a = e.target.closest && e.target.closest('[data-fill-all]');
+  if(a){ document.querySelectorAll('#fillModal [data-fill-i]').forEach(x => { x.checked = true; }); paintFillCount(); }
 });
 // Comparateur : évolution en % depuis le début de la période. La 2e action passe par une « étude » et la 3e par compareSymbols, seule façon d'obtenir trois couleurs différentes.
 function compareChartHtml(){
@@ -17544,7 +17710,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 420;
+const APP_BUILD = 421;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -19052,7 +19218,8 @@ function renderInner(){
           ${roCompany ? '' : `<button type="button" class="btn btn-primary btn-sm fiche-pen" data-fiche-edit="${editing ? 0 : 1}">${editing ? HOME_ICONS.check : FICHE_PEN}<span>${editing ? 'Terminer' : 'Modifier'}</span></button>`}
           <button type="button" class="btn btn-outline btn-sm sx-open" data-summary-open data-tooltip="<div class='tt-desc'>Une carte qui résume toute l'analyse (les 6 sections) sur un seul écran, prête à être capturée pour la partager.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Afficher le résumé</button>
           ${roCompany ? '' : `<button type="button" class="btn btn-outline btn-sm arch-btn${c.archived ? ' on' : ''}" data-archive-toggle data-tooltip="<div class='tt-desc'>${c.archived ? 'Remettre cette analyse dans vos analyses (barre de gauche et Mon espace).' : 'Ranger cette analyse hors de la vue : elle disparaît de la barre de gauche et de Mon espace, mais reste conservée dans « Archivées » si vous voulez la revoir.'}</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>${c.archived ? 'Désarchiver' : 'Archiver'}</button>`}
-                    <button type="button" class="btn btn-outline btn-sm share-btn" data-share-open data-tooltip="<div class='tt-desc'>Envoyer cette analyse à quelqu'un : par lien ou par fichier. Il la reçoit à part de ses analyses et choisit de l'ajouter ou non.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Partager</button>
+                    ${roCompany ? '' : `<button type="button" class="btn btn-outline btn-sm auto-btn" data-auto-fill data-tooltip="<div class='tt-desc'>Chercher les comptes officiels (actions américaines) et le profil de l'entreprise. Rien n'est écrit sans votre accord.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Remplir automatiquement</button>`}
+      <button type="button" class="btn btn-outline btn-sm share-btn" data-share-open data-tooltip="<div class='tt-desc'>Envoyer cette analyse à quelqu'un : par lien ou par fichier. Il la reçoit à part de ses analyses et choisit de l'ajouter ou non.</div>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Partager</button>
           <div class="currency-toggle" id="companyCurrencyToggle" data-tooltip="<div class='tt-desc'>Devise de cette analyse : appliquée automatiquement à toutes les valeurs monétaires (prix, chiffres financiers, position...), sans avoir à écrire le symbole. Changer la devise ne convertit pas les montants déjà saisis.</div>">
             <button type="button" class="cur-opt${c.currency === '$' ? ' active' : ''}" data-currency="$">$ Dollar</button>
             <button type="button" class="cur-opt${c.currency === '€' ? ' active' : ''}" data-currency="€">€ Euro</button>
