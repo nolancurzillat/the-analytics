@@ -4687,6 +4687,7 @@ body.side-wide .si-px{ display:inline; }
 /* Croissance calculée à partir de deux montants : une ligne par montant, avec de vraies cases */
 .es-line:has(.gc-box) > .field-value{ flex:1 1 100%; max-width:100%; } .es-pane .gc-box{ margin:6px 0; } .es-pane .gc-box .duo-row{ display:flex; flex-direction:column; align-items:stretch; gap:8px; } .es-pane .gc-box .duo-item{ display:flex; align-items:center; gap:8px; width:100%; } .es-pane .gc-box .duo-label{ flex:1 1 auto; min-width:0; }
 .es-pane .es-card .gc-box .duo-item input[type=text]{ field-sizing:fixed; flex:0 0 112px; width:112px !important; min-width:0; text-align:right; border-color:var(--border-strong); background:var(--field); }
+.es-pane .gc-box .gc-now, .es-pane .gc-box .gc-now .duo-label{ display:flex !important; } .es-pane .gc-box .computed{ flex:0 0 112px; padding:7px 9px; text-align:right; font-weight:700; background:var(--calc-bg); color:var(--calc-text); }
 .es-grid > .field-row:has(.gc-box){ grid-column:span 2 !important; }
 @media (max-width:640px){ .es-grid :is(.country-picker, .country-picker-display){ min-width:0; max-width:100%; width:100%; } .es-pane [data-f="politiqueDividende"] .currency-toggle{ display:flex; max-width:100%; } .es-pane [data-f="politiqueDividende"] .cur-opt{ flex:1 1 0; min-width:0; white-space:normal; padding-left:8px; padding-right:8px; } }
 .es-line:is([data-f="paysSiege"], [data-f="secteur"]) > .field-value{ max-width:78%; } .es-line:is([data-f="paysSiege"], [data-f="secteur"]) .duo-row{ flex-direction:column; align-items:flex-end; gap:0; }
@@ -7885,7 +7886,7 @@ const GROWTH_CALC = {
   'valorisation.croissanceEstimeeEps':  { years:3, past:false, from:['valorisation', 'epsActuel'], other:'EPS estimé dans 3 ans', now:'EPS actuel', note:"Prenez les deux EPS sur la même base (ajusté ou non), sur le même site." },
   'identite.politiqueDividende':        { years:5, past:true,  from:['identite', 'politiqueDividende', 'dividendeAction'], other:'Dividende par action il y a 5 ans', now:'Dividende annuel actuel', total:true }
 };
-// Noms des sous-champs : `mode` / `ref` (le montant à relever) / `base` (le montant actuel, facultatif : sinon celui de la fiche)
+// Noms des sous-champs : `mode` / `ref` (le montant à relever) / `base` (ancien montant actuel propre à la croissance, vidé par fixGrowthBase : c'est toujours celui de la fiche)
 function growthCalcSubs(key){
   return GROWTH_CALC[key].total ? { mode:'croissanceMode', ref:'croissanceRef', base:'croissanceBase', out:'croissance' } : { mode:'mode', ref:'ref', base:'base', out:'cagr' };
 }
@@ -7894,23 +7895,23 @@ function growthCalcInfo(c, key){
   const obj = ((c.fields[parts[0]] || {})[parts[1]]) || {};
   const holder = (c.fields[cfg.from[0]] || {})[cfg.from[1]];
   const fiche = String((cfg.from.length > 2 ? (holder || {})[cfg.from[2]] : holder) || '').trim();
-  const ref = String(obj[sub.ref] || '').trim(), base = String(obj[sub.base] || '').trim();
-  const refV = ref ? parseMoney(ref) : null, nowV = parseMoney(base || fiche);
+  const ref = String(obj[sub.ref] || '').trim();
+  const refV = ref ? parseMoney(ref) : null, nowV = parseMoney(fiche);
   const start = cfg.past ? refV : nowV, end = cfg.past ? nowV : refV;
   let result = null, msg = '';
   if(!ref) msg = 'Entrez le montant : la croissance se calcule toute seule.';
-  else if(refV === null || nowV === null) msg = 'Il manque le montant actuel : saisissez-le ici ou dans la fiche.';
+  else if(refV === null || nowV === null) msg = 'Il manque le montant actuel : renseignez-le dans la fiche.';
   else if(start <= 0 || end <= 0) msg = 'Calcul impossible avec un montant nul ou négatif.';
   else{
     result = cfg.total ? (end / start - 1) * 100 : (Math.pow(end / start, 1 / cfg.years) - 1) * 100;
     if(end / start > 50 || end / start < 0.02) msg = 'Écart très grand : vérifiez les unités des deux montants (M, Md).';
   }
-  return { cfg, sub, obj, on:obj[sub.mode] === 'montant', ref, base, fiche, start, end, result, msg };
+  return { cfg, sub, obj, on:obj[sub.mode] === 'montant', ref, fiche, start, end, result, msg };
 }
 // Écrit le résultat dans la donnée habituelle. Tant qu'aucun montant n'est saisi, rien n'est touché (un pourcentage déjà tapé n'est jamais perdu).
 function syncGrowthCalc(c){
   if(!c || !c.fields) return false;
-  let changed = false;
+  let changed = fixGrowthBase(c);
   Object.keys(GROWTH_CALC).forEach(key => {
     const r = growthCalcInfo(c, key);
     if(!r.on || !r.ref) return;
@@ -7929,23 +7930,28 @@ function growthCalcToggle(c, key){
   const on = growthCalcInfo(c, key).on;
   return `<button type="button" class="link-btn gc-toggle" data-growth-calc="${key}">${on ? 'Saisir le pourcentage moi-même' : 'Calculer à partir des montants'}</button>`;
 }
-// Montant actuel : rempli avec celui de la fiche, qu'il SUIT tant qu'on n'en tape pas un autre (`base` reste vide dans les données). Vidé ou identique : il reprend celui de la fiche.
+// Montant actuel : TOUJOURS celui de la fiche (build 440, demande de l'auteur : deux CA différents sur la même fiche n'ont pas de sens), case calculée, jamais saisie.
 function paintGrowthBase(c, key){
-  const i = document.querySelector('#main [data-gc-base="' + key + '"]'), r = growthCalcInfo(c, key), v = r.base || r.fiche;
-  if(i && i !== document.activeElement && i.value !== v){ i.value = v; i.size = Math.max(v.length, 5) + 1; }
+  const i = document.querySelector('#main [data-gc-base="' + key + '"]');
+  if(i) i.textContent = growthCalcInfo(c, key).fiche || '—';
 }
-document.addEventListener('focusout', e => {
-  const key = e.target.dataset && e.target.dataset.gcBase, c = key && getActive();
-  if(!c || roCompany) return;
-  const r = growthCalcInfo(c, key), a = parseMoney(r.base), p = key.split('.');
-  if(r.base && a !== null && a === parseMoney(r.fiche)) updateDuo(p[0], p[1], r.sub.base, '');
-  setTimeout(() => paintGrowthBase(c, key), 0);
-});
+// Anciennes fiches : un montant « actuel » propre à la croissance (dernier exercice importé, différent des 12 derniers mois de la fiche).
+// Le montant d'il y a 5 ans allait avec lui : on garde le TAUX, qui était juste, et on retire les deux montants, sinon la croissance serait gonflée.
+function fixGrowthBase(c){
+  let changed = false;
+  Object.keys(GROWTH_CALC).forEach(key => {
+    const r = growthCalcInfo(c, key), base = String(r.obj[r.sub.base] || '').trim(); if(!base) return;
+    const a = parseMoney(base), b = parseMoney(r.fiche);
+    if(r.on && !(a && b && Math.abs(a / b - 1) <= 0.01)){ r.obj[r.sub.mode] = ''; r.obj[r.sub.ref] = ''; }
+    r.obj[r.sub.base] = ''; changed = true;
+  });
+  return changed;
+}
 function growthCalcInputs(c, key){
   const r = growthCalcInfo(c, key), parts = key.split('.');
   const money = key === 'valorisation.croissanceEstimeeEps' || r.cfg.total || key.indexOf('CA') > 0 || key.indexOf('Benef') > 0;
-  const input = (sub, label, val, now) => `<div class="duo-item duo-item-auto"><span class="duo-label">${label}</span><input type="text" inputmode="decimal" size="${Math.max(String(val).length, 5) + 1}"${now ? ` data-gc-base="${key}"` : ''} data-duo-section="${parts[0]}" data-duo-field="${parts[1]}" data-duo-sub="${sub}" value="${escapeHtml(val)}">${money ? `<span class="value-suffix">${escapeHtml(c.currency)}</span>` : ''}</div>`;
-  return `<div class="gc-box"><div class="duo-row">${input(r.sub.ref, r.cfg.other, r.ref)}${input(r.sub.base, r.cfg.now, r.base || r.fiche, true)}</div>
+  const input = (sub, label, val) => `<div class="duo-item duo-item-auto"><span class="duo-label">${label}</span><input type="text" inputmode="decimal" size="${Math.max(String(val).length, 5) + 1}" data-duo-section="${parts[0]}" data-duo-field="${parts[1]}" data-duo-sub="${sub}" value="${escapeHtml(val)}">${money ? `<span class="value-suffix">${escapeHtml(c.currency)}</span>` : ''}</div>`;
+  return `<div class="gc-box"><div class="duo-row">${input(r.sub.ref, r.cfg.other, r.ref)}<div class="duo-item duo-item-auto gc-now"><span class="duo-label">${r.cfg.now}</span><span class="computed" data-gc-base="${key}" data-tooltip="Repris de la fiche">${escapeHtml(r.fiche || '—')}</span>${money ? `<span class="value-suffix">${escapeHtml(c.currency)}</span>` : ''}</div></div>
     <div class="gc-msg" id="gc-msg-${parts[0]}-${parts[1]}">${r.msg}</div>${r.cfg.note ? `<div class="gc-note">${r.cfg.note}</div>` : ''}</div>`;
 }
 function scaleTier(val, t){
@@ -17001,11 +17007,12 @@ function paintFillCount(){
 // Renvoie null si la case contient déjà exactement ces montants.
 function growthAmtRow(c, key, past, last, note, due){
   const r = growthCalcInfo(c, key), txt = v => { const a = Math.abs(v), d = a >= 1e12 ? [1e12, 'T'] : a >= 1e9 ? [1e9, MD_UNIT] : a >= 1e6 ? [1e6, 'M'] : [1, '']; const x = String(Math.round(v / d[0] * 100) / 100); return (LANG === 'en' ? x : x.replace('.', ',')) + (d[1] ? ' ' + d[1] : ''); };
-  const a = txt(past), b = txt(last), p = key.split('.'), old = String(r.obj[r.sub.out] || '').trim(), had = num(old);
-  const rate = r.cfg.total ? (last / past - 1) * 100 : (Math.pow(last / past, 1 / r.cfg.years) - 1) * 100;
-  if(r.on && parseMoney(r.ref) === parseMoney(a) && parseMoney(r.base) === parseMoney(b)) return null;
+  const a = txt(past), p = key.split('.'), old = String(r.obj[r.sub.out] || '').trim(), had = num(old);
+  const now = parseMoney(r.fiche); if(now > 0 && Math.abs(now / last - 1) < 0.05) last = now;   // le taux sera calculé avec le montant de la fiche
+  const b = txt(last), rate = r.cfg.total ? (last / past - 1) * 100 : (Math.pow(last / past, 1 / r.cfg.years) - 1) * 100;
+  if(r.on && parseMoney(r.ref) === parseMoney(a)) return null;
   const pc = Math.round(rate * 10) / 10;
-  return { key, sub:'', n:rate, amt:{ ref:a, base:b }, txt:a, old:old ? old + ' %' : '', unit:'', name:SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]).label,
+  return { key, sub:'', n:rate, amt:{ ref:a }, txt:a, old:old ? old + ' %' : '', unit:'', name:SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]).label,
     on:!old || !!due || (!(r.on && r.ref) && had !== null && Math.abs(had - rate) <= 0.5), note:note || '', show:a + ' → ' + b + ' ' + c.currency + ' (' + (LANG === 'en' ? pc : String(pc).replace('.', ',')) + ' %' + (r.cfg.total ? '' : LANG === 'en' ? '/yr' : '/an') + ')' };
 }
 function applyFill(){
@@ -17025,7 +17032,7 @@ function writeRows(c, rows){
     if(r.amt){
       const sb = growthCalcSubs(r.key);
       if(r.key === 'identite.politiqueDividende') updateDuo(p[0], p[1], 'mode', 'verse');
-      updateDuo(p[0], p[1], sb.ref, r.amt.ref); updateDuo(p[0], p[1], sb.base, r.amt.base); updateDuo(p[0], p[1], sb.mode, 'montant');
+      updateDuo(p[0], p[1], sb.ref, r.amt.ref); updateDuo(p[0], p[1], sb.mode, 'montant');
       return;
     }
     if(r.key === 'identite.politiqueDividende' && r.sub === 'croissance') updateDuo(p[0], p[1], 'croissanceMode', '');
@@ -17217,6 +17224,7 @@ function pageDate(t){
   return y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
 }
 const PAGE_REGIONS = { 'United States':'États-Unis', 'Other Countries':'Autres pays', 'Asia-Pacific':'Asie-Pacifique', 'Americas':'Amériques', 'Japan':'Japon', 'China':'Chine', 'Germany':'Allemagne', 'United Kingdom':'Royaume-Uni', 'Rest of the World':'Reste du monde', 'International':'International', 'South Korea':'Corée du Sud', 'Taiwan':'Taïwan', 'Canada':'Canada', 'India':'Inde', 'Other':'Autres', 'Others':'Autres', 'North America':'Amérique du Nord', 'Asia':'Asie', 'Netherlands':'Pays-Bas', 'Singapore':'Singapour', 'Ireland':'Irlande', 'Switzerland':'Suisse', 'Spain':'Espagne', 'Italy':'Italie' };
+const GROWTH_NOTE = 'Taux annuel sur 5 ans, jusqu\'aux 12 derniers mois. Le montant d\'il y a 5 ans porte sur les mêmes 12 mois.';
 function pageParse(c, text){
   const L = fillClean(text).split('\n').map(x => x.trim()).filter(Boolean), has = (...a) => a.some(x => L.includes(x));
   const kind = has('Siège social', 'Headquarters') && has('Statistiques clés', 'Key stats') ? 'profile' : has('Ratios de valorisation', 'Valuation ratios') ? 'stats' : has('Revenu avant impôts', 'Pretax income') && has('Taxes') ? 'income' : has('Par source', 'By source', 'Par pays', 'By country') && has('Métriques', 'Metrics') ? 'segments' : has('Dividendes par action (par an)', 'Dividends per share (FY)') ? 'dividends' : '';
@@ -17255,16 +17263,24 @@ function pageParse(c, text){
     }
   }
   if(kind === 'income' && L.includes('TTM')){
-    const cagr = (...lab) => {   // valeurs annuelles : chacune suivie de sa croissance ; la valeur d'il y a 5 ans se déduit de la plus ancienne croissance affichée
+    // Le montant actuel est celui des 12 derniers mois (la fiche) : on décale d'autant celui d'il y a 5 ans, estimé entre les deux exercices voisins
+    const cagr = (...lab) => {   // valeurs annuelles : chacune suivie de sa croissance, puis la valeur TTM seule ; la valeur d'il y a 5 ans se déduit de la plus ancienne croissance affichée
       const v = row(...lab), y = []; v.forEach((x, k) => { if(x && x.u !== '%' && v[k + 1] && v[k + 1].u === '%') y.push([x.n, v[k + 1].n]); });
       const five = y.slice(-5); if(five.length < 5) return null;
-      const base = five[0][0] / (1 + five[0][1] / 100), last = five[4][0];
-      return base > 0 && last > 0 && five[0][0] > 0 ? { a:base, b:last, n:Math.round((Math.pow(last / base, 0.2) - 1) * 1000) / 10 } : null;
+      const base = five[0][0] / (1 + five[0][1] / 100), last = five[4][0], z = v[v.length - 1], ttm = z && z.u !== '%' ? z.n : last;
+      if(!(base > 0 && last > 0 && five[0][0] > 0 && ttm > 0)) return null;
+      let f = 0;
+      if(Math.abs(ttm / last - 1) > 0.002){   // part d'année écoulée depuis le dernier exercice, par trimestre (un mois et demi pour publier)
+        const h = L.slice(start, L.indexOf('TTM')).pop() || '', iso = pageDate('1 ' + h), d = new Date();   // « déc. 2025 »
+        f = iso ? Math.min(3, Math.max(1, Math.floor(((d.getFullYear() - +iso.slice(0, 4)) * 12 + d.getMonth() + 1 - +iso.slice(5, 7) - 1.5) / 3))) / 4 : 0.5;
+      }
+      const a = base * Math.pow(five[0][0] / base, f);
+      return { a, b:ttm, n:Math.round((Math.pow(ttm / a, 0.2) - 1) * 1000) / 10 };
     };
     const pct = (key, v) => {
       if(!v) return;
-      const note = 'Taux annuel sur les 5 derniers exercices publiés.';
-      if(!money){ add(key, 'cagr', LANG === 'en' ? String(v.n) : String(v.n).replace('.', ','), { n:v.n, unit:'%', note }); return; }   // autre devise : le taux seul
+      const note = GROWTH_NOTE;
+      if(!money || !growthCalcInfo(c, key).fiche){ add(key, 'cagr', LANG === 'en' ? String(v.n) : String(v.n).replace('.', ','), { n:v.n, unit:'%', note }); return; }   // autre devise, ou montant actuel absent de la fiche : le taux seul
       const r = growthAmtRow(c, key, v.a, v.b, note); if(r) out.rows.push(r); else out.same++;
     };
     pct('financier.croissanceCA', cagr('Revenu total', 'Total revenue'));
@@ -17279,7 +17295,8 @@ function pageParse(c, text){
   if(kind === 'dividends'){   // 5 exercices affichés gratuitement, donc 4 ans d'écart : le rythme annuel est prolongé à 5 ans ; 6 exercices ou plus : les vrais montants
     const v = row('Dividendes par action (par an)', 'Dividends per share (FY)'), z = v.length - 1, ok = x => x && x.n > 0, six = z >= 5 && ok(v[z - 5]), k = six ? z - 5 : z - 4;
     if(z >= 4 && ok(v[z]) && ok(v[k])){
-      if(six && money){ const r = growthAmtRow(c, 'identite.politiqueDividende', v[k].n, v[z].n, ''); if(r){ r.name = 'Croissance du dividende, total sur 5 ans'; out.rows.push(r); } else out.same++; }
+      const now = parseMoney(growthCalcInfo(c, 'identite.politiqueDividende').fiche);
+      if(six && money && now && Math.abs(now / v[z].n - 1) < 0.01){ const r = growthAmtRow(c, 'identite.politiqueDividende', v[k].n, v[z].n, ''); if(r){ r.name = 'Croissance du dividende, total sur 5 ans'; out.rows.push(r); } else out.same++; }
       else{
         const g = Math.round((Math.pow(v[z].n / v[k].n, six ? 1 : 1.25) - 1) * 1000) / 10;
         add('identite.politiqueDividende', 'croissance', LANG === 'en' ? String(g) : String(g).replace('.', ','), { n:g, unit:'%', name:'Croissance du dividende, total sur 5 ans', note:six ? '' : 'Calculée sur les 5 exercices affichés (4 ans d\'écart), prolongée à 5 ans au même rythme.' });
@@ -17406,7 +17423,16 @@ function secRead(J){
   const z = k => stock(k) || 0, tot = stock('dtot'), lt = stock('dlt'), leases = z('lolt') + z('loct') + (z('lft') || z('lflt') + z('lfct'));
   o.dette = tot !== null ? tot + z('lolt') + z('loct') : lt !== null ? lt + z('dct') + z('pc') + leases : null;
   o.tres = cash === null ? null : cash + (pl || 0); o.dn = o.dette !== null && o.tres !== null ? o.dette - o.tres : null;
-  const g5 = r => { if(!r) return null; const Y = r.yr.filter(x => x.k10), y = Y[Y.length - 1], b = y && Y.filter(x => Math.abs(secDays(x.end, y.end) - 1826) < 12).pop(); return b && b.val > 0 && y.val > 0 ? [b.val, y.val] : null; };
+  // Croissance sur 5 ans, jusqu'aux 12 derniers mois : le montant de départ porte sur les MÊMES 12 mois cinq ans plus tôt (sinon, estimé entre les deux exercices voisins)
+  const g5 = r => {
+    if(!r || !(r.v > 0)) return null;
+    const back = d => new Date(secT(d) - 1826 * SEC_DAY).toISOString().slice(0, 10), cut = back(r.end), S = secSeries(F, r.tag, cur) || [], T = secTtm(S.filter(x => secDays(x.end, cut) >= -12));
+    const Y = r.yr.filter(x => x.k10), y = Y[Y.length - 1], at = d => (Y.filter(x => Math.abs(secDays(x.end, d)) < 12).pop() || {}).val;
+    if(T && Math.abs(secDays(T.end, cut)) < 15) return T.v > 0 ? [T.v, r.v] : null;
+    const f = y ? secDays(y.end, r.end) / 365 : 9; if(f < 0 || f > 1) return null;
+    const p = at(back(y.end)), q = f < 0.04 ? p : at(new Date(secT(back(y.end)) + 365 * SEC_DAY).toISOString().slice(0, 10));
+    return p > 0 && q > 0 ? [Math.pow(p, 1 - f) * Math.pow(q, f), r.v] : null;
+  };
   o.gca = g5(ca); o.gnet = g5(net);
   const W = (secSeries(F, 'WeightedAverageNumberOfDilutedSharesOutstanding', 'shares') || []).pop(), chk = W && W.val > 0 ? net.v / W.val : null;
   if(o.eps !== null && chk && Math.abs(o.eps / chk - 1) > 0.12) o.eps = null;   // nombre d'actions très changé dans l'année : somme des trimestres trompeuse
@@ -17443,8 +17469,7 @@ async function secRows(c, rows){
   add('financier.operatingIncome', '', o.op, '$');
   add('financier.impotsResultat', '', o.impot === null ? null : Math.abs(o.impot), '$');
   add('financier.chargesVentes', '', o.sga, '$');
-  const five = 'Taux annuel sur les 5 derniers exercices publiés.';
-  [['financier.croissanceCA', o.gca], ['financier.croissanceBenef', o.gnet]].forEach(x => { if(!x[1]) return; const g = growthAmtRow(c, x[0], x[1][0], x[1][1], five, (reportInfo(c) || {}).due); if(g) rows.push(g); else rows.same = (rows.same || 0) + 1; });
+  [['financier.croissanceCA', o.gca], ['financier.croissanceBenef', o.gnet]].forEach(x => { if(!x[1]) return; const g = growthAmtRow(c, x[0], x[1][0], x[1][1], GROWTH_NOTE, (reportInfo(c) || {}).due); if(g) rows.push(g); else rows.same = (rows.same || 0) + 1; });
   return { period:o.end };
 }
 function todayIso(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -18190,7 +18215,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 439;
+const APP_BUILD = 440;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
