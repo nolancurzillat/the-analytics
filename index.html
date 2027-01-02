@@ -4631,8 +4631,8 @@ body.side-wide .si-px{ display:inline; }
 .fg-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:16px; } .fg-steps{ display:flex; flex-wrap:wrap; gap:8px; } .fg > .fg-steps{ margin-top:14px; }
 .fg-st{ display:inline-flex; align-items:center; gap:8px; padding:5px 13px 5px 6px; border:1px solid var(--border-strong); border-radius:99px; background:transparent; color:var(--ink-soft); font:inherit; font-size:13px; font-weight:600; cursor:pointer; } .fg-st:hover{ border-color:var(--accent); color:var(--ink); }
 .fg-st i{ width:22px; height:22px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:color-mix(in srgb, var(--ink) 11%, transparent); font-style:normal; font-size:12px; font-weight:700; }
-.fg-st.ok{ color:var(--green); border-color:color-mix(in srgb, var(--green) 45%, transparent); } .fg-st.ok i{ background:var(--green); color:#fff; }
-.fg-st.cur{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--ink); } .fg-st.cur:not(.ok) i{ background:var(--accent); color:#fff; }
+.fg-st.ok{ color:var(--green); border-color:color-mix(in srgb, var(--green) 45%, transparent); } .fg-st.ok i{ background:var(--green); color:#fff; } .fg-st.due{ color:var(--ink); border-color:color-mix(in srgb, #f2994a 55%, transparent); } .fg-st.due i{ background:#f2994a; color:#17294e; }
+.fg-st.cur{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--ink); } .fg-st.cur:not(.ok):not(.due) i{ background:var(--accent); color:#fff; }
 .fg-then{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px 8px; } .fg-then kbd{ padding:5px 10px; border:1px solid var(--border-strong); border-bottom-width:3px; border-radius:8px; background:var(--card); font-family:var(--font-mono); font-size:13.5px; font-weight:700; } .es-h .es-re{ margin-left:auto; font-size:13px; }
 .modal-box.fill-box{ width:620px; max-height:88vh; display:flex; flex-direction:column; } .fill-box h2{ margin-bottom:10px; } .fill-p{ margin:0 0 12px; font-size:14px; line-height:1.5; color:var(--ink-soft); } .fill-p b{ color:var(--ink); }
 .fill-list{ overflow:auto; min-height:0; border:1px solid var(--border); border-radius:12px; }
@@ -17130,25 +17130,25 @@ function guideMark(c, key, fail){ if(!GUIDE[key]) return; (c.gDone = c.gDone || 
 function guideCan(c, key){
   return !(key === 'sec' && (c.currency !== '$' || !cloud.session) || key === 'table' && marketsPref() !== 'on' || key === 'dividends' && (c.fields.identite.politiqueDividende || {}).mode !== 'verse' || GUIDE[key][5] && !alphaPath(c));
 }
-// Ses cases sont-elles encore à remplir (au moins la moitié vides, ou pas ressaisies depuis un rapport publié) ?
-function guideEmpty(c, key){
-  const since = guideSince(c), F = GUIDE_FIELDS[key];
-  const miss = f => { const q = f[0].split('.'), v = c.fields[q[0]][q[1]], x = f[1] ? v && typeof v === 'object' && v[f[1]] : v; return Array.isArray(v) ? !v.some(y => y && (y.label || y.value)) : !richToPlain(String(x || '')).trim(); };
-  if(since && GUIDE_TTM.includes(key) && !(((c.fTs || {})[F[0][0]] || 0) >= since)) return true;
-  return F.filter(miss).length * 2 >= F.length;
+// Cases témoins d'une page encore vides
+function guideGaps(c, key){
+  return GUIDE_FIELDS[key].filter(f => { const q = f[0].split('.'), v = c.fields[q[0]][q[1]], x = f[1] ? v && typeof v === 'object' && v[f[1]] : v; return Array.isArray(v) ? !v.some(y => y && (y.label || y.value)) : !richToPlain(String(x || '')).trim(); }).length;
 }
-function guideNeeds(c, key){ return guideCan(c, key) && (!!(guide && guide.id === c.id && guide.all) || guideEmpty(c, key)); }
-// État affiché d'une page : 'ok' (coche verte) dès que ses chiffres sont dans la fiche, quelle que soit la façon dont ils y sont arrivés ; 'no' = passée, ou rien trouvé
+function guideFull(c, key){ return guideGaps(c, key) * 2 < GUIDE_FIELDS[key].length; }
+// Chiffres d'avant le dernier rapport publié : ni recopiés ni ressaisis depuis
+function guideStale(c, key){ const since = guideSince(c); return !!since && GUIDE_TTM.includes(key) && !guideDone(c, key) && !(((c.fTs || {})[GUIDE_FIELDS[key][0][0]] || 0) >= since); }
+// guide.all : tout refaire ; guide.again : toute page à qui il manque au moins une case
+function guideNeeds(c, key){ const g = guide && guide.id === c.id ? guide : {}; return guideCan(c, key) && (!!g.all || !guideFull(c, key) || guideStale(c, key) || !!g.again && guideGaps(c, key) > 0); }
+// État affiché d'une page, TOUJOURS d'après la fiche (jamais d'après le mode du guide) : 'ok' = remplie, 'due' = remplie mais un rapport est sorti depuis, 'no' = passée ou rien trouvé
 function guideState(c, key){
-  const g = guide && guide.id === c.id ? guide : null, t = (c.gDone || {})[key] || 0;
-  if(g && g.did.includes(key)) return 'ok';
-  if(g && g.all) return '';
-  if(!guideEmpty(c, key)) return 'ok';
+  const t = (c.gDone || {})[key] || 0;
+  if(guide && guide.id === c.id && guide.did.includes(key)) return 'ok';
+  if(guideFull(c, key)) return guideStale(c, key) ? 'due' : 'ok';
   return !guideDone(c, key) ? '' : t < 0 || t % 1 ? 'no' : 'ok';
 }
 function guideQueue(c){
   if(guide && guide.id === c.id && guide.one) return [];
-  const sk = (guide && guide.id === c.id && guide.skip) || {}, todo = k => !GUIDE_OPT[k] && !guideDone(c, k) && !sk[k] && guideNeeds(c, k);
+  const sk = (guide && guide.id === c.id && guide.skip) || {}, todo = k => !GUIDE_OPT[k] && !(guide && guide.id === c.id && guide.all ? guide.did.includes(k) : guideDone(c, k)) && !sk[k] && guideNeeds(c, k);
   const sec = todo('sec') || (guideDone(c, 'sec') && c.gDone.sec > 0);   // les comptes de la SEC rendent la page « Résultats » inutile
   return Object.keys(GUIDE).filter(k => todo(k) && !(k === 'income' && sec));
 }
@@ -17157,11 +17157,11 @@ function guideNew(c, all){ guide = { id:c.id, step:'', did:[], skip:{}, wrote:{}
 function guideStart(key, all, one){
   const c = getActive();
   if(!c || roCompany || !tvSymbol(c)) return;
-  if(all){   // relance : les pages encore incomplètes, et toutes seulement si rien ne manque
-    guide = null; c.gDone = {};
-    all = !guideQueue(c).length;
-  }
-  if(!guideOn(c)) guideNew(c, all);
+  if(all){   // relance : toute page à qui il manque une case, sinon toutes. Les pages déjà complètes gardent leur coche.
+    Object.keys(c.gDone || {}).forEach(k => { if(!GUIDE_FIELDS[k] || guideGaps(c, k)) delete c.gDone[k]; });
+    guideNew(c, false); guide.again = true;
+    if(!guideQueue(c).length) guide.all = true;
+  }else if(!guideOn(c)) guideNew(c, false);
   guide.one = !!one;
   if(key) guideGo(c, key); else guideNext(c);
   const b = document.getElementById('fillGuide');
@@ -17222,7 +17222,7 @@ function guideHtml(c){
   const on = guideOn(c) || (guide && guide.id === c.id && guide.step === 'end'), q = guideQueue(c);
   const box = (cls, title, sub, acts, more) => '<div class="fg' + cls + '"><div class="fg-row"><div class="fg-t"><b>' + title + '</b><small>' + sub + '</small></div><div class="fg-acts">' + acts + '</div></div>' + (more || '') + '</div>';
   const sec = guideCan(c, 'sec') && !((c.gDone || {}).sec < 0);   // avec les comptes de la SEC, « Résultats » est inutile
-  const chips = cur => '<div class="fg-steps">' + (guide && guide.one ? [cur] : Object.keys(GUIDE).filter(k => k === cur || !GUIDE_OPT[k] && guideCan(c, k) && !(k === 'income' && sec))).map((k, i) => { const s = guideState(c, k); return '<button type="button" class="fg-st' + (s === 'ok' ? ' ok' : '') + (k === cur ? ' cur' : '') + '" data-guide="' + k + '"' + (k === cur ? ' aria-current="step"' : '') + ' title="' + escapeHtml(gT(GUIDE[k][2], GUIDE[k][3])) + '"><i>' + (s === 'ok' ? '&#10003;' : s === 'no' ? '&ndash;' : i + 1) + '</i>' + gT(GUIDE[k][0], GUIDE[k][1]) + '</button>'; }).join('') + '</div>';
+  const chips = cur => '<div class="fg-steps">' + (guide && guide.one ? [cur] : Object.keys(GUIDE).filter(k => k === cur || !GUIDE_OPT[k] && guideCan(c, k) && !(k === 'income' && sec))).map((k, i) => { const s = guideState(c, k); return '<button type="button" class="fg-st' + (s === 'ok' ? ' ok' : s === 'due' ? ' due' : '') + (k === cur ? ' cur' : '') + '" data-guide="' + k + '"' + (k === cur ? ' aria-current="step"' : '') + ' title="' + escapeHtml(s === 'due' ? gT('Un rapport est sorti depuis : chiffres à actualiser', 'A report has come out since: figures to refresh') : gT(GUIDE[k][2], GUIDE[k][3])) + '"><i>' + (s === 'ok' ? '&#10003;' : s === 'due' ? '&#8635;' : s === 'no' ? '&ndash;' : i + 1) + '</i>' + gT(GUIDE[k][0], GUIDE[k][1]) + '</button>'; }).join('') + '</div>';
   if(!on){
     if(!q.length) return '';
     return box('', guideSince(c) ? gT('Mettre à jour ma fiche', 'Update my page') : gT('Remplir ma fiche', 'Fill in my page'), (q.length > 1 ? gT(q.length + ' pages à copier, et les cases se remplissent toutes seules.', q.length + ' pages to copy, and the fields fill themselves in.') : gT('Il reste une page à copier.', 'One page left to copy.')) + ' ' + gT('Vos valeurs ne sont jamais remplacées sans votre accord.', 'Your values are never replaced without your approval.'), '<button type="button" class="btn btn-primary" data-guide="">' + gT('Commencer', 'Start') + '</button>', chips(''));
@@ -18291,7 +18291,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 445;
+const APP_BUILD = 446;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
