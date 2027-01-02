@@ -6654,6 +6654,32 @@ function closeNewCompanyModal(){
 // Crée l'analyse puis l'ouvre tout de suite, que le nom vienne d'une suggestion (ticker/logo déjà connus)
 // ou d'une saisie manuelle (repli si l'entreprise n'est pas sur Wikidata, voir plus bas) : un seul chemin de création,
 // `extra` apporte juste ce que la recherche a trouvé en plus.
+// BOURSE AMÉRICAINE EXACTE (build 434, signalé par l'auteur sur Palantir : « Symbole invalide ») : Wikidata garde parfois l'ancienne bourse (Palantir et Walmart sont passés du NYSE au NASDAQ).
+// « bourses-us.json » = liste officielle de la SEC (company_tickers_exchange.json), copiée dans le dépôt ; à rafraîchir de temps en temps. La cotation NASDAQ / NYSE d'une fiche en dollars
+// est corrigée d'après cette liste ; une bourse confirmée par Twelve Data (c.exFix) passe devant, si la liste a vieilli.
+let usExchanges = null;
+function loadUsExchanges(){
+  return usExchanges || (usExchanges = fetch('bourses-us.json').then(r => r.json()).then(j => { const m = new Map(); ['NASDAQ', 'NYSE'].forEach(k => String(j[k] || '').split(' ').forEach(t => m.set(t, k))); return m; }).catch(() => { usExchanges = null; return new Map(); }));
+}
+function setUsExchange(c, label){
+  c.fields.identite.cotation = label;
+  c.priceUpdatedAt = null; c.priceError = null; c.priceMicCode = ''; c.priceMicCodeFor = '';
+  touchUpdated(c, true);   // correction automatique : ne compte pas comme une modification de l'utilisateur
+}
+async function fixUsExchange(c, quiet){
+  if(!c || c.currency !== '$') return false;
+  const m = await loadUsExchanges(), idn = c.fields.identite, t = String(idn.ticker || '').trim().toUpperCase().replace(/[. ]/g, '-'), ex = findExchange(idn.cotation), cur = ex ? ex.label : String(idn.cotation || '').trim();
+  const real = c.exFix && c.exFix.split('|')[0] === t ? c.exFix.split('|')[1] : m.get(t);
+  if(!real || real === cur || (cur && cur !== 'NYSE' && cur !== 'NASDAQ')) return false;
+  setUsExchange(c, real);
+  saveState(true);
+  if(!quiet && getActive() === c && currentView === 'company'){
+    const a = document.activeElement;
+    if(a && a.closest && a.closest('#main input, #main textarea, #main [contenteditable=true]')) paintTvPanel(); else { const y = window.scrollY; render(); window.scrollTo(0, y); }
+    refreshCurrentPrice(c.id, true);
+  }
+  return true;
+}
 function createAndOpenCompany(name, currency, extra){
   // Devise AUTOMATIQUE d'après la bourse (2026-10-04, demande de l'auteur) : une suggestion cotée sur une bourse connue (EXCHANGES) impose sa devise
   // ($ pour NASDAQ/NYSE/OTC, € pour Euronext, Xetra, Madrid, Helsinki, Vienne, Athènes), quelle que soit la bascule de la fenêtre. Sans bourse (création
@@ -6681,6 +6707,7 @@ function createAndOpenCompany(name, currency, extra){
   // resolveLogo(c.id), le même circuit validé (plusieurs candidats, plusieurs sources, chaque image vérifiée avant
   // d'être retenue) que pour une création manuelle ou le bouton "Relancer la recherche de logos".
   resolveLogo(c.id);
+  fixUsExchange(c);
   if(currency !== chosenCurrency && ex) showToast(`Devise réglée sur ${currency === '€' ? 'l\'euro' : 'le dollar'} d'après la bourse (${ex.label}). Vous pouvez la changer en haut à droite de la fiche.`);
   return c;
 }
@@ -7318,6 +7345,7 @@ function updateField(sectionKey, fieldKey, value, fieldType){
   if(fieldType === 'ticker'){
     scheduleLogo(c.id, 1300);
     schedulePriceRefresh(c.id, 1300);
+    setTimeout(() => fixUsExchange(c), 1500);
   }
   if(fieldKey === 'prochainRapport'){
     refreshReportNote();
@@ -7326,7 +7354,7 @@ function updateField(sectionKey, fieldKey, value, fieldType){
   if(fieldKey === 'cotation'){
     c.priceUpdatedAt = null;
     c.priceError = null;
-    schedulePriceRefresh(c.id, 300);
+    fixUsExchange(c).then(() => schedulePriceRefresh(c.id, 300));
   }
   return value;
 }
@@ -10486,7 +10514,7 @@ async function twelveDataQuoteRequest(ticker, apiKey, micCode){
 async function fetchTwelveDataQuote(ticker, apiKey, currencyCode, knownMicCode){
   let micCode = knownMicCode || null;
   if(!micCode) micCode = await resolveTwelveDataMicCode(ticker, currencyCode, apiKey);
-  let data = await twelveDataQuoteRequest(ticker, apiKey, micCode);
+  let data = await twelveDataQuoteRequest(ticker, apiKey, micCode), exch = '';
   // Filet de sécurité (2026-10-01, demande de l'auteur, vu sur Palantir/PLTR) : si la combinaison symbole + bourse est
   // refusée par Twelve Data alors qu'un mic_code était fourni (cache, ou Cotation choisie à la main), on retente UNE
   // fois sans bourse précise avant d'abandonner — Twelve Data retrouve alors tout seul la cotation la plus évidente,
@@ -10495,13 +10523,14 @@ async function fetchTwelveDataQuote(ticker, apiKey, currencyCode, knownMicCode){
   if(micCode && data && data.status === 'error' && /symbol|figi/i.test(data.message || '')){
     data = await twelveDataQuoteRequest(ticker, apiKey, null);
     micCode = null;
+    if(data && /^(NASDAQ|NYSE)$/.test(data.exchange || '')) exch = data.exchange;   // la bonne bourse, pour corriger la fiche
   }
   if(data && data.status === 'error'){
     throw new Error(data.message || "Le service de cours de bourse n'a pas pu répondre.");
   }
   const price = num(data && data.close);
   if(price === null) throw new Error('Réponse inattendue du service de cours de bourse.');
-  return { price, currency: String((data && data.currency) || '').toUpperCase(), micCode, pct:num(data.percent_change), day:String(data.datetime || '').slice(0, 10) };
+  return { price, currency: String((data && data.currency) || '').toUpperCase(), micCode, exch, pct:num(data.percent_change), day:String(data.datetime || '').slice(0, 10) };
 }
 
 // ---- Cours DIFFÉRÉ des actions en euros (Alpha Vantage, 2026-10-03, demande de l'auteur) ----
@@ -10712,6 +10741,7 @@ async function refreshCurrentPrice(id, force){
       c.fields.valorisation.prixActuel = String(Math.round(result.price * 10) / 10);
       c.dayChange = (Number.isFinite(result.pct) && result.pct > -100 && /^\d{4}-\d{2}-\d{2}$/.test(result.day)) ? { p:Math.round(result.pct * 100) / 100, d:result.day, v:c.fields.valorisation.prixActuel, k:micCacheKey } : null;
       c.priceError = null;
+      if(result.exch && c.currency === '$' && chosenExchange && /^(NYSE|NASDAQ)$/.test(chosenExchange.label) && chosenExchange.label !== result.exch){ c.fields.identite.cotation = result.exch; c.exFix = ticker.toUpperCase().replace(/[. ]/g, '-') + '|' + result.exch; if(getActive() === c) paintTvPanel(); }
       c.priceSource = result.av ? 'av' : 'td';
       c.priceDay = result.av ? result.av.day : '';
       if(result.av){ c.avSymbol = result.av.symbol; c.avSymbolFor = micCacheKey; }
@@ -18008,7 +18038,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 433;
+const APP_BUILD = 434;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -20259,7 +20289,7 @@ initPlainTextPaste();
 initAutoCapitalize();
 normalizeStoredMoneyUnits();
 ensureLogos();
-ensurePrices();
+Promise.all(state.companies.map(c => fixUsExchange(c, true))).then(r => { if(r.some(Boolean) && currentView === 'company') paintTvPanel(); }).catch(() => {}).then(ensurePrices);   // bourses américaines d'abord, puis les cours
 scheduleSnapshot(6000);
 initFileBackup();
 bindAuth();
