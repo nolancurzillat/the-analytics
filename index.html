@@ -3100,10 +3100,6 @@ tr:hover .ct-del-btn, .ct-del-btn:focus-visible{ opacity:1; }
 .pev-leg{ margin-top:12px; font-size:12.5px; color:var(--ink-soft); }
 @media (max-width:760px){ .field-row .pev{ padding:16px 14px; } .pev-r{ grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; } .pev-bt{ grid-column:1 / -1; order:3; } .pev-rd{ grid-column:1 / -1; order:4; } }.shares-row{ display:flex; align-items:center; gap:24px 44px; flex-wrap:wrap; margin-top:16px; }
 .shares-viz{ flex:0 1 auto; min-width:0; }
-.sh-owners{ flex:0 0 auto; display:flex; flex-direction:column; gap:16px; margin-left:auto; padding-left:36px; border-left:1px solid var(--border); }
-.field-row.sh-own{ display:flex; flex-direction:column; gap:7px; }
-.sh-own-in{ display:inline-flex; align-items:center; }
-.field-value .sh-own input[type=text]{ width:auto !important; field-sizing:content; min-width:64px; padding-left:11px; padding-right:11px; }
 .shares-viz .sh-donut{ gap:30px; flex-wrap:nowrap; }
 .shares-viz .dn-legend{ flex:0 0 auto; min-width:0; gap:12px; }
 .shares-viz .dn-row{ display:grid; grid-template-columns:14px 196px auto; align-items:center; gap:0 10px; }
@@ -4148,7 +4144,7 @@ body.side-wider .si-ind{ display:inline; }
 .lecture .founder-box{ border:0; background:none; padding:0; }
 .lecture .lv-panel > .field-row[data-span="12"]:has(> .field-value > .rich-textarea), .lecture .lv-panel > [data-f="conclusionValorisation"]{ grid-column:1 / -1 !important; }
 .lecture .ws-col > *{ min-width:0; } .lecture .ws-col .computed{ font-size:17px; overflow-wrap:normal; white-space:nowrap; } .lecture .ws-col div:has(> .scale-badge){ display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 6px; }
-.lecture .ws-lt :is(.lv, .value-suffix){ font-size:21px !important; } .lecture .sh-own-in{ gap:5px; align-items:baseline; }
+.lecture .ws-lt :is(.lv, .value-suffix){ font-size:21px !important; }
 .lecture .vs-value{ font-family:var(--font-ui); font-weight:700; }
 :root[data-theme="dark"] .lecture .skv-tg{ color:#62cf78; } :root[data-theme="dark"] .lecture .skv-tr{ color:#ff8076; }
 .lecture .ws-reco .lv{ color:inherit; font-size:inherit; letter-spacing:0; }
@@ -4157,7 +4153,7 @@ body.side-wider .si-ind{ display:inline; }
 .lecture #position-card .field-row{ padding:1px 0 1px 15px; border-left:3px solid var(--border); }
 .lecture .lecture-note{ display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; font-size:14px; color:var(--ink-soft); }
 .lecture .company-name[readonly]{ border-color:transparent !important; background:none !important; box-shadow:none !important; cursor:default; }
-.lecture .sh-owners .field-row.sh-own{ flex:0 0 auto; padding:0; border:0; background:none; }
+
 @media (max-width:640px){
   .lecture [id^="sec-"] > .section-body{ padding:12px; gap:12px; }
   .lv-panel{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px 14px; padding:18px 16px 22px; }
@@ -4166,7 +4162,7 @@ body.side-wider .si-ind{ display:inline; }
   .lecture .section-body .lv-panel > .field-row.thesis-row{ padding:18px !important; } .lecture .section-body .field-row.thesis-row .rich-textarea{ font-size:17px; }
   .lecture [data-f="moatDescription"] > .field-value{ flex-direction:column-reverse; align-items:flex-start; gap:12px; }
   .lecture .lv-panel > .field-row:has(.founder-box), .lecture .lv-panel > [data-f="paysSiege"], .lecture .lv-panel > [data-f="secteur"], .lecture .lv-panel > :is([data-f="tailleCapi"], [data-f="nbEmployes"]){ grid-column:1 / -1; }
-  .lecture .shares-row{ flex-wrap:wrap; gap:20px; } .lecture .sh-owners{ margin-left:0; padding-left:0; border-left:0; }
+  .lecture .shares-row{ flex-wrap:wrap; gap:20px; }
   .lecture .shares-viz, .lecture .shares-viz .dn-legend{ flex:1 1 100%; min-width:0; } .lecture .shares-viz .sh-donut{ flex-wrap:wrap; gap:16px; } .lecture .shares-viz .dn-row{ grid-template-columns:14px minmax(0,1fr) auto; font-size:13.5px; }
   .sec-edit{ margin-left:0; padding:7px 9px; } .sec-edit span{ display:none; }
 }
@@ -4312,7 +4308,7 @@ body.side-wide .si-px{ display:inline; }
   .lecture [data-f="moatDescription"] > .field-value{ display:flex; flex-direction:column-reverse; align-items:stretch; gap:6px; } .lecture [data-f="moatDescription"] .rich-textarea{ flex:0 0 auto; } .lecture .moat-row{ align-self:flex-start; } .lecture .moat-gauge{ width:86px; } .lecture .note10-box .lv{ font-size:19px; } .lecture .moat-note-box{ margin-top:-26px; } .lecture .moat-note-box .suffix{ font-size:12px; }
   .pie-wrap{ gap:12px; flex-wrap:nowrap; align-items:center; } .pie-svg{ width:104px; height:104px; flex-basis:104px; } .lecture .pie-row{ padding-bottom:5px; } .pie-legend{ gap:6px; flex:1 1 0; }
   .section-body:not(.lecture *) .pie-wrap{ flex-wrap:wrap; }
-  .shares-viz{ flex:1 1 100% !important; min-width:0; } .shares-viz .donut-svg{ width:92px; height:92px; flex-basis:92px; } .shares-viz .dn-wrap{ flex-wrap:nowrap; gap:12px; } .shares-viz .dn-legend{ flex:1 1 0; min-width:0; } .shares-viz .dn-row{ font-size:12.5px; grid-template-columns:auto minmax(0,1fr) auto; } .shares-viz .dn-lbl{ min-width:0; } .lecture .sh-owners{ flex:1 1 100%; flex-direction:row; gap:14px; margin-left:0; padding-left:0; border-left:0; } .lecture .sh-owners > .field-row{ flex:1 1 0 !important; min-width:0; } .lecture .sh-owners{ width:100%; flex:0 1 100% !important; }
+  .shares-viz{ flex:1 1 100% !important; min-width:0; } .shares-viz .donut-svg{ width:92px; height:92px; flex-basis:92px; } .shares-viz .dn-wrap{ flex-wrap:nowrap; gap:12px; } .shares-viz .dn-legend{ flex:1 1 0; min-width:0; } .shares-viz .dn-row{ font-size:12.5px; grid-template-columns:auto minmax(0,1fr) auto; } .shares-viz .dn-lbl{ min-width:0; }
   .lecture .ws-cols{ grid-template-columns:repeat(3, minmax(0,1fr)); } .lecture .ws-col{ padding:9px 8px; } .lecture .ws-col + .ws-col{ border-top:0; border-left:1px solid var(--border); } .lecture .ws-col .computed{ font-size:14px; } .lecture .ws-lt :is(.lv, .value-suffix){ font-size:16px !important; } .ws-lt{ padding:12px; } .lecture .ws-lt-inputs{ grid-template-columns:repeat(2, minmax(0,1fr)); }
   .ws-chart-inner{ min-height:270px; } .ws-reco{ grid-template-columns:minmax(0,1fr) 150px; grid-template-areas:"title gauge" "label gauge" "sub gauge"; padding:11px 13px; text-align:left; } .ws-reco-label{ text-align:left !important; font-size:18px; }
   .field-row .pev{ padding:12px 11px; } .rh-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px; } .rh-card{ padding:9px 10px 8px; border-radius:11px; } .rh-cv{ font-size:17px; } .rh-cv small{ margin-left:0; display:block; font-size:11px; } .rh-ct{ font-size:10.5px; } .rh-plot{ height:84px; } .rh-grid.rh-grid-one{ grid-template-columns:minmax(0,1fr); } .rh-grid > .rh-card:nth-child(3), .rh-grid > .rh-card:has(.rh-sleg){ grid-column:1 / -1; }
@@ -5126,16 +5122,12 @@ const FIELD_DESCRIPTIONS = {
   detteTotalActif: "La part de ce que possède l'entreprise (total actif) qui est financée par de la dette. Calculée automatiquement : dette totale ÷ total actif.",
   tresorerieDette: "Le cash disponible couvre-t-il la dette ? Calculée automatiquement : trésorerie ÷ dette totale. Au-dessus de 100 %, la trésorerie suffirait à tout rembourser.",
   scoreSolvabilite: "Une note de 0 à 100 de la capacité de l'entreprise à faire face à ses engagements (score de solvabilité), que vous relevez sur un site financier comme TradingView, Alpha Spread ou celui de votre courtier. Plus la note est haute, plus l'entreprise est solide : moins de 25 très fragile, 25 à 50 fragile, 50 à 75 solide, plus de 75 très solide.",
-  probaFaillite: "La probabilité estimée que l'entreprise fasse faillite, en %, relevée sur un site financier. Plus elle est basse, mieux c'est : moins de 1 % très faible, 1 à 5 % faible, 5 à 20 % préoccupante, plus de 20 % élevée. C'est une estimation statistique, jamais une certitude.",
   conversionFcf: "La part du bénéfice net qui se transforme réellement en cash disponible.",
   nbActions: "Le nombre d'actions du flottant (Free Float) et celui des actionnaires stables (Closely Held). La part disponible se calcule toute seule : Free Float ÷ (Free Float + Closely Held).",
   revenuSource: "La répartition du chiffre d'affaires par ligne de produit ou service.",
   revenuPays: "La répartition du chiffre d'affaires par zone géographique.",
-  marcheEnCroissance: "La dynamique et le potentiel de croissance du marché de l'entreprise.",
   partMarche: "La proportion du marché total captée par l'entreprise face à ses concurrents.",
   concurrents: "Les noms des entreprises qui comptent autour de celle-ci, concurrents directs ou non, séparés par des virgules.",
-  detenuInities: "La part du capital détenue par les dirigeants et les initiés, en %. Plus elle est élevée, plus les dirigeants ont leur propre argent en jeu. Sur Yahoo Finance : onglet Statistiques, ligne « % Held by Insiders ».",
-  detenuInstitutions: "La part du capital détenue par des investisseurs institutionnels (fonds, assurances, banques...), en %. Beaucoup d'institutions : un titre suivi et liquide, mais aussi plus nerveux si elles vendent en même temps. Sur Yahoo Finance : onglet Statistiques, ligne « % Held by Institutions ».",
   peHistorique: "Le PE moyen de l'entreprise sur ses 5 dernières années (un seul chiffre). À calculer à partir des 5 PE annuels de stockanalysis.com : page de l'action, Financials, Ratios, ligne « PE Ratio ».",
   peRelatifHisto: "Le PE actuel comparé à son propre PE moyen sur 5 ans : en dessous de 1, l'entreprise est moins chère qu'à son habitude ; au-dessus, plus chère. Calculé automatiquement.",
   priceSales: "La capitalisation boursière divisée par le chiffre d'affaires : combien vous payez pour 1 € (ou 1 $) de ventes. Utile quand l'entreprise n'a pas (encore) de bénéfice. Calculé automatiquement, sans couleur : la norme dépend beaucoup du secteur.",
@@ -5350,13 +5342,8 @@ const SECTIONS = [
       {key:'detteActif', label:'Dette nette / FCF', type:'computed-dette-actif', span:6},
       {key:'detteTotalActif', label:'Dette totale / Total actif', type:'computed-dette-total-actif', span:6},
       {key:'tresorerieDette', label:'Trésorerie / Dette totale', type:'computed-tresorerie-dette', span:6},
-      {key:'scoreSolvabilite', label:'Score de solvabilité', type:'text', suffix:'/100', span:6, group:'Solvabilité et risque de faillite'},
-      {key:'probaFaillite', label:'Probabilité de faillite', type:'text', percent:true, span:6},
+      {key:'scoreSolvabilite', label:'Score de solvabilité', type:'text', suffix:'/100', span:12, group:'Solvabilité'},
       {key:'nbActions', label:"Nb d'actions", type:'sharesTrio', group:'Actionnariat et répartition du chiffre d\'affaires'},
-      // Deux pourcentages d'actionnariat saisis dans le bloc « Nb d'actions » (à droite de l'anneau) : type 'owner-inline' = rien à dessiner à cet endroit de la grille,
-      // le rendu est fait par le bloc sharesTrio ; ils restent de vrais champs pour le remplissage, le dictionnaire et la sauvegarde.
-      {key:'detenuInities', label:'Détenu par les dirigeants et initiés', type:'owner-inline', percent:true, compact:true},
-      {key:'detenuInstitutions', label:'Détenu par les institutions', type:'owner-inline', percent:true, compact:true},
       {key:'revenuSource', label:'Revenu par source', type:'pieChart'},
       {key:'revenuPays', label:'Revenu par pays', type:'pieChart'},
       {key:'profitBrut', label:'Profit brut (bénéfice brut)', type:'text', money:true, optionalFill:true, span:3, group:"Compte de résultat (facultatif, pour le schéma ci-dessous)"},
@@ -5372,8 +5359,7 @@ const SECTIONS = [
     title:'Croissance future',
     num:3,
     fields:[
-      {key:'marcheEnCroissance', label:'Croissance du marché', type:'textarea', span:6, group:'Marché et positionnement'},
-      {key:'partMarche', label:'Part de marché', type:'textarea', span:6},
+      {key:'partMarche', label:'Part de marché', type:'textarea', span:12, group:'Marché et positionnement'},
       {key:'concurrents', label:'Paysage concurrentiel', type:'textarea', span:6},
       {key:'diversificationSecteur', label:'Diversification de secteur', type:'textarea', span:6},
       {key:'croissanceAttendueCA', label:'Croissance attendue du CA (3 ans)', type:'growthDuo', years:3, span:6, group:'Perspectives chiffrées'},
@@ -5466,7 +5452,7 @@ function escapeToHtml(text){
 // pour que tous les textes aient exactement le même formatage, quelle que soit leur origine.
 const RICH_FIELDS = {
   identite: ['activitePrincipale','autresActivites','moatDescription'],
-  croissance: ['marcheEnCroissance','partMarche','concurrents','innovationTech','diversificationSecteur','catalyseurs','risque'],
+  croissance: ['partMarche','concurrents','innovationTech','diversificationSecteur','catalyseurs','risque'],
   valorisation: ['conclusionValorisation'],
   personnelle: ['pointsForts','pointsFaibles','these'],
 };
@@ -6499,14 +6485,6 @@ function migrateCompany(c){
     delete idn.moat;
   }
   if(idn.moatNote === undefined) idn.moatNote = '';
-  // « Détenu par les dirigeants et initiés » / « par les institutions » : saisis d'abord dans Identité (build 292-293), déplacés dans la section Financier,
-  // bloc « Nb d'actions » (2026-10-17). La valeur déjà saisie suit, sans écraser une valeur déjà présente dans la nouvelle place.
-  ['detenuInities', 'detenuInstitutions'].forEach(k => {
-    if(idn[k] === undefined) return;
-    const fin = c.fields.financier || (c.fields.financier = {});
-    if(!String(fin[k] || '').trim() && String(idn[k] || '').trim()) fin[k] = String(idn[k]);
-    delete idn[k];
-  });
   if(typeof idn.pays === 'string'){
     idn.paysSiege = { pays: idn.pays, siegeSocial: (idn.paysSiege && idn.paysSiege.siegeSocial) || '' };
     delete idn.pays;
@@ -7676,7 +7654,6 @@ const SCALE_CONFIG = {
   detteTotalActif:{ thresholds:[20,35,50], inverse:true },
   tresorerieDette:{ thresholds:[100,50,25], inverse:false },
   scoreSolvabilite:{ thresholds:[75,50,25], inverse:false },
-  probaFaillite:  { thresholds:[1,5,20], inverse:true, inclusive:true },
   // Taille de l'entreprise en Md de capitalisation : méga-cap ≥ 200 Md, grande cap 10 à 200 Md, moyenne cap 2 à 10 Md, petite cap < 2 Md.
   tailleCapi:     { thresholds:[200,10,2], inverse:false },
   // Croissance du dividende, en taux ANNUEL déduit du total sur 5 ans saisi (voir computeDividendGrowthCagr) : seuils plus bas que croissanceBenef,
@@ -7695,7 +7672,7 @@ const SCALE_CONFIG = {
 };
 const BADGE_UNITS = {
   croissanceCA:'%', croissanceBenef:'%', margeBrute:'%', margeNette:'%', roe:'%', roic:'%', roa:'%', margeFcf:'%',
-  detteActif:'', detteTotalActif:'%', tresorerieDette:'%', scoreSolvabilite:'/100', probaFaillite:'%', croissanceEstimeeEps:'%', conversionFcf:'%', positionShort:'%', capexRatio:'%', tailleCapi:' ' + MD_UNIT,
+  detteActif:'', detteTotalActif:'%', tresorerieDette:'%', scoreSolvabilite:'/100', croissanceEstimeeEps:'%', conversionFcf:'%', positionShort:'%', capexRatio:'%', tailleCapi:' ' + MD_UNIT,
   peg:'', rendementFcf:'%', croissanceAttendueCA:'%', croissanceAttendueBenef:'%', peRelatifSecteur:'', peRelatifHisto:'', moatNote:'/10', croissanceDividende:'&nbsp;%/an',
 };
 const TOOLTIP_TIER_COLORS = { tresbon:'#22c55e', bon:'#c2f5d0', moyen:'#fde047', mauvais:'#f87171' };
@@ -7819,16 +7796,7 @@ function sharesDonutHtml(c){
   const legend = items.map(it => `<div class="dn-row"><span class="pie-swatch" style="background:${it.color}"></span><span class="dn-lbl">${it.label}</span><span class="dn-val">${compactShares(it.v)} (${fmtNum(it.p, 2)}&nbsp;%)</span></div>`).join('');
   return `<div class="dn-wrap sh-donut"><svg viewBox="0 0 180 180" class="donut-svg" role="img" aria-label="Répartition des actions">${paths}<circle cx="90" cy="90" r="64" fill="var(--card)"/><text x="90" y="90" text-anchor="middle" dominant-baseline="central" class="sh-center">${compactShares(total)}</text></svg><div class="dn-legend">${legend}</div></div>`;
 }
-// Les deux pourcentages d'actionnariat, à droite de l'anneau, présentés comme des champs NORMAUX de la fiche (libellé en gras avec son « i », case dessous) et séparés de l'anneau par un filet
-// (hors de #sharesViz, qui est redessiné à chaque frappe : les cases perdraient le focus)
-function sharesOwnersHtml(c, sectionKey){
-  const mk = (key, label) => {
-    const field = SECTIONS.find(s => s.key === sectionKey).fields.find(f => f.key === key);
-    const v = (c.fields[sectionKey] || {})[key] || '';
-    return `<div class="field-row sh-own"><div class="field-label" data-tooltip="${fieldDescTooltip(key)}">${label}</div><div class="field-value"><span class="sh-own-in">${fieldInput(sectionKey, field, v)}<span class="value-suffix">%</span></span></div></div>`;
-  };
-  return `<div class="sh-owners">${mk('detenuInities', 'Part détenue par les dirigeants et initiés')}${mk('detenuInstitutions', 'Part détenue par les institutions')}</div>`;
-}function disponibleLabel(p){
+function disponibleLabel(p){
   if(p < 50) return 'Capital très concentré';
   if(p <= 80) return 'Flottant modéré';
   return 'Flottant large, titre liquide';
@@ -8163,7 +8131,6 @@ function refreshAllBadges(){
     { section:'financier', key:'detteTotalActif', val: computeDetteTotalActif(c) },
     { section:'financier', key:'tresorerieDette', val: computeTresorerieDette(c) },
     { section:'financier', key:'scoreSolvabilite', val: num(c.fields.financier.scoreSolvabilite) },
-    { section:'financier', key:'probaFaillite', val: num(c.fields.financier.probaFaillite) },
     { section:'identite', key:'tailleCapi', val: computeTailleCapiMd(c) },
     { section:'valorisation', key:'croissanceEstimeeEps', val: num(c.fields.valorisation.croissanceEstimeeEps && c.fields.valorisation.croissanceEstimeeEps.cagr) },
     { section:'financier', key:'conversionFcf', val: computeConversionFcf(c) },
@@ -9551,7 +9518,7 @@ function buildValuationSummaryBlock(c){
 const SCORE_ANCHORS = { top:90, good:70, mid:45 };
 const SCORE_FULL_SHARE = 0.5;   // part de l'écart « très bon − bon » qui sépare 90 de 100
 // Indicateurs dont le meilleur chiffre possible EST le seuil « très bon » : on ne peut pas faire mieux que 1 % de probabilité de faillite (0 n'existe pas).
-const SCORE_TOP_AT_VERY_GOOD = new Set(['probaFaillite']);
+const SCORE_TOP_AT_VERY_GOOD = new Set();   // aucun aujourd'hui (la probabilité de faillite a été retirée, build 439)
 // Indicateurs qui ne peuvent pas descendre sous 0 (une capitalisation de 1 K, c'est presque 0) : sous le seuil « moyen », la note descend jusqu'à 0 EN 0,
 // et non à un écart (seuil bon − seuil moyen) plus bas, ce qui laissait 34/100 à une capitalisation de 1 K (2026-10-06, bug signalé par l'auteur).
 const SCORE_FLOOR_AT_ZERO = new Set(['tailleCapi']);
@@ -9591,14 +9558,14 @@ function continuousScore(val, thresholds, inverse, topAtVeryGood, floorAtZero, t
 //   Rentabilité (20 %)  ROIC + ROE + CAGR du bénéfice net
 //   Croissance (20 %)   CAGR du CA + croissance attendue du CA sur 3 ans + croissance attendue du bénéfice net sur 3 ans + croissance estimée du BPA (EPS) sur 3 ans + croissance du dividende (annualisée, si l'entreprise en verse)
 // (Depuis le 2026-09-26, chaque axe compte au moins 3 indicateurs, demande de l'auteur.)
-//   Solidité (20 %)     dette nette / FCF + conversion du FCF + dette totale / total actif + trésorerie / dette totale + score de solvabilité + probabilité de faillite
+//   Solidité (20 %)     dette nette / FCF + conversion du FCF + dette totale / total actif + trésorerie / dette totale + score de solvabilité
 //   Valorisation (20 %) PEG + marge de sécurité (écart avec la valeur intrinsèque) + PE relatif au secteur + PE relatif à son historique sur 5 ans + rendement du FCF + potentiel jusqu'à l'objectif Wall Street moyen + consensus des analystes (jauge, de 1 à 5, note linéaire : Hold = 50)
 // La note globale est la moyenne pondérée des axes renseignés (poids réajustés). Elle est "provisoire" tant que moins de 3 axes sur 5 sont renseignés.
 const SCORE_AXES = [
   { id:'qualite', label:'Qualité', weight:0.20, parts:['moatNote', 'margeBrute', 'margeNette', 'capexRatio', 'buffett'] },
   { id:'rentabilite', label:'Rentabilité', weight:0.20, parts:['roic', 'roe', 'roa', 'margeFcf', 'croissanceBenef'] },
   { id:'croissance', label:'Croissance', weight:0.20, parts:['croissanceCA', 'croissanceAttendueCA', 'croissanceAttendueBenef', 'croissanceEstimeeEps', 'croissanceDividende'] },
-  { id:'solidite', label:'Solidité', weight:0.20, parts:['detteActif', 'conversionFcf', 'detteTotalActif', 'tresorerieDette', 'scoreSolvabilite', 'probaFaillite', 'tailleCapi'] },
+  { id:'solidite', label:'Solidité', weight:0.20, parts:['detteActif', 'conversionFcf', 'detteTotalActif', 'tresorerieDette', 'scoreSolvabilite', 'tailleCapi'] },
   { id:'valorisation', label:'Valorisation', weight:0.20, parts:['peg', 'margeSecurite', 'peRelatifSecteur', 'peRelatifHisto', 'rendementFcf', 'potentielWs', 'consensus'] },
 ];
 const SCORE_MIN_AXES = 3;
@@ -9610,8 +9577,8 @@ const MARGE_SECURITE_SCALE = { thresholds:[30, 15, 0], inverse:false };
 const POTENTIEL_WS_SCALE = { thresholds:[30, 10, 0], inverse:false };
 // Checklist Buffett : notation LINÉAIRE (demande de l'auteur le 2026-09-26) : chaque critère validé vaut 10 points sur 10 critères, donc 7/10 = 70 points.
 // (Les couleurs de la checklist ailleurs dans l'app gardent leurs propres seuils 80 / 60 / 40.)
-const SCORE_PART_LABELS = { moatNote:'MOAT', consensus:'Consensus des analystes', buffett:'Checklist Buffett', margeBrute:'Marge brute', croissanceDividende:'Croissance du dividende (annualisée)', croissanceEstimeeEps:'Croissance estimée du BPA (3 ans)', margeNette:'Marge nette', roic:'ROIC', roe:'ROE', roa:'ROA', margeFcf:'Marge FCF (FCF / CA)', croissanceBenef:'CAGR du bénéfice net', croissanceCA:'CAGR du CA', croissanceAttendueCA:'Croissance attendue du CA (3 ans)', croissanceAttendueBenef:'Croissance attendue du bénéfice net (3 ans)', detteActif:'Dette nette / FCF', detteTotalActif:'Dette totale / Total actif', tresorerieDette:'Trésorerie / Dette totale', scoreSolvabilite:'Score de solvabilité', probaFaillite:'Probabilité de faillite', tailleCapi:'Taille (capitalisation boursière)', conversionFcf:'Conversion du FCF', peg:'PEG', margeSecurite:'Marge de sécurité', peRelatifSecteur:'PE / Secteur', peRelatifHisto:'PE / historique 5 ans', capexRatio:'Capex / CA (légèreté en capital)', rendementFcf:'Rendement du FCF', potentielWs:'Potentiel Wall Street (objectif moyen)' };
-const SCORE_PART_UNITS = { moatNote:'/10', consensus:'/5', buffett:' %', margeBrute:' %', croissanceDividende:' %/an', croissanceEstimeeEps:' %', margeNette:' %', roic:' %', roe:' %', roa:' %', margeFcf:' %', croissanceBenef:' %', croissanceCA:' %', croissanceAttendueCA:' %', croissanceAttendueBenef:' %', detteActif:'', detteTotalActif:' %', tresorerieDette:' %', scoreSolvabilite:'/100', probaFaillite:' %', tailleCapi:' ' + MD_UNIT, conversionFcf:' %', peg:'', margeSecurite:' %', peRelatifSecteur:'', peRelatifHisto:'', capexRatio:' %', rendementFcf:' %', potentielWs:' %' };
+const SCORE_PART_LABELS = { moatNote:'MOAT', consensus:'Consensus des analystes', buffett:'Checklist Buffett', margeBrute:'Marge brute', croissanceDividende:'Croissance du dividende (annualisée)', croissanceEstimeeEps:'Croissance estimée du BPA (3 ans)', margeNette:'Marge nette', roic:'ROIC', roe:'ROE', roa:'ROA', margeFcf:'Marge FCF (FCF / CA)', croissanceBenef:'CAGR du bénéfice net', croissanceCA:'CAGR du CA', croissanceAttendueCA:'Croissance attendue du CA (3 ans)', croissanceAttendueBenef:'Croissance attendue du bénéfice net (3 ans)', detteActif:'Dette nette / FCF', detteTotalActif:'Dette totale / Total actif', tresorerieDette:'Trésorerie / Dette totale', scoreSolvabilite:'Score de solvabilité', tailleCapi:'Taille (capitalisation boursière)', conversionFcf:'Conversion du FCF', peg:'PEG', margeSecurite:'Marge de sécurité', peRelatifSecteur:'PE / Secteur', peRelatifHisto:'PE / historique 5 ans', capexRatio:'Capex / CA (légèreté en capital)', rendementFcf:'Rendement du FCF', potentielWs:'Potentiel Wall Street (objectif moyen)' };
+const SCORE_PART_UNITS = { moatNote:'/10', consensus:'/5', buffett:' %', margeBrute:' %', croissanceDividende:' %/an', croissanceEstimeeEps:' %', margeNette:' %', roic:' %', roe:' %', roa:' %', margeFcf:' %', croissanceBenef:' %', croissanceCA:' %', croissanceAttendueCA:' %', croissanceAttendueBenef:' %', detteActif:'', detteTotalActif:' %', tresorerieDette:' %', scoreSolvabilite:'/100', tailleCapi:' ' + MD_UNIT, conversionFcf:' %', peg:'', margeSecurite:' %', peRelatifSecteur:'', peRelatifHisto:'', capexRatio:' %', rendementFcf:' %', potentielWs:' %' };
 // Barème de couleurs de la NOTE GLOBALE (demande de l'auteur le 2026-09-26) : 5 paliers de 20 points, rouge (0 à 20), orange (20 à 40), jaune (40 à 60),
 // vert clair (60 à 80), vert foncé (80 à 100). Distinct du barème à 4 paliers des indicateurs (TIER_COLORS), qui reste inchangé.
 // scoreColor5(note, true) donne les teintes vives pour les cartes à fond marine.
@@ -9649,7 +9616,6 @@ function scorePartValue(c, key){
   if(key === 'detteTotalActif') return computeDetteTotalActif(c);
   if(key === 'tresorerieDette') return computeTresorerieDette(c);
   if(key === 'scoreSolvabilite') return num(c.fields.financier.scoreSolvabilite);
-  if(key === 'probaFaillite') return num(c.fields.financier.probaFaillite);
   if(key === 'tailleCapi') return computeTailleCapiMd(c);
   if(key === 'conversionFcf') return computeConversionFcf(c);
   if(key === 'peg') return computePeg(c);
@@ -14314,8 +14280,6 @@ function compareTableHtml(list, opts){
   body += row('Pays', cs.map(c => { const p = (c.fields.identite.paysSiege || {}).pays; return p ? `${flagIcon(p)} ${escapeHtml(p)}` : '—'; }), -1);
   body += row('Cotation', cs.map(c => { const t = c.fields.identite.ticker, x = c.fields.identite.cotation; return (t || x) ? `${escapeHtml(t || '')} <span class="jr-meta">${escapeHtml(x || '')}</span>` : '—'; }), -1);
   body += row('Market Cap', cs.map(c => money(c, c.fields.identite.marketCap || c.fields.financier.marketCap)), -1);
-  body += row('Détenu par les dirigeants et initiés', cs.map(c => { const v = String((c.fields.financier || {}).detenuInities || '').trim(); return v ? escapeHtml(v) + ' %' : '—'; }), -1);
-  body += row('Détenu par les institutions', cs.map(c => { const v = String((c.fields.financier || {}).detenuInstitutions || '').trim(); return v ? escapeHtml(v) + ' %' : '—'; }), -1);
   body += section('Chiffres clés', SEC_COL.chiffres);
   body += row("Chiffre d'affaires", cs.map(c => money(c, c.fields.financier.chiffreAffaires)), -1);
   body += row('Bénéfice net', cs.map(c => money(c, c.fields.financier.beneficeNet)), -1);
@@ -14373,7 +14337,6 @@ function compareTableHtml(list, opts){
     // Texte de la fiche, pour une analyse reçue : on lit ce que l'auteur a écrit (les cases vides s'affichent « — »)
     body += textRow('Activité principale', c => c.fields.identite.activitePrincipale);
     body += textRow('Avantage concurrentiel (MOAT)', c => c.fields.identite.moatDescription);
-    body += textRow('Croissance du marché', c => c.fields.croissance.marcheEnCroissance);
     body += textRow('Part de marché', c => c.fields.croissance.partMarche);
     body += textRow('Innovation tech', c => c.fields.croissance.innovationTech);
     body += textRow('Catalyseurs potentiels', c => c.fields.croissance.catalyseurs);
@@ -14592,7 +14555,7 @@ const SCORE_AXIS_INFO = {
   qualite:      { c:'#2a5bea', q:`L'entreprise est-elle solide et protégée ?`, d:`Son avantage concurrentiel (MOAT), ses marges, la légèreté de ses investissements et les dix critères de Buffett.` },
   rentabilite:  { c:'#4338ca', q:`Gagne-t-elle beaucoup avec ce qu'elle investit ?`, d:`Le rendement du capital investi, des capitaux propres et des actifs, la part du chiffre d'affaires qui devient du cash et la progression du bénéfice.` },
   croissance:   { c:'#0891b2', q:`À quel rythme grandit-elle ?`, d:`La croissance passée du chiffre d'affaires, puis celle attendue pour les trois prochaines années (chiffre d'affaires, bénéfice, bénéfice par action et dividende).` },
-  solidite:     { c:'#7c3aed', q:`Peut-elle encaisser un coup dur ?`, d:`Son niveau de dette, sa trésorerie, son risque de faillite et sa taille.` },
+  solidite:     { c:'#7c3aed', q:`Peut-elle encaisser un coup dur ?`, d:`Son niveau de dette, sa trésorerie, sa solvabilité et sa taille.` },
   valorisation: { c:'#b8891f', q:`Le prix est-il raisonnable ?`, d:`Le PE et le PEG, la marge de sécurité, le cash dégagé par rapport au prix et l'avis des analystes.` },
 };
 const SCORE_EXAMPLE = { qualite:82, rentabilite:74, croissance:61, solidite:70, valorisation:45 };   // Alpha Tech, entreprise imaginaire
@@ -14617,7 +14580,7 @@ function learnScoreHtml(){
     </aside></div>
     <div class="lr-scale"><div class="lr-scale-t">Comment lire la note</div><div class="lr-scale-row">${scale}</div>
       <p>La couleur suit cinq paliers de 20 points. Un axe n'est noté que si au moins deux de ses indicateurs sont renseignés, et la note globale reste <strong>provisoire</strong> tant que moins de 3 axes sur 5 sont notés : une note fondée sur un seul chiffre ne dit presque rien. Le radar montre en un coup d'œil où l'entreprise est forte ou faible ; au survol d'un axe, vous voyez le détail de ses indicateurs. Le score est un repère pour comparer vos analyses entre elles, pas une recommandation.</p>
-      <p>Pour chaque indicateur, atteindre le palier « très bon » de son barème vaut 90 sur 100, le palier « bon » 70 et le palier « moyen » 45. La note maximale de 100 se mérite : pour la rentabilité, les marges et la croissance, elle demande un niveau vraiment exceptionnel, bien au-delà du palier « très bon » (par exemple un ROIC de 40 %, une marge nette de 40 % ou une croissance du bénéfice de 50 % par an), afin que deux très bonnes entreprises ne soient pas confondues. Pour les autres indicateurs, 100 s'atteint un peu au-delà du palier « très bon » (la probabilité de faillite, elle, vaut 100 dès 1 %, puisque 0 % n'existe pas). Pour les indicateurs de valorisation (PEG, PE par rapport au secteur, marge de sécurité, objectif des analystes), la note baisse plus progressivement : être cher ne vaut pas être en difficulté financière.</p>
+      <p>Pour chaque indicateur, atteindre le palier « très bon » de son barème vaut 90 sur 100, le palier « bon » 70 et le palier « moyen » 45. La note maximale de 100 se mérite : pour la rentabilité, les marges et la croissance, elle demande un niveau vraiment exceptionnel, bien au-delà du palier « très bon » (par exemple un ROIC de 40 %, une marge nette de 40 % ou une croissance du bénéfice de 50 % par an), afin que deux très bonnes entreprises ne soient pas confondues. Pour les autres indicateurs, 100 s'atteint un peu au-delà du palier « très bon ». Pour les indicateurs de valorisation (PEG, PE par rapport au secteur, marge de sécurité, objectif des analystes), la note baisse plus progressivement : être cher ne vaut pas être en difficulté financière.</p>
       <p>Un axe dont tous les indicateurs ne sont pas renseignés pèse un peu moins dans la note globale (jusqu'à 40 % de moins), pour qu'une fiche incomplète ne fasse pas varier la note autant qu'une fiche complète. Avec une fiche complète, les cinq axes pèsent exactement 20 % chacun.</p></div>`;
 }
 
@@ -14631,7 +14594,7 @@ const LEARN_RULE_TEXT = {
   endettement: `Peut-elle rembourser sa dette sans effort ? Se coche tout seul quand le ratio dette nette / FCF est bon ou très bon.`,
   margeSecurite: `Le prix est-il nettement sous la valeur estimée ? Se coche tout seul dès que le cours est sous la valeur intrinsèque, et reste décoché s'il est au-dessus. À vous de juger si l'écart est assez grand pour être une vraie marge.`,
   pegRaisonnable: `Paie-t-on un prix raisonnable pour la croissance ? Se coche tout seul quand le PEG est bon ou très bon.`,
-  durable: `L'entreprise peut-elle encaisser une crise ? Se coche tout seul quand sa note de solidité (dette, trésorerie, risque de faillite, taille) atteint au moins 60 sur 100. Plus large que « Endettement maîtrisé », qui ne regarde que la dette face au cash.`,
+  durable: `L'entreprise peut-elle encaisser une crise ? Se coche tout seul quand sa note de solidité (dette, trésorerie, solvabilité, taille) atteint au moins 60 sur 100. Plus large que « Endettement maîtrisé », qui ne regarde que la dette face au cash.`,
 };
 
 const LEARN_CHAPTERS = [
@@ -14967,8 +14930,6 @@ const LEARN_INDICATORS = {
   activitePrincipale: { how:`Comment l'entreprise gagne de l'argent : quels produits ou services, pour quels clients.`, ex:`« Vend des smartphones et des services en ligne à des particuliers dans le monde entier. »`, warn:`Si vous ne parvenez pas à l'expliquer simplement, l'entreprise est peut-être hors de votre cercle de compétence.` },
   moatDescription: { how:`Ce qui protège l'entreprise de la concurrence. La note sur 10 mesure la solidité de cet avantage.`, ex:`Marque de luxe mondiale, prix élevés acceptés par les clients : note de 8/10.` },
   clients: { how:`Qui achète : particuliers, entreprises, États. Une clientèle très concentrée sur un seul gros client est un risque.` },
-  detenuInities: { how:`La part du capital que possèdent les dirigeants et les initiés (administrateurs, fondateurs, grands actionnaires proches de la direction). Un dirigeant qui possède une part importante de l'entreprise a son propre argent en jeu : ses intérêts sont proches des vôtres.`, ex:`Un fondateur qui détient 15 % du capital gagne ou perd beaucoup avec l'action, comme vous.`, warn:`À relever sur Yahoo Finance : onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), ligne « % Held by Insiders ». Un chiffre très élevé (plus de 50 %) peut au contraire donner à quelques personnes le contrôle total de l'entreprise. « Closely Held » (section Financier) est plus large : il compte aussi les autres actionnaires stables (grands actionnaires, États, autres entreprises, plans d'actionnariat salarié) et pas seulement les dirigeants ; il est donc en général supérieur ou égal à ce chiffre.` },
-  detenuInstitutions: { how:`La part du capital détenue par des investisseurs institutionnels : fonds d'investissement, fonds de pension, assureurs, banques. Une forte présence d'institutions signifie que des professionnels ont étudié l'entreprise et que l'action est facile à acheter ou à vendre.`, ex:`40 % détenus par des institutions : les gérants professionnels possèdent près de la moitié du capital.`, warn:`À relever sur Yahoo Finance : onglet « Statistiques » (Statistics), rubrique « Informations sur les actions » (Share Statistics), ligne « % Held by Institutions ». Information neutre, sans bon ni mauvais : une forte part institutionnelle rassure sur la qualité de l'entreprise mais peut accentuer les mouvements du cours quand ces investisseurs vendent ensemble. Le chiffre peut dépasser 100 % chez certains sites (comptages qui se recoupent).` },
   politiqueDividende: { how:`Deux cas : l'entreprise ne verse pas de dividende (elle réinvestit ses bénéfices ou rachète ses actions), ou elle en verse. Dans ce cas, renseignez le dividende annuel par action (le rendement et le taux de distribution se calculent tout seuls, à partir du prix actuel et de l'EPS actuel), la fréquence et la croissance du dividende sur 5 ans.`, ex:`Dividende de 2 $ pour un cours de 100 $ : rendement de 2 %. Bénéfice par action de 5 $ et dividende de 2 $ : taux de distribution de 40 %.`, warn:`Un rendement très élevé peut être un piège (cours en chute) et un taux de distribution proche de 100 % ou plus est difficile à tenir. Ne pas verser de dividende n'est pas un défaut : de nombreuses excellentes entreprises réinvestissent leurs bénéfices.` },
   chiffreAffaires: { how:`Le total des ventes sur 12 mois, avant toute charge. Regardez surtout son évolution sur plusieurs années.`, ex:`391Md signifie 391 milliards.`, warn:`Saisissez de préférence le chiffre TTM (12 derniers mois), avec la même période que le bénéfice net, le FCF et le Capex : plusieurs indicateurs croisent ces chiffres entre eux. Voir « TTM ou annuel ? » dans le chapitre Remplir chaque section.` },
   beneficeNet: { how:`Ce qui reste une fois toutes les charges, intérêts et impôts payés : le vrai profit des actionnaires.`, warn:`Saisissez de préférence le chiffre TTM (12 derniers mois), sur la même période que le chiffre d'affaires et le FCF.` },
@@ -14996,11 +14957,9 @@ const LEARN_INDICATORS = {
   detteTotalActif: { how:`La part de l'actif financée par de la dette. Moins l'entreprise dépend de la dette, plus elle résiste aux mauvaises années.`, ex:`Dette totale de 30 pour un total actif de 100 : 30 %, un niveau raisonnable.`, warn:`Certains secteurs (immobilier, banques, services publics) sont naturellement plus endettés : comparez avec des entreprises du même secteur.` },
   tresorerieDette: { how:`Le rapport entre le cash disponible et la dette totale : peut-on la rembourser avec ce que l'on a en caisse ?`, ex:`Trésorerie de 40 pour une dette totale de 50 : 80 %.`, warn:`Sans aucune dette, l'indicateur n'est pas calculable (et ce n'est pas un problème).` },
   scoreSolvabilite: { how:`Une note sur 100 qui résume la capacité d'une entreprise à honorer ses dettes et ses engagements. On la trouve sur les sites financiers (TradingView, Alpha Spread, courtiers).`, ex:`Une note de 82/100 : entreprise très solide. Sous 25, elle est très fragile.`, warn:`Chaque site calcule sa note à sa façon : gardez le même site d'une analyse à l'autre pour pouvoir comparer.` },
-  probaFaillite: { how:`La probabilité, estimée par un modèle statistique, que l'entreprise fasse faillite dans les prochaines années. Elle est basse pour une entreprise saine.`, ex:`Une probabilité de 0,4 % : très faible. Au-dessus de 20 %, le risque est élevé.`, warn:`C'est un ordre de grandeur donné par un modèle, jamais une prévision. Les banques et assurances se jugent avec d'autres critères.` },
   nbActions: { how:`Free Float : nombre d'actions librement échangeables. Closely Held : actions détenues durablement par des initiés ou de gros actionnaires. Disponible : part du flottant, calculée automatiquement.`, ex:`Free Float 9 Md et Closely Held 900 M : disponible = 9 ÷ (9 + 0,9) = 90,9 %.`, warn:`Le repère « flottant » est indicatif : un capital concentré peut aussi signaler des dirigeants très engagés.` },
   revenuSource: { how:`Le poids de chaque activité ou produit dans le chiffre d'affaires, affiché en camembert.`, warn:`Une forte dépendance à un seul produit est un risque.` },
   revenuPays: { how:`Le poids de chaque pays dans le chiffre d'affaires, affiché en camembert.`, warn:`Une forte dépendance à un seul pays est un risque.` },
-  marcheEnCroissance: { how:`Le marché de l'entreprise grandit-il, stagne-t-il ou se contracte-t-il ? Une entreprise qui grandit dans un marché en croissance a le vent dans le dos.` },
   partMarche: { how:`La place de l'entreprise face à ses concurrents : leader, challenger ou petit acteur.` },
   concurrents: { how:`Les noms des entreprises qui évoluent dans le même paysage, qu'elles soient des concurrents directs ou non (substituts, géants d'un métier voisin, nouveaux entrants). Écrivez seulement les noms, séparés par des virgules.`, ex:`Pour Microsoft : Apple, Alphabet, Amazon, Meta, Cisco, Oracle, IBM.`, warn:`Ce ne sont pas toujours des concurrents directs : listez surtout ceux qui peuvent réellement lui prendre des clients ou des marges. Pour les comparer chiffre à chiffre, utilisez le Comparateur avec des entreprises du même métier.` },
   innovationTech: { how:`Les innovations qui renforcent l'entreprise, ou qui pourraient la menacer.` },
@@ -15702,7 +15661,7 @@ function lectureShown(c, section, f, row){
   if(f.type.indexOf('computed') === 0){ const x = row.querySelector('.computed'); return !!x && x.textContent.trim() !== '—' && x.textContent.trim() !== ''; }
   if(f.type === 'checklist') return computeBuffettScore(c).checked > 0;
   if(f.type === 'nextReport') return !!reportInfo(c);
-  if(f.type === 'sharesTrio') return isFieldFilled(c, section, f) || str(c.fields.financier.detenuInities) || str(c.fields.financier.detenuInstitutions);
+  if(f.type === 'sharesTrio') return isFieldFilled(c, section, f);
   if(f.type === 'dividend') return !!(v && v.mode);
   return !!isFieldFilled(c, section, f);
 }
@@ -15712,8 +15671,8 @@ function lectureShown(c, section, f, row){
 // ajouter ' half' = une demi-largeur (les groupes voisins se placent côte à côte, un groupe resté seul prend toute la ligne).
 const LV_LAYOUT = {
   identite:[['En bref','size',['marketCap','nbEmployes','dateCreation','prochainRapport'],'hero'], ['Carte d\'identité','id',['secteur','paysSiege','cotation','ceo','dateIPO'],'facts half'], ['Dividende','coin',['politiqueDividende'],'facts half'], ['Activité','work',['activitePrincipale','autresActivites','clients'],'story'], ['Avantage concurrentiel (MOAT)','shield',['moatDescription']]],
-  financier:[['Résultats et croissance','bars',['chiffreAffaires','beneficeNet','croissanceCA','croissanceBenef'],'hero'], ['Rentabilité','target',['margeBrute','margeNette','margeFcf','roe','roic','roa'],'bars half'], ['Solidité','shield',['conversionFcf','detteActif','detteTotalActif','tresorerieDette','scoreSolvabilite','probaFaillite'],'bars half'], ['Cash et investissements','coin',['fcf','capex','capexRatio'],'facts half'], ['Bilan','size',['totalActif','tresorerie','detteTotal','detteNette'],'facts half'], ['Compte de résultat','flow',['profitBrut','operatingIncome','impotsResultat','chargesVentes'],'hero'], ['Du chiffre d\'affaires au bénéfice','flow',['sankeyVisuel']], ['Origine du chiffre d\'affaires','pie',['revenuSource','revenuPays']], ['Actionnariat','people',['nbActions']], ['Évolution dans le temps','trend',['reportHistory']]],
-  croissance:[['Perspectives chiffrées','trend',['croissanceAttendueCA','croissanceAttendueBenef'],'hero'], ['Marché et concurrence','work',['marcheEnCroissance','partMarche','concurrents','diversificationSecteur','innovationTech'],'story'], ['Catalyseurs et risques','flow',['catalyseurs','risque']]],
+  financier:[['Résultats et croissance','bars',['chiffreAffaires','beneficeNet','croissanceCA','croissanceBenef'],'hero'], ['Rentabilité','target',['margeBrute','margeNette','margeFcf','roe','roic','roa'],'bars half'], ['Solidité','shield',['conversionFcf','detteActif','detteTotalActif','tresorerieDette','scoreSolvabilite'],'bars half'], ['Cash et investissements','coin',['fcf','capex','capexRatio'],'facts half'], ['Bilan','size',['totalActif','tresorerie','detteTotal','detteNette'],'facts half'], ['Compte de résultat','flow',['profitBrut','operatingIncome','impotsResultat','chargesVentes'],'hero'], ['Du chiffre d\'affaires au bénéfice','flow',['sankeyVisuel']], ['Origine du chiffre d\'affaires','pie',['revenuSource','revenuPays']], ['Actionnariat','people',['nbActions']], ['Évolution dans le temps','trend',['reportHistory']]],
+  croissance:[['Perspectives chiffrées','trend',['croissanceAttendueCA','croissanceAttendueBenef'],'hero'], ['Marché et concurrence','work',['partMarche','concurrents','diversificationSecteur','innovationTech'],'story'], ['Catalyseurs et risques','flow',['catalyseurs','risque']]],
   valorisation:[['Cours et bénéfices','coin',['prixActuel','epsActuel','epsEstime1an','croissanceEstimeeEps'],'hero'], ['Valeur estimée','target',['bearCase','valeurIntrinseque','bullCase']], ['Ratios de valorisation','bars',['peg','peRelatifSecteur','peRelatifHisto','rendementFcf','priceSales'],'bars'], ['PE et repères','size',['peActuel','peForward','peHistorique','peSectoriel','peVisuel'],'facts'], ['Prévisions des analystes','people',['wallStreet']], ['Risque de marché','shield',['beta','positionShort'],'facts half'], ['Conclusion','check',['conclusionValorisation']]],
   personnelle:[['Décision','target',['conviction','decision','prixAchatCible']], ['Thèse d\'investissement','work',['these']], ['Forces et faiblesses','shield',['pointsForts','pointsFaibles']], ['Checklist Buffett','buffett',['regleBuffett']]]
 };
@@ -15785,7 +15744,7 @@ function paintReadMode(){
       if(lv.dataset.t !== t){ lv.dataset.t = t; lv.textContent = t; }
       lv.classList.toggle('lv-word', !/^[-+]?\d[\d\s.,]*(Mds?|Mrd|[KMBT]n?)?\s*[%$€]?$/.test(t));
       if(el.style.color) lv.style.color = el.style.color;
-      const box = el.closest('.client-item, .ws-col, .ws-lt-in, .sh-own, .div-cell, .duo-item');
+      const box = el.closest('.client-item, .ws-col, .ws-lt-in, .div-cell, .duo-item');
       if(box && !el.closest('.pie-row')) box.classList.toggle('lv-none', !t);
     });
     body.querySelectorAll('.pie-row').forEach(r => r.classList.toggle('lv-none', !Array.from(r.querySelectorAll('input, textarea')).some(i => i.value.trim())));
@@ -15910,7 +15869,7 @@ function ficheState(c){ if(ficheAt.id !== c.id) ficheAt = { id:c.id, step:0 }; r
 const ES_GROUPS = [
   ['Résultats et rentabilité', 'Results and profitability', ['chiffreAffaires','beneficeNet','margeBrute','margeNette','roe','roic','roa','fcf','capex']],
   ['Cours et valorisation', 'Price and valuation', ['prixActuel','marketCap','epsActuel','epsEstime1an','peSectoriel','peHistorique','beta','positionShort']],
-  ['Bilan', 'Balance sheet', ['totalActif','detteTotal','detteNette','scoreSolvabilite','probaFaillite']],
+  ['Bilan', 'Balance sheet', ['totalActif','detteTotal','detteNette','scoreSolvabilite']],
   ['Croissance', 'Growth', ['croissanceCA','croissanceBenef','croissanceAttendueCA','croissanceAttendueBenef','croissanceEstimeeEps']]
 ];
 const ES_ENT = ['ticker','cotation','prochainRapport','ceo','secteur','paysSiege','dateCreation','dateIPO','nbEmployes'];
@@ -15924,7 +15883,7 @@ const ES_AVIS = ['moatDescription','conviction','decision','prixAchatCible','the
 const ES_FOLDS2 = [
   ['pres', 'Présentation de l\'entreprise et clients', 'Company overview and customers', ['activitePrincipale','autresActivites','clients']],
   ['rev', 'Revenus par source et par pays', 'Revenue by source and country', ['revenuSource','revenuPays']],
-  ['mar', 'Marché et concurrence', 'Market and competition', ['marcheEnCroissance','partMarche','concurrents','diversificationSecteur']],
+  ['mar', 'Marché et concurrence', 'Market and competition', ['partMarche','concurrents','diversificationSecteur']],
   ['cat', 'Innovation et catalyseurs', 'Innovation and catalysts', ['innovationTech','catalyseurs']]
 ];
 function esField(key){ for(const s of SECTIONS){ const f = s.fields.find(x => x.key === key); if(f) return [s, f]; } return null; }
@@ -18231,7 +18190,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 438;
+const APP_BUILD = 439;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -18946,10 +18905,10 @@ function buildSummaryPages(c){
   const cagr = k => num(fin[k] && fin[k].cagr);
   const cCA = cagr('croissanceCA'), cBen = cagr('croissanceBenef');
   const mBrute = num(fin.margeBrute), mNette = computeMargeNette(c), mFcf = computeMargeFcf(c), roe = num(fin.roe), roic = num(fin.roic), roa = num(fin.roa);
-  const conv = computeConversionFcf(c), dette = computeDetteActif(c), dta = computeDetteTotalActif(c), pf = num(fin.probaFaillite), cxr = computeCapexRatio(c);
+  const conv = computeConversionFcf(c), dette = computeDetteActif(c), dta = computeDetteTotalActif(c), cxr = computeCapexRatio(c);
   const fcf = parseMoney(fin.fcf), ben = parseMoney(fin.beneficeNet);
   const neg = '<span class="sx-tvs">' + FCF_NEGATIF_TXT + '</span>';
-  const tre = computeTresorerie(c), trd = computeTresorerieDette(c), solv = num(fin.scoreSolvabilite), disp = computeDisponible(c), insd = num(fin.detenuInities), inst = num(fin.detenuInstitutions);
+  const tre = computeTresorerie(c), trd = computeTresorerieDette(c), solv = num(fin.scoreSolvabilite), disp = computeDisponible(c);
   const donuts = sxDonut('Revenu par source', fin.revenuSource) + sxDonut('Revenu par pays', fin.revenuPays);
   const p2 = `<div class="sx-cap">Résultats et croissance</div>
     <div class="sx-g sx-g4 sx-grow">${sxTile("Chiffre d'aff.", money(parseMoney(fin.chiffreAffaires)))}${sxTile('Bénéfice net', money(ben), (ben !== null && ben < 0) ? bad : null)}${sxTile('CA (5 ans)', cCA === null ? '—' : sxPct(cCA, 1) + '<small>/an</small>', sxTier('croissanceCA', cCA))}${sxTile('Bénéf. (5 ans)', cBen === null ? '—' : sxPct(cBen, 1) + '<small>/an</small>', sxTier('croissanceBenef', cBen))}</div>
@@ -18966,7 +18925,7 @@ function buildSummaryPages(c){
   const gBen = num(cro.croissanceAttendueBenef && cro.croissanceAttendueBenef.cagr);
   const gEps = num(val.croissanceEstimeeEps && val.croissanceEstimeeEps.cagr);
   const p3 = `<div class="sx-cap">Croissance annuelle attendue</div><div class="sx-g sx-g3">${sxTile('CA (3 ans)', gCA === null ? '—' : sxPct(gCA, 1) + '<small>/an</small>', sxTier('croissanceAttendueCA', gCA))}${sxTile('Bénéf. (3 ans)', gBen === null ? '—' : sxPct(gBen, 1) + '<small>/an</small>', sxTier('croissanceAttendueBenef', gBen))}${sxTile('EPS (3 ans)', gEps === null ? '—' : sxPct(gEps, 1) + '<small>/an</small>', sxTier('croissanceEstimeeEps', gEps))}</div>
-    ${sxText('Marché', cro.marcheEnCroissance)}${sxText('Part de marché', cro.partMarche)}${sxText('Paysage concurrentiel', cro.concurrents)}${sxText('Diversification de secteur', cro.diversificationSecteur)}${(() => { const a = sxText('Catalyseurs', cro.catalyseurs), b = sxText('Risque', cro.risque); return a && b ? `<div class="sx-duo">${a}${b}</div>` : a + b; })()}`;
+    ${sxText('Part de marché', cro.partMarche)}${sxText('Paysage concurrentiel', cro.concurrents)}${sxText('Diversification de secteur', cro.diversificationSecteur)}${(() => { const a = sxText('Catalyseurs', cro.catalyseurs), b = sxText('Risque', cro.risque); return a && b ? `<div class="sx-duo">${a}${b}</div>` : a + b; })()}`;
 
   // ----- 4. Valorisation -----
   const pe = computePeActuel(c), peF = computePeForward(c), peg = computePeg(c), peRel = computePeRelatif(c), rFcf = computeRendementFcf(c), beta = num(val.beta), pshort = num(val.positionShort);
@@ -19988,10 +19947,9 @@ function renderInner(){
             <div class="duo-item"><span class="duo-label">Free Float</span><input type="text" data-duo-section="${section.key}" data-duo-field="${field.key}" data-duo-sub="freeFloat" value="${escapeHtml(obj.freeFloat || '')}"></div>
             <div class="duo-item"><span class="duo-label">Closely Held</span><input type="text" data-duo-section="${section.key}" data-duo-field="${field.key}" data-duo-sub="closelyHeld" value="${escapeHtml(obj.closelyHeld || '')}"></div>
             <div class="duo-item"><span class="duo-label">Disponible</span><span class="computed" id="computed-financier-nbActions-dispo" data-tooltip="${tipDisponible(c)}">${dispo === null ? '—' : fmtNum(dispo, 1) + ' %'}</span><span class="pill pill-watch" id="dispo-pill" data-tooltip="${tipDisponible(c)}"${dispo === null ? ' style="display:none"' : ''}>${dispo === null ? '' : disponibleLabel(dispo)}</span></div>
-          </div><div class="shares-row"><div id="sharesViz" class="shares-viz">${sharesDonutHtml(c)}</div>${sharesOwnersHtml(c, section.key)}</div></div></div>`;
+          </div><div class="shares-row"><div id="sharesViz" class="shares-viz">${sharesDonutHtml(c)}</div></div></div></div>`;
         return;
       }
-      if(field.type === 'owner-inline') return;   // dessiné par le bloc « Nb d'actions » ci-dessus (sharesOwnersHtml)
       if(field.type === 'pieChart'){
         const arr = (Array.isArray(value) && value.length) ? value : [{label:'',value:''},{label:'',value:''}];
         const colorByIdx = computePieColors(arr);
