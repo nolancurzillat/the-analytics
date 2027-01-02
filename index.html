@@ -4629,10 +4629,14 @@ body.side-wide .si-px{ display:inline; }
 .fill-keys{ display:inline-flex; align-items:center; gap:8px; } .fill-keys kbd{ font-family:var(--font-mono); font-size:15px; font-weight:700; padding:5px 12px; border:1px solid var(--border-strong); border-bottom-width:3px; border-radius:8px; background:var(--card); color:var(--ink); white-space:nowrap; }
 .fg{ margin:16px 0; padding:16px 20px; border:1px solid var(--border); border-radius:16px; background:var(--card); color:var(--ink); font-size:14px; } .fg.on{ border:2px solid var(--accent); background:linear-gradient(180deg, var(--blue-soft), var(--card) 70%); }
 .fg-row{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; } .fg-t{ flex:1 1 320px; } .fg-t b{ display:block; font-family:var(--font-serif); font-size:19px; } .fg small{ display:block; margin-top:3px; font-size:13px; line-height:1.45; color:var(--ink-soft); }
-.fg-acts{ display:flex; gap:10px; flex-wrap:wrap; } .fg-top{ display:flex; align-items:center; gap:14px; margin-bottom:12px; font-size:13px; } .fg-n{ font-weight:700; white-space:nowrap; } .fg-bar{ flex:1 1 auto; height:6px; border-radius:6px; background:var(--border); overflow:hidden; } .fg-bar i{ display:block; height:100%; border-radius:6px; background:var(--accent); transition:width .3s; }
+.fg-acts{ display:flex; gap:10px; flex-wrap:wrap; }
 .fg-do{ display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-top:12px; font-weight:600; } .fg-busy{ animation:autoPulse .8s ease-in-out infinite alternate; }
 .fg-msg{ display:flex; align-items:center; gap:8px; margin-bottom:12px; font-weight:600; } .fg-msg svg{ width:17px; height:17px; flex:0 0 auto; color:var(--green); } .fg-warn{ margin-top:12px; padding:8px 12px; border-left:3px solid #f2994a; border-radius:6px; background:rgba(242,153,74,.12); }
-.fg-more{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; } .fg-all{ margin-top:10px; } .fg-all summary{ cursor:pointer; font-size:13px; color:var(--ink-soft); }
+.fg-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:16px; } .fg-steps{ display:flex; flex-wrap:wrap; gap:8px; } .fg > .fg-steps{ margin-top:14px; }
+.fg-st{ display:inline-flex; align-items:center; gap:8px; padding:5px 13px 5px 6px; border:1px solid var(--border-strong); border-radius:99px; background:transparent; color:var(--ink-soft); font:inherit; font-size:13px; font-weight:600; cursor:pointer; } .fg-st:hover{ border-color:var(--accent); color:var(--ink); }
+.fg-st i{ width:22px; height:22px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:color-mix(in srgb, var(--ink) 11%, transparent); font-style:normal; font-size:12px; font-weight:700; }
+.fg-st.cur{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--ink); } .fg-st.cur i{ background:var(--accent); color:#fff; } .fg-st.ok{ color:var(--green); border-color:color-mix(in srgb, var(--green) 45%, transparent); } .fg-st.ok i{ background:var(--green); color:#fff; }
+.fg-then{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px 8px; } .fg-then kbd{ padding:5px 10px; border:1px solid var(--border-strong); border-bottom-width:3px; border-radius:8px; background:var(--card); font-family:var(--font-mono); font-size:13.5px; font-weight:700; } .es-h .es-re{ margin-left:auto; font-size:13px; }
 .modal-box.fill-box{ width:620px; max-height:88vh; display:flex; flex-direction:column; } .fill-box h2{ margin-bottom:10px; } .fill-p{ margin:0 0 12px; font-size:14px; line-height:1.5; color:var(--ink-soft); } .fill-p b{ color:var(--ink); }
 .fill-list{ overflow:auto; min-height:0; border:1px solid var(--border); border-radius:12px; }
 .fill-row{ display:grid; grid-template-columns:20px minmax(0,1fr) minmax(0,110px) 16px minmax(0,120px); gap:10px; align-items:center; padding:9px 14px; font-size:14px; cursor:pointer; color:var(--ink); } .fill-row + .fill-row{ border-top:1px solid var(--border); } .fill-row:hover{ background:var(--paper-line); }
@@ -4640,7 +4644,7 @@ body.side-wide .si-px{ display:inline; }
 .fill-old{ color:var(--ink-soft); font-size:13.5px; overflow-wrap:anywhere; } .fill-ar{ color:var(--ink-soft); } .fill-new{ font-weight:700; } .fill-row:not(:has(:checked)) .fill-new{ font-weight:500; color:var(--ink-soft); }
 .fill-note{ font-size:12.5px; color:var(--ink-soft); margin:12px 0 16px; line-height:1.45; } #fillText{ width:100%; resize:vertical; margin-bottom:16px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:16px; }
 .fill-box .modal-actions button:disabled{ opacity:.5; cursor:default; }
-@media (max-width:759px){ #fillGuide{ display:none; } } @media print{ #fillGuide{ display:none; } }
+@media (max-width:759px){ #fillGuide, .es-re{ display:none; } } @media print{ #fillGuide{ display:none; } }
 #tvPanel{ scroll-margin-top:78px; } .fill-box [data-fill-table]{ margin:12px 0 14px; } .auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
 .fill-row.long{ grid-template-columns:20px minmax(0,1fr); } .fill-row.long .fill-old, .fill-row.long .fill-ar{ display:none; } .fill-row.long .fill-new{ grid-column:2; font-weight:500; font-size:13px; line-height:1.45; }
 /* En-tête de la fiche allégé (build 423, demande de l'auteur) : une ligne de boutons, dates discrètes ; on archive depuis la barre de gauche */
@@ -4662,7 +4666,7 @@ body.side-wide .si-px{ display:inline; }
 /* ---------- Remplissage de la fiche en étapes, builds 435 et 436 ---------- */
 .saisie > .section, .saisie #company-kpis{ display:none; }
 .saisie .es-pane{ display:none; } .saisie[data-step="1"] > .es-pane[data-step="1"], .saisie[data-step="2"] > .es-pane[data-step="2"], .saisie[data-step="3"] > .es-pane[data-step="3"]{ display:flex; flex-direction:column; gap:18px; }
-.saisie:not([data-step="1"]) :is(#fillGuide, #tvPanel){ display:none; }
+.saisie:not([data-step="1"]) #tvPanel, .saisie[data-step="3"] #fillGuide{ display:none; }
 /* Étapes */
 .es-nav{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin:18px 0; }
 .es-nav button{ position:relative; overflow:hidden; display:flex; align-items:center; gap:13px; padding:14px 18px 17px; text-align:left; border:1px solid var(--border); border-radius:14px; background:var(--card); color:var(--ink); font:inherit; cursor:pointer; }
@@ -4690,7 +4694,7 @@ body.side-wide .si-px{ display:inline; }
 .es-pane .es-fb.section-body{ padding:0; } .es-fb > #alertsBlock{ grid-column:1 / -1; margin:0; padding:0; border:0; } .es-pane #position-card{ margin:0; } .es-pane .es-blk .field-row:only-child{ grid-column:1 / -1; }
 /* Mon avis */
 .es-trio{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:18px; } .es-duo{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; } .es-pane .es-card > .field-row{ grid-column:auto; margin:0; }
-.es-pane[data-step="2"] .field-label{ font-size:16px; font-weight:700; } .es-pane[data-step="2"] .thesis-row .field-label{ font-size:22px; } .es-pane[data-step="2"] .rich-textarea{ min-height:96px; } .es-pane[data-step="2"] .thesis-row .rich-textarea{ min-height:130px; }
+.es-pane[data-step="3"] .field-label{ font-size:16px; font-weight:700; } .es-pane[data-step="3"] .thesis-row .field-label{ font-size:22px; } .es-pane[data-step="3"] .rich-textarea{ min-height:96px; } .es-pane[data-step="3"] .thesis-row .rich-textarea{ min-height:130px; }
 .es-pane .rich-textarea[data-ph]:empty:before{ content:attr(data-ph); } .es-good{ border-top:3px solid var(--green); } .es-bad{ border-top:3px solid var(--red); } .es-these{ border-color:color-mix(in srgb, #f0b400 50%, var(--border)); }
 .es-pick{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0; } .es-pick button{ padding:9px 16px; border:1px solid var(--border-strong); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:14.5px; font-weight:600; cursor:pointer; } .es-pick button:hover{ border-color:var(--pc, var(--accent)); }
 .es-pick button[aria-pressed="true"]{ border-color:var(--pc, var(--accent)); background:color-mix(in srgb, var(--pc, var(--accent)) 26%, var(--card)); box-shadow:inset 0 0 0 1px var(--pc, var(--accent)); } #esMoat button{ min-width:44px; padding:9px 0; } .es-dec .decision-picker > :not(.dp-hint), .es-moat .moat-row{ display:none; }
@@ -13485,6 +13489,9 @@ function cleanImportedCompany(raw){
     const ft = {};
     if(c.fTs && typeof c.fTs === 'object' && !Array.isArray(c.fTs)) Object.keys(c.fTs).slice(0, 120).forEach(k => { if(/^[a-zA-Z]+\.[a-zA-Z0-9]+$/.test(k) && typeof c.fTs[k] === 'number' && Number.isFinite(c.fTs[k])) ft[k] = c.fTs[k]; });
     c.fTs = ft;
+  const gd = {};   // pages du guide déjà faites
+  if(c.gDone && typeof c.gDone === 'object') Object.keys(GUIDE).forEach(k => { if(Number.isFinite(c.gDone[k])) gd[k] = c.gDone[k]; });
+  c.gDone = gd;
   }
   if(c.archived !== true) delete c.archived;   // archivage (2026-12-17) : un simple booléen, rien d'autre n'est accepté
   c.fromShare = c.fromShare === true;   // seul l'indicateur « Reçue » survit (voir migrateCompany, qui convertit aussi l'ancien tag « Reçue »)
@@ -14675,7 +14682,7 @@ const LEARN_CHAPTERS = [
       ]),
       LH(`Les repères visuels à connaître`),
       LDEFS([
-        [`Lire ou modifier`, `Une fiche dont les chiffres sont là s'ouvre en lecture, comme une page mise en forme. « Modifier » ouvre le remplissage en trois étapes : les chiffres, votre avis, puis les parties facultatives. « Terminer » revient à la lecture.`],
+        [`Lire ou modifier`, `Une fiche dont les chiffres sont là s'ouvre en lecture, comme une page mise en forme. « Modifier » ouvre le remplissage en trois étapes : les chiffres, les données d'entreprise, puis votre avis. « Terminer » revient à la lecture.`],
         [`Le graphique et les chiffres`, `Sous l'en-tête de la fiche, trois onglets fournis par TradingView : le graphique du cours, les chiffres clés et les actualités. Ils s'affichent une fois que vous avez accepté les marchés.`],
         [`Le petit « i »`, `En modification, survolez-le pour lire la définition d'un champ. En lecture, il suffit de survoler la case.`],
         [`Les cases sur fond bleu`, `Elles sont calculées automatiquement (PE, PEG, marges...) : vous n'avez rien à saisir.`],
@@ -14921,7 +14928,7 @@ const LEARN_FAQ = [
   [`Que fait la bascule $ / € en haut de la fiche ?`, `Elle change la devise affichée dans toute l'analyse. Elle ne convertit jamais les montants déjà saisis : si vous changez de devise, ressaisissez vos chiffres dans la nouvelle.`],
   [`À quelle fréquence faut-il mettre une analyse à jour ?`, `À chaque publication de résultats (trimestrielle ou annuelle), et quand un événement important change la situation de l'entreprise. Le prix, lui, peut se mettre à jour automatiquement.`],
   [`L'application me dit-elle quoi acheter ?`, `Non. Elle vous aide à structurer votre réflexion et à comparer vos idées. Elle ne recommande jamais d'acheter ou de vendre : la décision vous appartient.`],
-  [`Comment être prévenu d'un rapport ou d'un cours à surveiller ?`, `Cliquez sur « Modifier » dans une analyse : la date du prochain rapport est dans l'étape « Chiffres », les alertes de cours dans « Pour aller plus loin ». La cloche en haut vous signale ce qui demande votre attention. Ce sont des rappels dans l'application : aucun e-mail n'est envoyé.`],
+  [`Comment être prévenu d'un rapport ou d'un cours à surveiller ?`, `Cliquez sur « Modifier » dans une analyse : la date du prochain rapport est dans l'étape « Données d'entreprise », les alertes de cours dans « Mon avis ». La cloche en haut vous signale ce qui demande votre attention. Ce sont des rappels dans l'application : aucun e-mail n'est envoyé.`],
   [`Comment envoyer une analyse à quelqu'un ?`, `Ouvrez l'analyse et cliquez sur « Partager » en haut à droite. Avec un compte, créez un <strong>lien</strong> à envoyer par message ; sans compte, téléchargez un <strong>fichier</strong>. Vous choisissez d'inclure ou non vos notes, et votre position, vos ordres, votre journal et vos alertes ne partent jamais. Le destinataire (avec ou sans compte) reçoit l'analyse dans « Analyses reçues », séparée des siennes, et peut l'ajouter ou non à ses analyses.`],
   [`Comment archiver ou supprimer une analyse, ou ajouter un champ personnalisé ?`, `Pour archiver, survolez l'analyse dans la barre de gauche et cliquez sur l'icône d'archive : elle quitte vos listes mais reste conservée dans « Archivées ». C'est là que vous pouvez la faire revenir ou la supprimer définitivement. Pour ajouter un champ, utilisez le bouton « Ajouter un champ » en bas de chaque section, en modification.`],
   [`Puis-je installer l'application ?`, `Oui : c'est une application web installable. Cherchez « Installer » dans le menu de votre navigateur pour obtenir une icône sur votre bureau ou votre écran d'accueil.`],
@@ -15645,7 +15652,7 @@ function setFicheEdit(on, target){
   if(!c || roCompany) return;
   ficheMode = { id:c.id, edit:!!on };
   const st = ficheState(c), here = Array.from(document.querySelectorAll('#main .lecture > .section')).filter(s => s.getBoundingClientRect().top < 200).pop();
-  if(on){ const k = target || (here && here.id); st.step = k === 'sec-personnelle' ? 2 : k === 'position-card' ? 3 : target ? 1 : 0; }
+  if(on){ const k = target || (here && here.id); st.step = k === 'sec-personnelle' || k === 'position-card' ? 3 : k === 'sec-identite' && target ? 2 : target ? 1 : 0; }
   render();
   const t = on ? document.querySelector('#main .es-nav') : target && document.getElementById(target);
   if(!t) window.scrollTo({ top:0, behavior:'instant' });
@@ -15875,7 +15882,7 @@ function applyReadMode(){
 // ============================================================
 // REMPLISSAGE EN ÉTAPES (builds 435 et 436, 2027-01-02, demande de l'auteur : « rendre les fiches simples et rapides à remplir, et la version finalisée très visuelle »)
 // Le formulaire complet est toujours dessiné par render() ; rien n'est enregistré ici, aucune donnée ne change de place.
-// MODIFICATION (.saisie) : paintEditMode() DÉPLACE les cases dans trois étapes (1 Chiffres, 2 Mon avis, 3 Pour aller plus loin). Les sections d'origine restent dans la page, masquées,
+// MODIFICATION (.saisie) : paintEditMode() DÉPLACE les cases dans trois étapes (1 Chiffres, 2 Données d'entreprise, 3 Mon avis). Les sections d'origine restent dans la page, masquées,
 // avec leurs cases calculées (elles se rafraîchissent par identifiant). Un champ de saisie ajouté à SECTIONS et absent de ES_* tombe dans l'étape 3.
 // LECTURE (.lecture) : toute la fiche à la suite, avec la navigation par section (un essai en onglets, build 435, n'a pas plu à l'auteur : ne pas y revenir sans demande).
 // Pour amener l'utilisateur à un endroit de la fiche : TOUJOURS passer par ficheReveal(), un simple scrollIntoView ne trouverait qu'un élément masqué.
@@ -15886,19 +15893,19 @@ const ES_GROUPS = [
   ['Résultats et rentabilité', 'Results and profitability', ['chiffreAffaires','beneficeNet','margeBrute','margeNette','roe','roic','roa','fcf','capex']],
   ['Cours et valorisation', 'Price and valuation', ['prixActuel','marketCap','epsActuel','epsEstime1an','peSectoriel','peHistorique','beta','positionShort']],
   ['Bilan', 'Balance sheet', ['totalActif','detteTotal','detteNette','scoreSolvabilite','probaFaillite']],
-  ['Croissance', 'Growth', ['croissanceCA','croissanceBenef','croissanceAttendueCA','croissanceAttendueBenef','croissanceEstimeeEps']],
-  ['Entreprise', 'Company', ['ticker','cotation','paysSiege','secteur','ceo','dateCreation','dateIPO','nbEmployes','prochainRapport']]
+  ['Croissance', 'Growth', ['croissanceCA','croissanceBenef','croissanceAttendueCA','croissanceAttendueBenef','croissanceEstimeeEps']]
 ];
+const ES_ENT = ['ticker','cotation','prochainRapport','ceo','secteur','paysSiege','dateCreation','dateIPO','nbEmployes'];
 const ES_FOLDS1 = [
   ['ws', 'Prévisions des analystes', 'Analyst forecasts', ['wallStreet']],
   ['div', 'Dividende', 'Dividend', ['politiqueDividende']],
   ['act', 'Actionnariat', 'Shareholders', ['nbActions']],
-  ['rev', 'Revenus par source et par pays', 'Revenue by source and country', ['revenuSource','revenuPays']],
   ['cr', 'Compte de résultat détaillé', 'Detailed income statement', ['profitBrut','operatingIncome','impotsResultat','chargesVentes']]
 ];
 const ES_AVIS = ['moatDescription','conviction','decision','prixAchatCible','these','pointsForts','pointsFaibles','risque'];
-const ES_FOLDS3 = [
+const ES_FOLDS2 = [
   ['pres', 'Présentation de l\'entreprise et clients', 'Company overview and customers', ['activitePrincipale','autresActivites','clients']],
+  ['rev', 'Revenus par source et par pays', 'Revenue by source and country', ['revenuSource','revenuPays']],
   ['mar', 'Marché et concurrence', 'Market and competition', ['marcheEnCroissance','partMarche','concurrents','diversificationSecteur']],
   ['cat', 'Innovation et catalyseurs', 'Innovation and catalysts', ['innovationTech','catalyseurs']]
 ];
@@ -15913,18 +15920,18 @@ function esFilled(c, key){
   return isFieldFilled(c, x[0], x[1]);
 }
 function esCount(c, step){
-  const keys = step === 1 ? [].concat(...ES_GROUPS.map(g => g[2]), ...ES_FOLDS1.filter(f => f[0] !== 'cr').map(f => f[3])) : step === 2 ? ES_AVIS : [].concat(...ES_FOLDS3.map(f => f[3]));
+  const keys = step === 1 ? [].concat(...ES_GROUPS.map(g => g[2]), ...ES_FOLDS1.filter(f => f[0] !== 'cr').map(f => f[3])) : step === 3 ? ES_AVIS : ES_ENT.concat(...ES_FOLDS2.map(f => f[3]));
   let n = 0, t = 0; keys.forEach(k => { const f = esFilled(c, k); if(f === null) return; t++; if(f) n++; });
   return { n, t, pct:t ? n / t : 1 };
 }
 function ficheStep(c){
   const st = ficheState(c);
-  if(!st.step) st.step = esCount(c, 1).pct >= 0.85 && esCount(c, 2).n < ES_AVIS.length ? 2 : 1;   // chiffres déjà là : on arrive directement sur l'avis
+  if(!st.step) st.step = esCount(c, 1).pct < 0.8 ? 1 : esCount(c, 2).pct < 0.6 ? 2 : esCount(c, 3).pct < 1 ? 3 : 1;   // on arrive sur la première étape à compléter
   return st.step;
 }
 function ficheAttrs(c, editing){ return roCompany || !editing ? '' : ` data-step="${ficheStep(c)}"`; }
 function esNavHtml(){
-  const S = [[1, gT('Chiffres', 'Figures')], [2, gT('Mon avis', 'My view')], [3, gT('Pour aller plus loin', 'Go further')]];
+  const S = [[1, gT('Chiffres', 'Figures')], [2, gT('Données d\'entreprise', 'Company data')], [3, gT('Mon avis', 'My view')]];
   return `<nav class="es-nav" aria-label="${gT('Étapes', 'Steps')}">` + S.map(s => `<button type="button" data-es-step="${s[0]}"><span class="es-n">${s[0]}</span><span class="es-t"><b>${s[1]}</b><small data-es-count="${s[0]}"></small></span><i class="es-b"><u></u></i></button>`).join('') + `</nav>`;
 }
 function fichePage(){ return document.querySelector('#main > .wrap.page'); }
@@ -15933,7 +15940,7 @@ function setFicheStep(n){
   const c = getActive(), page = fichePage(); if(!c || !page) return;
   ficheState(c).step = n; page.dataset.step = n;
   if(n === 1) esSort(c);
-  refreshFiche(); esGrow(page); paintTvPanel();
+  refreshFiche(); esGrow(page); paintTvPanel(); paintGuide();
 }
 // Rend visible l'endroit demandé (la bonne étape) et le renvoie pour y faire défiler
 function ficheReveal(x){
@@ -15942,7 +15949,7 @@ function ficheReveal(x){
   if(!page || !el) return el;
   if(page.classList.contains('saisie')){
     if(id === 'insights-section'){ setFicheEdit(false, id); return document.getElementById(id); }
-    if(/^sec-/.test(id)){ setFicheStep(id === 'sec-personnelle' ? 2 : 1); return page.querySelector('.es-nav'); }
+    if(/^sec-/.test(id)){ setFicheStep(id === 'sec-personnelle' ? 3 : id === 'sec-identite' ? 2 : 1); return page.querySelector('.es-nav'); }
     const p = el.closest('.es-pane');
     if(p && +p.dataset.step !== ficheAt.step) setFicheStep(+p.dataset.step);
   }
@@ -15983,13 +15990,19 @@ function paintEditMode(){
   const before = page.querySelector(':scope > .section'), p1 = esPane(1), p2 = esPane(2), p3 = esPane(3);
   [p1, p2, p3].forEach(p => page.insertBefore(p, before));
   // 1. Chiffres
-  p1.innerHTML = '<div class="es-card es-miss" id="esMiss"><div class="es-h"></div><div class="es-grid"></div></div><div class="es-card es-done" id="esDone"><div class="es-h"><b>' + gT('Déjà remplis', 'Already filled in') + '</b><small>' + gT('Cliquez sur un chiffre pour le corriger.', 'Click a figure to correct it.') + '</small></div><div class="es-cols">'
+  p1.innerHTML = '<div class="es-card es-miss" id="esMiss"><div class="es-h"></div><div class="es-grid"></div></div><div class="es-card es-done" id="esDone"><div class="es-h"><b>' + gT('Déjà remplis', 'Already filled in') + '</b><small>' + gT('Cliquez sur un chiffre pour le corriger.', 'Click a figure to correct it.') + '</small>' + (tvSymbol(c) ? '<button type="button" class="link-btn es-re" data-guide-all>' + gT('Relancer le guide', 'Run the guide again') + '</button>' : '') + '</div><div class="es-cols">'
     + ES_GROUPS.map((g, i) => '<div class="es-grp" data-es-grp="' + i + '"><h4>' + gT(g[0], g[1]) + '</h4><div class="es-lines"></div></div>').join('') + '</div></div>';
   ES_GROUPS.forEach(g => g[2].forEach(key => { const r = esRow(key); if(r) r.style.setProperty('--sec-c', esColor(key)); }));
   esSort(c);
   ES_FOLDS1.forEach(f => p1.appendChild(esBlock(f[3].length > 1 ? gT(f[1], f[2]) : '', f[3].map(esRow))));
-  p1.insertAdjacentHTML('beforeend', '<div class="es-next"><button type="button" class="btn btn-primary" data-es-step="2">' + gT('Continuer : mon avis', 'Continue: my view') + ' &rarr;</button></div>');
-  // 2. Mon avis
+  p1.insertAdjacentHTML('beforeend', '<div class="es-next"><button type="button" class="btn btn-primary" data-es-step="2">' + gT('Continuer : données d\'entreprise', 'Continue: company data') + ' &rarr;</button></div>');
+  // 2. Données d'entreprise
+  const ent = esCard('', gT('Carte d\'identité', 'At a glance')), grid = document.createElement('div'); grid.className = 'es-grid';
+  ES_ENT.forEach(k => { const r = esRow(k); if(r){ r.style.setProperty('--sec-c', esColor(k)); grid.appendChild(r); } });
+  ent.appendChild(grid); p2.appendChild(ent);
+  ES_FOLDS2.forEach(f => p2.appendChild(esBlock(gT(f[1], f[2]), f[3].map(esRow))));
+  p2.insertAdjacentHTML('beforeend', '<div class="es-next"><button type="button" class="btn btn-primary" data-es-step="3">' + gT('Continuer : mon avis', 'Continue: my view') + ' &rarr;</button></div>');
+  // 3. Mon avis
   const ask = { these:['En deux ou trois phrases : pourquoi investir dans cette entreprise, ou non ?', 'In two or three sentences: why invest in this company, or not?'], pointsForts:['Ce qui vous plaît', 'What you like'], pointsFaibles:['Ce qui vous inquiète', 'What worries you'], risque:['Ce qui pourrait mal tourner', 'What could go wrong'], moatDescription:['Pourquoi ses concurrents ont du mal à la rattraper', 'Why competitors struggle to catch up'] };
   Object.keys(ask).forEach(k => { const t = (k === 'risque' ? esRow(k) : esRow(k)).querySelector('.rich-textarea'); if(t) t.dataset.ph = gT(ask[k][0], ask[k][1]); });
   const put = (card, ...keys) => { keys.forEach(k => { const r = esRow(k); if(r){ r.style.setProperty('--sec-c', esColor(k)); card.appendChild(r); } }); return card; };
@@ -15999,11 +16012,8 @@ function paintEditMode(){
   moat.querySelector('.field-label').insertAdjacentHTML('afterend', '<div class="es-pick" id="esMoat" role="group"></div>');
   dec.querySelector('.field-label').insertAdjacentHTML('afterend', '<div class="es-pick" id="esDec" role="group"></div>');
   const duo = document.createElement('div'); duo.className = 'es-duo'; duo.append(put(esCard('es-good', ''), 'pointsForts'), put(esCard('es-bad', ''), 'pointsFaibles'));
-  p2.append(trio, put(esCard('es-these', ''), 'these'), duo, put(esCard('es-bad', ''), 'risque'), moat);
-  p2.appendChild(esBlock('', [esRow('regleBuffett')]));
-  p2.insertAdjacentHTML('beforeend', '<div class="es-next"><button type="button" class="btn btn-outline" data-es-step="3">' + gT('Pour aller plus loin', 'Go further') + '</button><button type="button" class="btn btn-primary" data-fiche-edit="0">' + gT('Voir ma fiche', 'See my page') + ' &rarr;</button></div>');
-  // 3. Pour aller plus loin
-  ES_FOLDS3.forEach(f => p3.appendChild(esBlock(gT(f[1], f[2]), f[3].map(esRow))));
+  p3.append(trio, put(esCard('es-these', ''), 'these'), duo, put(esCard('es-bad', ''), 'risque'), moat);
+  p3.appendChild(esBlock('', [esRow('regleBuffett')]));
   p3.append(document.getElementById('position-card'), esBlock('', [document.getElementById('alertsBlock')]));
   const rest = Array.from(page.querySelectorAll(':scope > .section .field-row[data-f]')).filter(r => { const x = esField(r.dataset.f); return x && x[1].type.indexOf('computed') !== 0; });
   const custom = Array.from(page.querySelectorAll(':scope > .section .field-row.custom')), add = page.querySelector('#sec-personnelle .add-field-btn[data-add-section]');
@@ -16026,7 +16036,7 @@ function refreshFiche(){
   if(!page || !c || roCompany || currentView !== 'company') return;
   if(!page.classList.contains('saisie')) return;
   page.querySelectorAll('[data-es-count]').forEach(x => {
-    const n = +x.dataset.esCount, k = esCount(c, n), b = x.closest('button'); x.textContent = n === 3 ? gT('facultatif', 'optional') : k.n + ' / ' + k.t;
+    const n = +x.dataset.esCount, k = esCount(c, n), b = x.closest('button'); x.textContent = k.n + ' / ' + k.t;
     b.querySelector('u').style.width = Math.round(k.pct * 100) + '%'; b.classList.toggle('full', k.n === k.t); b.classList.toggle('on', n === ficheAt.step); b.setAttribute('aria-pressed', n === ficheAt.step);
   });
   esPaintPicks(c);
@@ -16978,7 +16988,7 @@ function openFill(text, auto){
   const res = auto || (text ? pageParse(c, text) || fillParse(c, text) : null), sym = String(tvSymbol(c) || '').split(':').pop();
   const wrong = res && res.ticker && sym && res.ticker !== sym, ok = auto || (res && res.found >= (res.page ? 1 : 3) && !wrong);
   if(ok && !auto && guideOn(c)){ fillLastText = text; guideTake(c, res.rows, res.page || 'table'); return; }   // parcours guidé : aucune fenêtre, étape suivante
-  fillState = ok ? { id:c.id, rows:res.rows, page:res.page || '', review:!!(auto && auto.review) } : null;
+  fillState = ok ? { id:c.id, rows:res.rows, src:auto ? 'sec' : res.page || 'table', review:!!(auto && auto.review) } : null;
   if(ok && res.page) fillLastText = text;
   let body;
   if(!ok){
@@ -17024,11 +17034,11 @@ function growthAmtRow(c, key, past, last, note, due){
 function applyFill(){
   const c = getActive();
   if(!fillState || !c || c.id !== fillState.id || roCompany){ closeFill(); return; }
-  const pg = fillState.page, review = fillState.review, rows = Array.from(document.querySelectorAll('#fillModal [data-fill-i]:checked')).map(x => fillState.rows[+x.dataset.fillI]).filter(Boolean);
+  const src = fillState.src, review = fillState.review, rows = Array.from(document.querySelectorAll('#fillModal [data-fill-i]:checked')).map(x => fillState.rows[+x.dataset.fillI]).filter(Boolean);
   closeFill();
-  if(review && guide) guide.check = [];
-  if(!rows.length) return;
-  if(pg) (fillDone[c.id] = fillDone[c.id] || {})[pg] = true;
+  if(review) guide = null;   // vérification faite : le guide disparaît
+  if(!rows.length){ paintGuide(); return; }
+  if(!review) guideMark(c, src);
   writeRows(c, rows);
   showToast(rows.length > 1 ? rows.length + ' cases remplies.' : '1 case remplie.');
 }
@@ -17078,53 +17088,69 @@ const GUIDE = {   // nom, nom anglais, contenu, contenu anglais, adresse
   profile:['Profil', 'Profile', 'PDG, siège, secteur, activité, prochain rapport', 'CEO, headquarters, sector, business, next report', ''],
   segments:['Segments', 'Segments', 'Revenus par source et par pays', 'Revenue by source and by country', 'financials-segments/']
 };
-const GUIDE_MAIN = ['sec', 'table', 'income', 'stats', 'dividends'], GUIDE_MORE = ['profile', 'segments'];
 const gT = (fr, en) => LANG === 'en' ? en : fr;
-let guide = null;   // { id, step, n (étapes faites), skip, wrote, check, msg, warn, opened, single, busy } ; jamais enregistré
-const fillDone = {};   // pages déjà intégrées, par analyse (mémoire de la session seulement)
+let guide = null;   // { id, step, did (pages faites), skip, wrote, check, msg, warn, opened, all } ; jamais enregistré
 let fillArmedUntil = 0, fillLastText = '';
 function guideUrl(c, key){
   return 'https://' + (LANG === 'en' ? 'www' : 'fr') + '.tradingview.com/symbols/' + encodeURIComponent(String(tvSymbol(c)).replace(':', '-')) + '/' + GUIDE[key][4];
 }
 function guideOn(c){ return !!(guide && c && guide.id === c.id && GUIDE[guide.step]); }
-// Une étape est-elle utile ? Oui si une de ses cases principales est vide, ou pas encore ressaisie depuis un rapport publié
+// Cases qui disent si une page est utile : elle est proposée si au moins la moitié sont vides. La première sert aussi de témoin après un rapport publié.
+const GUIDE_FIELDS = {
+  sec:[['financier.chiffreAffaires'], ['financier.beneficeNet'], ['financier.totalActif']],
+  table:[['identite.marketCap'], ['valorisation.beta'], ['financier.roic'], ['valorisation.epsActuel'], ['valorisation.wallStreet', 'moy']],
+  income:[['financier.croissanceCA', 'cagr'], ['financier.croissanceBenef', 'cagr'], ['financier.impotsResultat']],
+  stats:[['financier.detteNette'], ['financier.nbActions', 'closelyHeld'], ['valorisation.peHistorique'], ['valorisation.epsEstime1an']],
+  dividends:[['identite.politiqueDividende', 'croissance'], ['identite.politiqueDividende', 'frequence']],
+  profile:[['identite.ceo'], ['identite.activitePrincipale'], ['identite.secteur', 'secteur'], ['identite.paysSiege', 'siegeSocial'], ['identite.nbEmployes'], ['identite.dateCreation']],
+  segments:[['financier.revenuSource']]
+};
+const GUIDE_TTM = ['sec', 'table', 'income', 'stats'];   // pages à refaire quand un rapport est publié
+function guideSince(c){ const r = reportInfo(c); return r && r.due ? new Date(r.iso + 'T00:00:00').getTime() : 0; }
+// Page déjà faite (ou passée) : enregistré DANS la fiche (`c.gDone`, date ; négatif = la SEC n'a rien donné), pour ne jamais la reproposer après un rechargement
+function guideDone(c, key){ const t = Math.abs((c.gDone || {})[key] || 0); return t > 0 && !(GUIDE_TTM.includes(key) && t < guideSince(c)); }
+function guideMark(c, key, fail){ if(!GUIDE[key]) return; (c.gDone = c.gDone || {})[key] = fail ? -Date.now() : Date.now(); touchUpdated(c); saveState(); }
 function guideNeeds(c, key){
-  const r = reportInfo(c), since = r && r.due ? new Date(r.iso + 'T00:00:00').getTime() : 0;
-  const miss = (k, sub) => { const q = k.split('.'), v = c.fields[q[0]][q[1]], x = sub ? v && typeof v === 'object' && v[sub] : v; return Array.isArray(v) ? !v.some(y => y && (y.label || y.value)) : !richToPlain(String(x || '')).trim(); };
-  const stale = k => !!since && !(((c.fTs || {})[k] || 0) >= since);
-  const div = c.fields.identite.politiqueDividende || {};
-  if(key === 'sec') return c.currency === '$' && !!cloud.session && ['financier.chiffreAffaires', 'financier.beneficeNet', 'financier.totalActif'].some(k => miss(k) || stale(k));
-  if(key === 'table') return marketsPref() === 'on' && (['identite.marketCap', 'financier.chiffreAffaires', 'financier.beneficeNet', 'financier.totalActif', 'valorisation.epsActuel'].some(k => miss(k)) || stale('identite.marketCap'));
-  if(key === 'income') return miss('financier.croissanceCA', 'cagr') || miss('financier.chargesVentes') || stale('financier.croissanceCA');
-  if(key === 'stats') return miss('financier.detteNette') || miss('financier.nbActions', 'closelyHeld') || stale('financier.detteNette');
-  if(key === 'dividends') return div.mode === 'verse' && (miss('identite.politiqueDividende', 'croissance') || miss('identite.politiqueDividende', 'frequence'));
-  if(key === 'profile') return miss('identite.ceo') || miss('identite.activitePrincipale') || miss('identite.secteur', 'secteur');
-  return key === 'segments' && miss('financier.revenuSource');
+  if(key === 'sec' && (c.currency !== '$' || !cloud.session) || key === 'table' && marketsPref() !== 'on' || key === 'dividends' && (c.fields.identite.politiqueDividende || {}).mode !== 'verse') return false;
+  if(guide && guide.id === c.id && guide.all) return true;
+  const since = guideSince(c), F = GUIDE_FIELDS[key];
+  const miss = f => { const q = f[0].split('.'), v = c.fields[q[0]][q[1]], x = f[1] ? v && typeof v === 'object' && v[f[1]] : v; return Array.isArray(v) ? !v.some(y => y && (y.label || y.value)) : !richToPlain(String(x || '')).trim(); };
+  if(since && GUIDE_TTM.includes(key) && !(((c.fTs || {})[F[0][0]] || 0) >= since)) return true;
+  return F.filter(miss).length * 2 >= F.length;
 }
 function guideQueue(c){
-  const d = fillDone[c.id] || {}, sk = (guide && guide.id === c.id && guide.skip) || {};
-  const sec = !sk.sec && (d.sec || guideNeeds(c, 'sec'));   // les comptes de la SEC rendent la page « Résultats » inutile
-  return GUIDE_MAIN.filter(k => !d[k] && !sk[k] && !(k === 'income' && sec) && guideNeeds(c, k));
+  const sk = (guide && guide.id === c.id && guide.skip) || {}, todo = k => !guideDone(c, k) && !sk[k] && guideNeeds(c, k);
+  const sec = todo('sec') || (guideDone(c, 'sec') && c.gDone.sec > 0);   // les comptes de la SEC rendent la page « Résultats » inutile
+  return Object.keys(GUIDE).filter(k => todo(k) && !(k === 'income' && sec));
 }
-function guideNew(c){ guide = { id:c.id, step:'', n:0, skip:{}, wrote:{}, check:guide && guide.id === c.id ? guide.check : [], msg:'', warn:'' }; if(!ficheEditing(c) || ficheMode.id !== c.id){ ficheMode = { id:c.id, edit:true }; render(); } ficheMode = { id:c.id, edit:true }; }
-function guideStart(key){
+function guideNew(c, all){ guide = { id:c.id, step:'', did:[], skip:{}, wrote:{}, check:guide && guide.id === c.id ? guide.check : [], msg:'', warn:'', all:!!all }; if(!ficheEditing(c) || ficheMode.id !== c.id){ ficheMode = { id:c.id, edit:true }; render(); } ficheMode = { id:c.id, edit:true }; }
+// key : commencer par cette page ; all : tout reprendre depuis le début
+function guideStart(key, all){
   const c = getActive();
   if(!c || roCompany || !tvSymbol(c)) return;
-  const keep = guide && guide.id === c.id && guide.step === 'end' ? guide : null;
-  guideNew(c);
-  if(keep) guide.wrote = keep.wrote;
-  if(key){ guide.single = true; guideGo(c, key); } else guideNext(c);
+  if(all) c.gDone = {};
+  if(!guideOn(c)) guideNew(c, all);
+  if(key) guideGo(c, key); else guideNext(c);
   const b = document.getElementById('fillGuide');
-  if(b) window.scrollTo({ top:b.getBoundingClientRect().top + window.scrollY - 78, behavior:'smooth' });
+  if(b && b.firstChild) window.scrollTo({ top:b.getBoundingClientRect().top + window.scrollY - 78, behavior:'smooth' });
 }
-function guideNext(c){ const q = guide.single ? [] : guideQueue(c); guideGo(c, q[0] || 'end'); }
+function guideNext(c){ guideGo(c, guideQueue(c)[0] || 'end'); }
 function guideGo(c, key){
   fillWatch++;
   document.querySelectorAll('.tv-frame.fill-on').forEach(f => f.classList.remove('fill-on'));
-  guide.step = key; guide.opened = false; guide.fc = null; guide.warn = '';
+  guide.step = key; guide.opened = false; guide.warn = '';
+  if(key === 'end' && !guideCheck(c).length){   // plus rien à faire ni à vérifier : le guide disparaît
+    const n = Object.keys(guide.wrote).length;
+    guide = null;
+    showToast(n ? gT('Guide terminé : ' + n + (n > 1 ? ' cases remplies.' : ' case remplie.'), 'Guide finished: ' + n + (n > 1 ? ' fields filled in.' : ' field filled in.')) : gT('Guide terminé.', 'Guide finished.'));
+  }
+  const part = key === 'profile' || key === 'segments' ? 2 : 1;   // montre les cases que la page va remplir
+  if(fichePage() && fichePage().classList.contains('saisie') && ficheState(c).step !== part) setFicheStep(part);
   if(key === 'table'){ tvTab = 'fin'; try{ localStorage.setItem('analytics-tv-tab', tvTab); }catch(e){} paintTvPanel(); armTable(); } else paintTvPanel();   // sortie de l'étape : le tableau se referme
   if(key === 'sec') guideSec(c);
   paintGuide();
+  const go = document.querySelector('#fillGuide .btn-primary');   // la touche Entrée suffit pour ouvrir la page suivante
+  if(go && key !== 'table') go.focus({ preventScroll:true });
 }
 async function guideSec(c){
   const g = guide, rows = [];
@@ -17133,7 +17159,7 @@ async function guideSec(c){
   if(guide !== g || g.step !== 'sec') return;
   if(getActive() !== c || roCompany){ guide = null; return; }
   if(why && why.period){ guideTake(c, rows, 'sec'); return; }
-  g.skip.sec = true;
+  g.skip.sec = true; guideMark(c, 'sec', true);
   g.msg = gT('La SEC n\'a pas répondu pour cette entreprise : on passe par TradingView.', 'The SEC had nothing usable for this company: using TradingView instead.');
   guideNext(c);
 }
@@ -17148,9 +17174,8 @@ function guideTake(c, rows, key){
     const far = date || (r.amt ? Math.abs(a - b) > 1 : Math.abs(Math.abs(a) - Math.abs(b)) > Math.abs(b) * 0.05 || (a < 0) !== (b < 0) && !/capex|impots|charges/.test(r.key));
     if((far || due) && !g.check.some(x => id(x) === id(r))) g.check.push(Object.assign({}, r, { on:due && !r.soft }));
   });
-  (fillDone[c.id] = fillDone[c.id] || {})[key] = true;
+  guideMark(c, key); g.did.push(key);
   now.forEach(r => { g.wrote[id(r)] = true; });
-  if(key === g.step || !g.single) g.n++;
   const t = GUIDE[key] || GUIDE.table, k = now.length, later = g.check.length - before;
   g.msg = gT(t[0] + ' : ' + (k ? k + (k > 1 ? ' cases remplies.' : ' case remplie.') : later ? 'aucune case vide.' : 'tout était déjà rempli.') + (later ? ' ' + later + (later > 1 ? ' valeurs à vérifier à la fin.' : ' valeur à vérifier à la fin.') : ''), t[1] + ': ' + (k ? k + (k > 1 ? ' fields filled in.' : ' field filled in.') : later ? 'no empty field.' : 'everything was already filled in.') + (later ? ' ' + later + (later > 1 ? ' values to check at the end.' : ' value to check at the end.') : ''));
   if(k) writeRows(c, now);
@@ -17161,43 +17186,44 @@ function guideCheck(c){
   return (guide && guide.id === c.id ? guide.check : []).filter(r => { if(r.old) return true; const q = r.key.split('.'), v = c.fields[q[0]][q[1]], s = r.amt ? growthCalcSubs(r.key).out : r.sub; return !String((s ? v && v[s] : v) || '').trim(); });
 }
 function guideHtml(c){
-  const on = guide && guide.id === c.id && guide.step, btn = (k, cls) => '<button type="button" class="btn ' + (cls || 'btn-outline') + ' btn-sm" data-guide="' + k + '" title="' + escapeHtml(gT(GUIDE[k][2], GUIDE[k][3])) + '">' + gT(GUIDE[k][0], GUIDE[k][1]) + '</button>';
-  const d = fillDone[c.id] || {}, more = GUIDE_MORE.filter(k => !d[k] && guideNeeds(c, k)), all = Object.keys(GUIDE).filter(k => k === 'sec' ? c.currency === '$' && cloud.session : k === 'table' ? marketsPref() === 'on' : true);
-  const moreHtml = more.length ? '<div class="fg-more"><span>' + gT('Pour aller plus loin :', 'To go further:') + '</span>' + more.map(k => btn(k)).join('') + '</div>' : '';
-  const check = guideCheck(c), checkBtn = check.length ? '<button type="button" class="btn btn-outline btn-sm" data-guide-check>' + gT('Vérifier ' + check.length + (check.length > 1 ? ' valeurs' : ' valeur'), 'Check ' + check.length + (check.length > 1 ? ' values' : ' value')) + '</button>' : '';
+  const on = guideOn(c) || (guide && guide.id === c.id && guide.step === 'end'), q = guideQueue(c);
+  const box = (cls, title, sub, acts, more) => '<div class="fg' + cls + '"><div class="fg-row"><div class="fg-t"><b>' + title + '</b><small>' + sub + '</small></div><div class="fg-acts">' + acts + '</div></div>' + (more || '') + '</div>';
+  const chips = (did, cur) => '<div class="fg-steps">' + Object.keys(GUIDE).filter(k => did.includes(k) || k === cur || q.includes(k)).map((k, i) => { const ok = did.includes(k) && k !== cur; return '<button type="button" class="fg-st' + (ok ? ' ok' : k === cur ? ' cur' : '') + '" data-guide="' + k + '"' + (k === cur ? ' aria-current="step"' : '') + ' title="' + escapeHtml(gT(GUIDE[k][2], GUIDE[k][3])) + '"><i>' + (ok ? '&#10003;' : i + 1) + '</i>' + gT(GUIDE[k][0], GUIDE[k][1]) + '</button>'; }).join('') + '</div>';
   if(!on){
-    const q = guideQueue(c), r = reportInfo(c);
-    return '<div class="fg"><div class="fg-row"><div class="fg-t"><b>' + (q.length ? r && r.due ? gT('Mettre à jour ma fiche', 'Update my page') : gT('Remplir ma fiche', 'Fill in my page') : gT('Les chiffres principaux sont remplis', 'The main figures are filled in')) + '</b><small>'
-      + (q.length ? (q.length > 1 ? q.length + gT(' étapes guidées : ', ' guided steps: ') : gT('1 étape guidée : ', '1 guided step: ')) + q.map(k => gT(GUIDE[k][0], GUIDE[k][1])).join(', ') + '. ' + gT('Vos valeurs ne sont jamais remplacées sans votre accord.', 'Your values are never replaced without your approval.') : gT('Le reste relève surtout de votre analyse personnelle.', 'What remains is mostly your own analysis.')) + '</small></div>'
-      + '<div class="fg-acts">' + checkBtn + (q.length ? '<button type="button" class="btn btn-primary" data-guide="">' + gT('Commencer', 'Start') + '</button>' : '') + '</div></div>' + '<div class="fg-more"><span>' + gT('Ou une seule page :', 'Or a single page:') + '</span>' + all.map(k => btn(k)).join('') + '</div></div>';
+    if(!q.length) return '';
+    return box('', guideSince(c) ? gT('Mettre à jour ma fiche', 'Update my page') : gT('Remplir ma fiche', 'Fill in my page'), (q.length > 1 ? gT(q.length + ' pages à copier, et les cases se remplissent toutes seules.', q.length + ' pages to copy, and the fields fill themselves in.') : gT('Il reste une page à copier.', 'One page left to copy.')) + ' ' + gT('Vos valeurs ne sont jamais remplacées sans votre accord.', 'Your values are never replaced without your approval.'), '<button type="button" class="btn btn-primary" data-guide="">' + gT('Commencer', 'Start') + '</button>', chips([], ''));
   }
-  const g = guide, msg = g.msg ? '<div class="fg-msg">' + svgIcon('<path d="M5 13l4 4L19 7"/>') + '<span>' + g.msg + '</span></div>' : '';
-  if(g.step === 'end'){
-    const n = Object.keys(g.wrote).length;
-    return '<div class="fg on"><div class="fg-row"><div class="fg-t"><b>' + gT('C\'est terminé', 'All done') + '</b><small>' + (n ? gT(n + (n > 1 ? ' cases remplies.' : ' case remplie.'), n + (n > 1 ? ' fields filled in.' : ' field filled in.')) : gT('Aucune case vide à remplir.', 'No empty field to fill in.')) + (check.length ? ' ' + gT(check.length > 1 ? check.length + ' valeurs diffèrent des vôtres ou méritent un coup d\'œil.' : '1 valeur diffère de la vôtre ou mérite un coup d\'œil.', check.length > 1 ? check.length + ' values differ from yours or deserve a look.' : '1 value differs from yours or deserves a look.') : '') + '</small></div><div class="fg-acts">' + checkBtn + '<button type="button" class="btn btn-primary" data-guide-stop>' + gT('Fermer le guide', 'Close the guide') + '</button></div></div>' + moreHtml + '</div>';
-  }
-  const t = GUIDE[g.step], left = g.single ? 1 : guideQueue(c).length, k = /Mac/i.test(navigator.platform || '') ? 'Cmd' : 'Ctrl';
-  const keys = '<span class="fill-keys"><kbd>' + k + ' + A</kbd> <span>' + gT('puis', 'then') + '</span> <kbd>' + k + ' + C</kbd></span>', done = '<button type="button" class="btn btn-outline btn-sm" data-fill-go>' + gT('J\'ai copié', 'I have copied') + '</button>';
+  const g = guide, n = guideCheck(c).length;
+  if(g.step === 'end') return box(' on', gT(n > 1 ? n + ' valeurs à vérifier' : '1 valeur à vérifier', n > 1 ? n + ' values to check' : '1 value to check'), gT('Elles diffèrent des vôtres ou méritent un coup d\'œil. Rien ne change sans votre accord.', 'They differ from yours or deserve a look. Nothing changes without your approval.'), '<button type="button" class="btn btn-outline" data-guide-drop>' + gT('Garder mes valeurs', 'Keep my values') + '</button><button type="button" class="btn btn-primary" data-guide-check>' + gT('Vérifier', 'Check') + '</button>');
+  const t = GUIDE[g.step], k = /Mac/i.test(navigator.platform || '') ? 'Cmd' : 'Ctrl', kb = x => '<kbd>' + k + '+' + x + '</kbd>';
+  const copied = '<button type="button" class="btn btn-outline btn-sm" data-fill-go>' + gT('J\'ai copié', 'I have copied') + '</button>';
   const body = g.step === 'sec' ? '<div class="fg-do"><span class="fg-busy">' + gT('Récupération des comptes officiels...', 'Fetching the official accounts...') + '</span></div>'
-    : g.step === 'table' ? '<div class="fg-do"><span>' + gT('Le tableau ci-dessous est prêt. Au clavier :', 'The table below is ready. On your keyboard:') + '</span>' + keys + done + '</div><small>' + gT('Rien ne se passe ? Cliquez une fois dans le tableau, puis recommencez.', 'Nothing happens? Click once inside the table, then try again.') + '</small>'
-    : '<div class="fg-do"><a class="btn ' + (g.opened ? 'btn-outline btn-sm' : 'btn-primary') + '" href="' + escapeHtml(guideUrl(c, g.step)) + '" target="_blank" rel="noopener noreferrer" data-guide-open>' + (g.opened ? gT('Rouvrir la page', 'Reopen the page') : gT('Ouvrir la page', 'Open the page')) + '</a>' + (g.opened ? '<span>' + gT('Sur la page :', 'On the page:') + '</span>' + keys + '<span>' + gT('puis revenez ici.', 'then come back here.') + '</span>' + done : '<span>' + gT('Ensuite : ', 'Then: ') + k + '+A, ' + k + '+C, ' + gT('et revenez ici.', 'and come back here.') + '</span>') + '</div>';
-  return '<div class="fg on"><div class="fg-top"><span class="fg-n">' + gT('Étape ' + (g.single ? 1 : g.n + 1) + ' sur ' + (g.single ? 1 : g.n + Math.max(left, 1)), 'Step ' + (g.single ? 1 : g.n + 1) + ' of ' + (g.single ? 1 : g.n + Math.max(left, 1))) + '</span><span class="fg-bar"><i style="width:' + Math.round((g.single ? 0 : g.n) / (g.single ? 1 : g.n + Math.max(left, 1)) * 100) + '%"></i></span><button type="button" class="link-btn" data-guide-skip>' + gT('Passer cette étape', 'Skip this step') + '</button><button type="button" class="link-btn" data-guide-stop>' + gT('Arrêter', 'Stop') + '</button></div>'
-    + msg + '<div class="fg-t"><b>' + gT(t[0], t[1]) + '</b><small>' + gT(t[2], t[3]) + '</small></div>' + body + (g.warn ? '<div class="fg-warn">' + g.warn + '</div>' : '') + '</div>';
+    : g.step === 'table' ? '<div class="fg-do"><span class="fill-keys">' + kb('A') + ' <span>' + gT('puis', 'then') + '</span> ' + kb('C') + '</span><span>' + gT('dans le tableau ci-dessous.', 'in the table below.') + '</span>' + copied + '</div><small>' + gT('Rien ne se passe ? Cliquez une fois dans le tableau, puis recommencez.', 'Nothing happens? Click once inside the table, then try again.') + '</small>'
+    : '<div class="fg-do"><a class="btn ' + (g.opened ? 'btn-outline' : 'btn-primary') + '" href="' + escapeHtml(guideUrl(c, g.step)) + '" target="_blank" rel="noopener noreferrer" data-guide-open>' + (g.opened ? gT('Rouvrir la page', 'Reopen the page') : gT('Ouvrir la page', 'Open the page')) + '</a><span class="fg-then"><span>' + gT('puis, sur la page,', 'then, on the page,') + '</span> ' + kb('A') + ' ' + kb('C') + ' <span>' + gT('et fermez l\'onglet', 'and close the tab') + '</span> ' + kb('W') + '</span>' + (g.opened ? copied : '') + '</div>';
+  return '<div class="fg on"><div class="fg-top">' + chips(g.did, g.step) + '<button type="button" class="link-btn" data-guide-stop>' + gT('Arrêter', 'Stop') + '</button></div>'
+    + (g.msg ? '<div class="fg-msg">' + svgIcon('<path d="M5 13l4 4L19 7"/>') + '<span>' + g.msg + '</span></div>' : '')
+    + '<div class="fg-row"><div class="fg-t"><b>' + gT(t[0], t[1]) + '</b><small>' + gT(t[2], t[3]) + '</small>' + body + '</div>' + (g.step === 'sec' ? '' : '<button type="button" class="btn btn-outline btn-sm" data-guide-skip>' + gT('Passer', 'Skip') + '</button>') + '</div>' + (g.warn ? '<div class="fg-warn">' + g.warn + '</div>' : '') + '</div>';
 }
 function paintGuide(){
   const b = document.getElementById('fillGuide'), c = getActive();
   if(!b) return;
-  b.innerHTML = c && !roCompany && tvSymbol(c) && (ficheEditing(c) || (guide && guide.id === c.id && guide.step)) ? guideHtml(c) : '';
+  const ed = c && !roCompany && ficheEditing(c);
+  b.innerHTML = c && !roCompany && tvSymbol(c) && (ed || guideOn(c)) ? guideHtml(c)
+    : ed && ficheState(c).step === 1 ? '<div class="fg"><div class="fg-row"><div class="fg-t"><b>' + gT('Remplir ma fiche', 'Fill in my page') + '</b><small>' + gT('Indiquez d\'abord le ticker et la cotation : l\'application pourra ensuite récupérer les chiffres.', 'Enter the ticker and the exchange first: the app can then fetch the figures.') + '</small></div><div class="fg-acts"><button type="button" class="btn btn-primary" data-guide-ticker>' + gT('Indiquer le ticker', 'Enter the ticker') + '</button></div></div></div>' : '';
 }
 document.addEventListener('click', e => {
   const t = e.target.closest ? e.target : null, c = getActive();
-  if(!t || !c || !t.closest('#fillGuide')) return;
+  if(!t || !c) return;
+  if(t.closest('[data-guide-all]')){ guideStart('', true); return; }
+  if(!t.closest('#fillGuide')) return;
+  if(t.closest('[data-guide-ticker]')){ setFicheStep(2); const i = esRow('ticker') && esRow('ticker').querySelector('input'); if(i) i.focus(); return; }
   const s = t.closest('[data-guide]');
   if(s){ guideStart(s.dataset.guide); return; }
   if(!guide || guide.id !== c.id) return;
   if(t.closest('[data-guide-open]')){ fillArmedUntil = Date.now() + 15 * 60000; setTimeout(() => { if(guide){ guide.opened = true; guide.warn = ''; paintGuide(); } }, 50); }
-  else if(t.closest('[data-guide-skip]')){ guide.skip[guide.step] = true; guide.msg = ''; guideNext(c); }
-  else if(t.closest('[data-guide-stop]')){ guideGo(c, ''); guide = guide.check.length ? Object.assign(guide, { step:'' }) : null; paintGuide(); }
+  else if(t.closest('[data-guide-skip]')){ guideMark(c, guide.step); guide.did.push(guide.step); guide.msg = ''; guideNext(c); }
+  else if(t.closest('[data-guide-stop]')) guideGo(c, 'end');
+  else if(t.closest('[data-guide-drop]')){ guide = null; paintGuide(); }
   else if(t.closest('[data-guide-check]')){ const rows = guideCheck(c); openFill('', { auto:true, review:true, rows, same:0, found:rows.length }); }
 });
 function pageNum(t, en){ const m = String(t).replace(/ /g, '').match(/^([+-]?[\d.,]+)([KMBT%])?$/); if(!m || !/\d/.test(m[1])) return null; const n = parseFloat(en ? m[1].replace(/,/g, '') : m[1].replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : { n:n * ({ K:1e3, M:1e6, B:1e9, T:1e12 }[m[2]] || 1), u:m[2] || '' }; }
@@ -17843,7 +17869,7 @@ let shareUi = { id:'', link:'', busy:false, msg:'', cls:'', links:null };
 // décision et prix cible sont aussi vidés.
 function sanitizeSharedCompany(c, withNotes){
   c.position = { active:false, quantite:'', prixAchat:'', montantInvesti:'' };
-  c.decisionLog = []; c.closedTrades = []; c.alerts = []; c.thesisHistory = []; delete c.tags; delete c.fromShare; delete c.archived; delete c.fTs; delete c.scoreHist; delete c.dayChange;
+  c.decisionLog = []; c.closedTrades = []; c.alerts = []; c.thesisHistory = []; delete c.tags; delete c.fromShare; delete c.archived; delete c.fTs; delete c.gDone; delete c.scoreHist; delete c.dayChange;
   ['reviewedTs', 'priceError', 'priceUpdatedAt', 'priceMicCode', 'priceMicCodeFor', 'priceSource', 'priceDay', 'avSymbol', 'avSymbolFor'].forEach(k => { delete c[k]; });
   if(c.fields.identite) c.fields.identite.prochainRapport = '';
   if(c.fields.valorisation) delete c.fields.valorisation.graphique;   // ancienne capture (champ supprimé, build 413) : invisible, jamais partagée
@@ -18187,7 +18213,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 436;
+const APP_BUILD = 437;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
