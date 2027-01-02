@@ -15885,12 +15885,12 @@ const ES_FOLDS1 = [
   ['act', 'Actionnariat', 'Shareholders', ['nbActions']],
   ['cr', 'Compte de résultat détaillé', 'Detailed income statement', ['profitBrut','operatingIncome','impotsResultat','chargesVentes']]
 ];
-const ES_AVIS = ['moatDescription','conviction','decision','prixAchatCible','these','pointsForts','pointsFaibles','risque'];
+const ES_AVIS = ['moatDescription','conviction','decision','prixAchatCible','these','pointsForts','pointsFaibles'];
 const ES_FOLDS2 = [
   ['pres', 'Présentation de l\'entreprise et clients', 'Company overview and customers', ['activitePrincipale','autresActivites','clients']],
   ['rev', 'Revenus par source et par pays', 'Revenue by source and country', ['revenuSource','revenuPays']],
   ['mar', 'Marché et concurrence', 'Market and competition', ['partMarche','concurrents','diversificationSecteur']],
-  ['cat', 'Innovation et catalyseurs', 'Innovation and catalysts', ['innovationTech','catalyseurs']]
+  ['cat', 'Innovation, catalyseurs et risque', 'Innovation, catalysts and risk', ['innovationTech','catalyseurs','risque']]
 ];
 function esField(key){ for(const s of SECTIONS){ const f = s.fields.find(x => x.key === key); if(f) return [s, f]; } return null; }
 // Rempli, vide, ou null (case facultative, hors compteur)
@@ -15995,7 +15995,7 @@ function paintEditMode(){
   moat.querySelector('.field-label').insertAdjacentHTML('afterend', '<div class="es-pick" id="esMoat" role="group"></div>');
   dec.querySelector('.field-label').insertAdjacentHTML('afterend', '<div class="es-pick" id="esDec" role="group"></div>');
   const duo = document.createElement('div'); duo.className = 'es-duo'; duo.append(put(esCard('es-good', ''), 'pointsForts'), put(esCard('es-bad', ''), 'pointsFaibles'));
-  p3.append(trio, put(esCard('es-these', ''), 'these'), duo, put(esCard('es-bad', ''), 'risque'), moat);
+  p3.append(trio, put(esCard('es-these', ''), 'these'), duo, moat);
   p3.appendChild(esBlock('', [esRow('regleBuffett')]));
   p3.append(document.getElementById('position-card'), esBlock('', [document.getElementById('alertsBlock')]));
   const rest = Array.from(page.querySelectorAll(':scope > .section .field-row[data-f]')).filter(r => { const x = esField(r.dataset.f); return x && x[1].type.indexOf('computed') !== 0; });
@@ -18215,7 +18215,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 440;
+const APP_BUILD = 441;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
