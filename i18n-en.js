@@ -3091,6 +3091,7 @@ const I18N_EN = {
   "Repris de la fiche": "Taken from the page",
   "Moyenne des analystes sur 3 ans.": "Analyst average over 3 years.",
   "Taux annuel sur les 5 derniers exercices.": "Annual rate over the last 5 fiscal years.",
+  "Calculée avec la croissance du chiffre d'affaires et les marges prévues.": "Worked out from revenue growth and expected margins.",
   "Objectif maximum": "Highest target",
   "Objectif minimum": "Lowest target",
   "Alpha Spread ne donne pas l'EPS sur 3 ans : c'est la croissance du bénéfice net, très proche si le nombre d'actions change peu.": "Alpha Spread does not give 3-year EPS: this is the net income growth, very close if the number of shares changes little.",

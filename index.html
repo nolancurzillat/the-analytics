@@ -4640,7 +4640,8 @@ body.side-wide .si-px{ display:inline; }
 .fill-old{ color:var(--ink-soft); font-size:13.5px; overflow-wrap:anywhere; } .fill-ar{ color:var(--ink-soft); } .fill-new{ font-weight:700; } .fill-row:not(:has(:checked)) .fill-new{ font-weight:500; color:var(--ink-soft); }
 .fill-note{ font-size:12.5px; color:var(--ink-soft); margin:12px 0 16px; line-height:1.45; } #fillText{ width:100%; resize:vertical; margin-bottom:16px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:16px; }
 .fill-box .modal-actions button:disabled{ opacity:.5; cursor:default; }
-@media (max-width:759px){ #fillGuide, .es-re{ display:none; } } @media print{ #fillGuide{ display:none; } }
+.es-src{ align-self:flex-start; margin-top:7px; font-size:12.5px; text-align:left; }
+@media (max-width:759px){ #fillGuide, .es-re, .es-src{ display:none; } } @media print{ #fillGuide{ display:none; } }
 #tvPanel{ scroll-margin-top:78px; } .fill-box [data-fill-table]{ margin:12px 0 14px; } .auto-btn{ border-color:var(--accent); } .auto-btn svg{ color:#f0b400; } .auto-btn.busy{ opacity:.6; cursor:progress; } .auto-btn.busy svg{ animation:autoPulse .8s ease-in-out infinite alternate; } @keyframes autoPulse{ to{ opacity:.25; } }
 .fill-row.long{ grid-template-columns:20px minmax(0,1fr); } .fill-row.long .fill-old, .fill-row.long .fill-ar{ display:none; } .fill-row.long .fill-new{ grid-column:2; font-weight:500; font-size:13px; line-height:1.45; }
 /* En-tête de la fiche allégé (build 423, demande de l'auteur) : une ligne de boutons, dates discrètes ; on archive depuis la barre de gauche */
@@ -15923,7 +15924,7 @@ function setFicheStep(n){
   const c = getActive(), page = fichePage(); if(!c || !page) return;
   ficheState(c).step = n; page.dataset.step = n;
   if(n === 1) esSort(c);
-  refreshFiche(); esGrow(page); paintTvPanel(); paintGuide();
+  esSources(c); refreshFiche(); esGrow(page); paintTvPanel(); paintGuide();
 }
 // Rend visible l'endroit demandé (la bonne étape) et le renvoie pour y faire défiler
 function ficheReveal(x){
@@ -15958,6 +15959,15 @@ function esSort(c){
   miss.hidden = !n; done.hidden = !k;
   miss.querySelector('.es-h').innerHTML = '<b>' + gT(n > 1 ? 'Il manque ' + n + ' chiffres' : 'Il manque 1 chiffre', n > 1 ? n + ' figures missing' : '1 figure missing') + '</b><small>' + gT('Remplissez ce que vous trouvez : rien n\'est obligatoire.', 'Fill in what you can find: nothing is mandatory.') + '</small>';
   miss.querySelector('.es-h').insertAdjacentHTML('beforeend', tvFloatButton(c, 'financier'));
+}
+// Lien vers la page qui remplit une case encore vide, quand cette page n'est pas dans le parcours
+function esSources(c){
+  fichePage().querySelectorAll('.es-src').forEach(x => x.remove());
+  if(!tvSymbol(c)) return;
+  Object.keys(GUIDE_OPT).forEach(k => {
+    const r = esRow(GUIDE_OPT[k]); if(!r || esFilled(c, GUIDE_OPT[k]) || (GUIDE[k][5] && !alphaPath(c))) return;
+    r.insertAdjacentHTML('beforeend', '<button type="button" class="link-btn es-src" data-guide-one="' + k + '">' + (GUIDE[k][5] ? gT('Copier depuis Alpha Spread', 'Copy from Alpha Spread') : gT('Copier depuis TradingView', 'Copy from TradingView')) + '</button>');
+  });
 }
 // Un groupe de cases dans son cadre, toujours visible (rien à déplier, demande de l'auteur) ; titre vide = le libellé de la case suffit
 function esBlock(title, body){
@@ -16003,7 +16013,7 @@ function paintEditMode(){
   p3.appendChild(esBlock(gT('Mes propres champs', 'My own fields'), rest.concat(custom, add)));
   p3.insertAdjacentHTML('beforeend', '<div class="es-next"><button type="button" class="btn btn-primary" data-fiche-edit="0">' + gT('Voir ma fiche', 'See my page') + ' &rarr;</button></div>');
   page.querySelectorAll('.es-pane textarea').forEach(t => { if(t.offsetParent) autoGrow(t); });
-  refreshFiche();
+  esSources(c); refreshFiche();
 }
 function esPaintPicks(c){
   const m = document.getElementById('esMoat'), d = document.getElementById('esDec');
@@ -17070,7 +17080,7 @@ const GUIDE = {   // nom, nom anglais, contenu, contenu anglais, adresse
   income:['Résultats', 'Results', 'Croissances sur 5 ans, impôts, SG&A', '5-year growth, taxes, SG&A', 'financials-income-statement/'],
   stats:['Statistiques', 'Statistics', 'Dette nette, PE moyen sur 5 ans, nombre d\'actions', 'Net debt, 5-year average PE, number of shares', 'financials-statistics-and-ratios/'],
   dividends:['Dividendes', 'Dividends', 'Croissance du dividende sur 5 ans, fréquence', '5-year dividend growth, frequency', 'financials-dividends/'],
-  forecast:['Prévisions', 'Forecasts', 'Alpha Spread : croissance attendue du chiffre d\'affaires, objectifs et consensus des analystes', 'Alpha Spread: expected revenue growth, analyst targets and consensus', 'analyst-estimates', true],
+  forecast:['Prévisions', 'Forecasts', 'Alpha Spread : croissances attendues du chiffre d\'affaires et du bénéfice, objectifs et consensus des analystes', 'Alpha Spread: expected revenue and profit growth, analyst targets and consensus', 'analyst-estimates', true],
   profit:['Bénéfice prévu', 'Expected profit', 'Alpha Spread : croissance attendue du bénéfice net', 'Alpha Spread: expected net income growth', 'analyst-estimates?forecast=net_income', true],
   solvency:['Solvabilité', 'Solvency', 'Alpha Spread : score de solvabilité sur 100', 'Alpha Spread: solvency score out of 100', 'solvency', true],
   profile:['Profil', 'Profile', 'PDG, siège, secteur, activité, prochain rapport', 'CEO, headquarters, sector, business, next report', ''],
@@ -17099,13 +17109,15 @@ const GUIDE_FIELDS = {
   income:[['financier.croissanceCA', 'cagr'], ['financier.croissanceBenef', 'cagr'], ['financier.impotsResultat']],
   stats:[['financier.detteNette'], ['financier.nbActions', 'closelyHeld'], ['valorisation.peHistorique'], ['valorisation.epsEstime1an']],
   dividends:[['identite.politiqueDividende', 'croissance'], ['identite.politiqueDividende', 'frequence']],
-  forecast:[['croissance.croissanceAttendueCA', 'cagr'], ['valorisation.wallStreet', 'max'], ['valorisation.wallStreet', 'reco']],
+  forecast:[['croissance.croissanceAttendueCA', 'cagr'], ['croissance.croissanceAttendueBenef', 'cagr'], ['valorisation.wallStreet', 'max'], ['valorisation.wallStreet', 'reco']],
   profit:[['croissance.croissanceAttendueBenef', 'cagr']],
   solvency:[['financier.scoreSolvabilite']],
   profile:[['identite.ceo'], ['identite.activitePrincipale'], ['identite.secteur', 'secteur'], ['identite.paysSiege', 'siegeSocial'], ['identite.nbEmployes'], ['identite.dateCreation']],
   segments:[['financier.revenuSource']]
 };
-const GUIDE_TTM = ['sec', 'table', 'income', 'stats', 'forecast', 'profit'];   // pages à refaire quand un rapport est publié
+// Pages qui ne remplissent qu'une ou deux cases : HORS du parcours (demande de l'auteur : trop de pages pour trop peu de chiffres), ouvertes par un lien sous la case vide
+const GUIDE_OPT = { profit:'croissanceAttendueBenef', solvency:'scoreSolvabilite', segments:'revenuSource' };
+const GUIDE_TTM = ['sec', 'table', 'income', 'stats', 'forecast'];   // pages à refaire quand un rapport est publié
 function guideSince(c){ const r = reportInfo(c); return r && r.due ? new Date(r.iso + 'T00:00:00').getTime() : 0; }
 // Page déjà faite (ou passée) : enregistré DANS la fiche (`c.gDone`, date ; négatif = la SEC n'a rien donné), pour ne jamais la reproposer après un rechargement
 function guideDone(c, key){ const t = Math.abs((c.gDone || {})[key] || 0); return t > 0 && !(GUIDE_TTM.includes(key) && t < guideSince(c)); }
@@ -17119,17 +17131,19 @@ function guideNeeds(c, key){
   return F.filter(miss).length * 2 >= F.length;
 }
 function guideQueue(c){
-  const sk = (guide && guide.id === c.id && guide.skip) || {}, todo = k => !guideDone(c, k) && !sk[k] && guideNeeds(c, k);
+  if(guide && guide.id === c.id && guide.one) return [];
+  const sk = (guide && guide.id === c.id && guide.skip) || {}, todo = k => !GUIDE_OPT[k] && !guideDone(c, k) && !sk[k] && guideNeeds(c, k);
   const sec = todo('sec') || (guideDone(c, 'sec') && c.gDone.sec > 0);   // les comptes de la SEC rendent la page « Résultats » inutile
   return Object.keys(GUIDE).filter(k => todo(k) && !(k === 'income' && sec));
 }
 function guideNew(c, all){ guide = { id:c.id, step:'', did:[], skip:{}, wrote:{}, check:guide && guide.id === c.id ? guide.check : [], msg:'', warn:'', all:!!all }; if(!ficheEditing(c) || ficheMode.id !== c.id){ ficheMode = { id:c.id, edit:true }; render(); } ficheMode = { id:c.id, edit:true }; }
 // key : commencer par cette page ; all : tout reprendre depuis le début
-function guideStart(key, all){
+function guideStart(key, all, one){
   const c = getActive();
   if(!c || roCompany || !tvSymbol(c)) return;
   if(all) c.gDone = {};
   if(!guideOn(c)) guideNew(c, all);
+  guide.one = !!one;
   if(key) guideGo(c, key); else guideNext(c);
   const b = document.getElementById('fillGuide');
   if(b && b.firstChild) window.scrollTo({ top:b.getBoundingClientRect().top + window.scrollY - 78, behavior:'smooth' });
@@ -17215,6 +17229,8 @@ document.addEventListener('click', e => {
   const t = e.target.closest ? e.target : null, c = getActive();
   if(!t || !c) return;
   if(t.closest('[data-guide-all]')){ guideStart('', true); return; }
+  const opt = t.closest('[data-guide-one]');
+  if(opt){ guideStart(opt.dataset.guideOne, false, true); return; }
   if(!t.closest('#fillGuide')) return;
   if(t.closest('[data-guide-ticker]')){ setFicheStep(2); const i = esRow('ticker') && esRow('ticker').querySelector('input'); if(i) i.focus(); return; }
   const s = t.closest('[data-guide]');
@@ -17271,7 +17287,11 @@ function pageParse(c, text){
       const g = T.match(/Analysts expect (?:revenue|net income) to (\w+)\s*(?:by )?(-?[\d.,]+) ?% a year/i), rate = g ? num1(g[2]) * (/grow|increase|rise/i.test(g[1]) ? 1 : -1) : null;
       const p5 = T.match(/Past growth per year[\s\S]{0,60}?5 years\s*([+-]?[\d.,]+) ?%/i), ni = kind === 'profit', past = ni ? 'financier.croissanceBenef' : 'financier.croissanceCA';
       if(rate !== null) add(ni ? 'croissance.croissanceAttendueBenef' : 'croissance.croissanceAttendueCA', 'cagr', dec(fillRound(rate)), { n:rate, unit:'%', note:'Moyenne des analystes sur 3 ans.' });
-      if(ni && rate !== null && !has0('valorisation.croissanceEstimeeEps', 'cagr')) add('valorisation.croissanceEstimeeEps', 'cagr', dec(fillRound(rate)), { n:rate, unit:'%', on:false, note:'Alpha Spread ne donne pas l\'EPS sur 3 ans : c\'est la croissance du bénéfice net, très proche si le nombre d\'actions change peu.' });
+      // Page Prévisions : le bénéfice net se déduit du CA et des marges nettes prévues (tableau « Of every $100 of revenue »), ce qui évite une deuxième page. Vérifié : Microsoft 18,8 % contre 18,9 %.
+      const q = !ni && rate !== null && T.match(/Of every .100 of revenue\s+FY (\d{4}) estimates\s*.\s*change from FY (\d{4})[\s\S]*?Net (?:profit|loss)\s+(-?)[^\d\s]?([\d.]+)\s+([+-][\d.]+)/i), m1 = q ? +(q[3] + q[4]) : 0, m0 = q ? m1 - +q[5] : 0;
+      const net = ni ? rate : q && +q[1] - +q[2] === 3 && m1 > 0 && m0 > 0 ? ((1 + rate / 100) * Math.pow(m1 / m0, 1 / 3) - 1) * 100 : null;
+      if(!ni && net !== null && !has0('croissance.croissanceAttendueBenef', 'cagr')) add('croissance.croissanceAttendueBenef', 'cagr', dec(fillRound(net)), { n:net, unit:'%', note:'Calculée avec la croissance du chiffre d\'affaires et les marges prévues.' });
+      if(net !== null && !has0('valorisation.croissanceEstimeeEps', 'cagr')) add('valorisation.croissanceEstimeeEps', 'cagr', dec(fillRound(net)), { n:net, unit:'%', on:false, note:'Alpha Spread ne donne pas l\'EPS sur 3 ans : c\'est la croissance du bénéfice net, très proche si le nombre d\'actions change peu.' });
       if(p5 && !has0(past, 'cagr')) add(past, 'cagr', dec(fillRound(num1(p5[1]))), { n:num1(p5[1]), unit:'%', note:'Taux annuel sur les 5 derniers exercices.' });
       const w = T.match(/price target for \S+ is ([\d ,.]+?) ?([A-Z]{3}) with a low forecast of ([\d ,.]+?) ?[A-Z]{3} and a high forecast of ([\d ,.]+?) ?[A-Z]{3}/i), a = T.match(/avg\. ?([\d.]+) of 5/i);
       if(!ni && w && { USD:'$', EUR:'€' }[w[2].toUpperCase()] === c.currency) [['max', w[4], 'Objectif maximum'], ['moy', w[1], 'Objectif moyen'], ['min', w[3], 'Objectif minimum']].forEach(x => { const n = num1(x[1]); if(n > 0 && !(x[0] === 'moy' && has0('valorisation.wallStreet', 'moy'))) add('valorisation.wallStreet', x[0], dec(fillRound(n)), { n, unit:c.currency, name:x[2] }); });
@@ -18251,7 +18271,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 442;
+const APP_BUILD = 443;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
