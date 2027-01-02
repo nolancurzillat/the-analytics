@@ -4660,6 +4660,70 @@ body.side-wide .si-px{ display:inline; }
 .vb-dark{ --card:#111c36; --border:rgba(255,255,255,.14); --ink:#f4f7ff; --ink-soft:#b6c3de; --green:#4ade80; --red:#f87171; padding:16px 20px; }
 .lecture .section-body .lv-panel > .field-row.lv-wide:has(.vb){ padding:0 !important; border:0 !important; background:none; }
 @media (max-width:640px){ .vb:not(.vb-dark){ padding:15px 16px; gap:14px; } .vb:not(.vb-dark) .vb-ring{ flex-basis:74px; width:74px; height:74px; } .vb:not(.vb-dark) .vb-ring b{ font-size:22px; } .vb:not(.vb-dark) .vb-m{ flex:1 1 170px; } .vb:not(.vb-dark) .vb-t{ font-size:20px; } .vb:not(.vb-dark) .vb-s{ flex-basis:100%; } }
+/* ---------- Fiche en étapes (modification) et en onglets (lecture), build 435 ---------- */
+.saisie > .section, .saisie #company-kpis, .lecture #company-kpis, .lecture > .section{ display:none; }
+.saisie .es-pane{ display:none; } .saisie[data-step="1"] > .es-pane[data-step="1"], .saisie[data-step="2"] > .es-pane[data-step="2"], .saisie[data-step="3"] > .es-pane[data-step="3"]{ display:flex; flex-direction:column; gap:18px; }
+.saisie:not([data-step="1"]) :is(#fillGuide, #tvPanel){ display:none; }
+.lecture:not([data-tab="vue"]) > :is(#overview, #tvPanel){ display:none; }
+.lecture[data-tab="sec-identite"] > #sec-identite, .lecture[data-tab="sec-financier"] > #sec-financier, .lecture[data-tab="sec-croissance"] > #sec-croissance, .lecture[data-tab="sec-valorisation"] > #sec-valorisation, .lecture[data-tab="sec-personnelle"] > #sec-personnelle, .lecture[data-tab="insights-section"] > #insights-section, .lecture[data-tab="position-card"] > #position-card{ display:block; }
+.fiche-tabs{ margin:18px 0 20px; } .fiche-tabs button{ font-size:14.5px; padding:9px 17px; } .fiche-tabs button.active{ font-weight:700; }
+/* Étapes */
+.es-nav{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin:18px 0; }
+.es-nav button{ position:relative; overflow:hidden; display:flex; align-items:center; gap:13px; padding:14px 18px 17px; text-align:left; border:1px solid var(--border); border-radius:14px; background:var(--card); color:var(--ink); font:inherit; cursor:pointer; }
+.es-nav button:hover{ border-color:var(--accent); } .es-nav button.on{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 13%, var(--card)); }
+.es-n{ flex:0 0 auto; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-weight:700; background:color-mix(in srgb, var(--ink) 10%, transparent); } .es-nav .on .es-n{ background:var(--accent); color:#fff; }
+.es-t b{ display:block; font-size:16px; line-height:1.25; } .es-t small{ font-size:13px; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.es-b{ position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--border); } .es-b u{ display:block; height:100%; background:var(--accent); transition:width .3s; } .es-nav .full .es-b u{ background:var(--green); }
+.es-card{ padding:20px 24px 22px; border:1px solid var(--border); border-radius:16px; background:var(--card); } .es-card[hidden], .es-grp[hidden], .lv-top[hidden]{ display:none; }
+.es-h{ display:flex; flex-wrap:wrap; align-items:center; gap:3px 14px; margin-bottom:16px; } .es-h b{ font-family:var(--font-serif); font-size:20px; } .es-h small{ font-size:13.5px; color:var(--ink-soft); } .es-h .sec-edit{ margin-left:auto; }
+.es-miss{ border-color:color-mix(in srgb, #f2994a 55%, var(--border)); } .es-miss .es-h b{ color:color-mix(in srgb, #f2994a 78%, var(--ink)); }
+.es-pane .es-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:18px 24px; align-items:start; } .es-pane .es-grid > .field-row{ grid-column:auto; }
+.es-pane .es-grid > .field-row:is([data-f="secteur"], [data-f="paysSiege"]):has(.duo-row){ grid-column:span 2; } .es-grid :is(.es-more, .value-with-note .computed, .scale-badge, .rpt-note, .price-auto-row), .es-grid [data-f^="croissance"] :is(.duo-item + .duo-item:has(> .computed), .duo-item:has(> input[data-duo-sub="cagr"]) > .duo-label){ display:none; }
+.es-grid :is(.value-with-suffix, .value-with-badge, .value-with-note, .duo-row, .duo-item){ display:flex; flex-wrap:nowrap; align-items:center; gap:8px; width:100%; } .es-pane .es-grid .field-value input[type=text], .es-pane .es-grid .field-value input[type=date]{ field-sizing:fixed; width:100% !important; min-width:0; flex:1 1 0; } .es-grid .value-suffix{ margin:0; min-width:12px; } .es-grid .duo-item{ flex:1 1 0; min-width:0; } .es-grid .gc-toggle{ font-size:12.5px; }
+/* Chiffres déjà là : une ligne chacun, la case n'apparaît qu'au survol ou au clic */
+.es-cols{ columns:2; column-gap:46px; } .es-grp{ break-inside:avoid; margin-bottom:22px; } .es-grp h4{ margin:0 0 4px; font-size:13px; font-weight:700; color:var(--ink-soft); }
+.es-pane .es-line{ display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:2px 12px; padding:5px 0; border-bottom:1px solid var(--border); } .es-pane .es-line:last-child{ border-bottom:0; }
+.es-line > .field-label{ flex:1 1 0; min-width:96px; align-self:center; font-size:14px; font-weight:500; } .es-line > .field-label[data-tooltip]:after{ opacity:0; } .es-line:hover > .field-label[data-tooltip]:after{ opacity:1; }
+.es-line > .field-value{ flex:0 1 auto; min-width:0; max-width:72%; } .es-line :is(.value-with-suffix, .value-with-badge, .value-with-note, .duo-row){ display:flex; flex-wrap:nowrap; align-items:center; justify-content:flex-end; gap:4px; } .es-line .value-suffix{ margin-left:0; line-height:1.4; } .es-line .scale-badge{ margin-left:4px; }
+.es-pane .es-line .field-value :is(input[type=text], input[type=date]){ border-color:transparent; background:transparent; text-align:right; padding:6px 8px; font-weight:700; font-variant-numeric:tabular-nums; } .es-pane .es-line .field-value input:is(:hover, :focus){ border-color:var(--border-strong); background:var(--field); }
+.es-line .computed{ padding:6px 8px; background:transparent; color:var(--ink); font-weight:700; min-width:0; } .es-line .value-with-note .computed{ display:none; } .es-line :is(.country-picker-display){ border-color:transparent; background:transparent; } .es-line .rpt-note, .es-line .price-status{ font-size:12px; } .es-line #priceGuideLink{ display:none; } .es-line .price-auto-row{ justify-content:flex-end; text-align:right; }
+.es-line:not(.es-open) :is(.duo-item + .duo-item:has(.computed), .duo-label, .gc-box, .gc-toggle){ display:none; } .es-more{ padding:5px; border:0; background:none; color:var(--ink-soft); cursor:pointer; line-height:0; } .es-more:hover{ color:var(--accent); }
+.es-line.es-open{ padding:12px 0; } .es-line.es-open > .field-value{ flex:1 1 100%; max-width:none; } .es-line.es-open .duo-row{ justify-content:flex-start; flex-wrap:wrap; } .es-pane .es-line.es-open .field-value input{ border-color:var(--border-strong); background:var(--field); }
+.es-line:is([data-f="paysSiege"], [data-f="secteur"]) > .field-value{ max-width:78%; } .es-line:is([data-f="paysSiege"], [data-f="secteur"]) .duo-row{ flex-direction:column; align-items:flex-end; gap:0; }
+/* Blocs à ouvrir */
+.es-fold{ border-top:1px solid var(--border); } .es-folds > .es-fold:first-child{ border-top:0; }
+.es-fold > summary{ display:flex; align-items:center; gap:12px; padding:14px 2px; font-size:15.5px; font-weight:600; cursor:pointer; list-style:none; } .es-fold > summary::-webkit-details-marker{ display:none; } .es-fold > summary::before{ content:''; flex:0 0 auto; width:8px; height:8px; margin:0 4px 0 2px; border:solid var(--ink-soft); border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform .15s; } .es-fold[open] > summary::before{ transform:rotate(45deg); }
+.es-fold > summary em{ margin-left:auto; font-style:normal; font-size:13px; font-weight:500; color:var(--ink-soft); } .es-fold > summary em.ok{ color:var(--green); font-weight:700; } .es-fold > summary:hover span{ color:var(--accent); }
+.es-pane .es-fb.section-body{ padding:8px 0 22px; } .es-fb > :is(#position-card, #alertsBlock){ grid-column:1 / -1; margin:0; } .es-fb #position-card{ border-radius:12px; box-shadow:none; } .es-folds > .es-h{ margin-bottom:6px; }
+/* Mon avis */
+.es-trio{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:18px; } .es-duo{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; } .es-pane .es-card > .field-row{ grid-column:auto; margin:0; }
+.es-pane[data-step="2"] .field-label{ font-size:16px; font-weight:700; } .es-pane[data-step="2"] .thesis-row .field-label{ font-size:22px; } .es-pane[data-step="2"] .rich-textarea{ min-height:96px; } .es-pane[data-step="2"] .thesis-row .rich-textarea{ min-height:130px; }
+.es-pane .rich-textarea[data-ph]:empty:before{ content:attr(data-ph); } .es-good{ border-top:3px solid var(--green); } .es-bad{ border-top:3px solid var(--red); } .es-these{ border-color:color-mix(in srgb, #f0b400 50%, var(--border)); }
+.es-pick{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0; } .es-pick button{ padding:9px 16px; border:1px solid var(--border-strong); border-radius:10px; background:var(--field); color:var(--ink); font:inherit; font-size:14.5px; font-weight:600; cursor:pointer; } .es-pick button:hover{ border-color:var(--pc, var(--accent)); }
+.es-pick button[aria-pressed="true"]{ border-color:var(--pc, var(--accent)); background:color-mix(in srgb, var(--pc, var(--accent)) 26%, var(--card)); box-shadow:inset 0 0 0 1px var(--pc, var(--accent)); } #esMoat button{ min-width:44px; padding:9px 0; } .es-dec .decision-picker > :not(.dp-hint), .es-moat .moat-row{ display:none; }
+.es-next{ display:flex; justify-content:flex-end; flex-wrap:wrap; gap:12px; } .es-next .btn{ margin:0; }
+/* Vue d'ensemble */
+#overview{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin-bottom:18px; } .fo-wide{ grid-column:1 / -1; }
+.fo-card{ padding:22px 26px; border:1px solid var(--border); border-radius:16px; background:var(--card); } .fo-card h3{ margin:0; font-family:var(--font-serif); font-size:20px; line-height:1.25; } .fo-card p{ margin:5px 0 0; font-size:14px; color:var(--ink-soft); } .fo-card p b{ color:var(--ink); }
+.fo-score{ display:flex; align-items:center; gap:26px; background:linear-gradient(120deg, color-mix(in srgb, var(--k) 15%, var(--card)), var(--card) 65%); } .fo-score h3{ font-size:25px; }
+.fo-ring{ position:relative; flex:0 0 138px; width:138px; height:138px; padding:0; border:0; background:none; color:var(--ink); cursor:pointer; } .fo-ring svg{ position:absolute; inset:0; } .fo-ring circle{ fill:none; stroke-width:12; stroke-linecap:round; } .fo-ring circle:first-child{ stroke:color-mix(in srgb, var(--ink) 12%, transparent); } .fo-ring b{ position:relative; font-family:var(--font-ui); font-size:43px; font-weight:750; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.fo-me{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin-top:13px; } .fo-stars{ gap:3px; padding:0; } .fo-stars :is(.star-slot, .star-empty, .star-fill){ height:20px; cursor:default; } .fo-stars :is(.star-slot, .star-empty){ width:20px; } .fo-stars svg{ width:20px; height:20px; }
+.fo-axes{ display:flex; flex-direction:column; justify-content:space-around; gap:9px; } .fo-axes > div{ display:grid; grid-template-columns:112px minmax(0,1fr) 34px; align-items:center; gap:14px; font-size:15px; } .fo-axes i{ height:11px; border-radius:6px; overflow:hidden; background:color-mix(in srgb, var(--ink) 10%, transparent); } .fo-axes u{ display:block; height:100%; border-radius:6px; } .fo-axes b{ text-align:right; font-size:17px; font-variant-numeric:tabular-nums; }
+.fo-h{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:10px; } .fo-h h3{ margin-right:auto; } .fo-chip{ padding:5px 13px; border-radius:99px; font-size:13.5px; font-weight:600; background:color-mix(in srgb, var(--ink) 9%, transparent); } .fo-chip.good{ color:var(--green); background:color-mix(in srgb, var(--green) 15%, transparent); } .fo-chip.bad{ color:var(--red); background:color-mix(in srgb, var(--red) 15%, transparent); }
+.fo-tiles{ display:grid; grid-template-columns:repeat(var(--n, 4), minmax(0,1fr)); gap:14px; } .fo-tile{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:15px 10px; text-align:center; border:1px solid color-mix(in srgb, var(--t, var(--border)) 45%, var(--border)); border-radius:14px; background:color-mix(in srgb, var(--t, transparent) 11%, var(--card)); } .fo-tile span{ font-size:13.5px; color:var(--ink-soft); } .fo-tile b{ font-size:26px; font-weight:750; line-height:1.15; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .fo-tile small{ min-height:17px; font-size:12.5px; color:color-mix(in srgb, var(--t, var(--ink-soft)) 60%, var(--ink)); }
+.fo-txt{ margin-top:9px; font-size:16px; line-height:1.65; } .fo-these{ border-color:color-mix(in srgb, #f0b400 60%, var(--border)); background:color-mix(in srgb, #f0b400 7%, var(--card)); } .fo-these h3{ color:#a8780a; } :root[data-theme="dark"] .fo-these h3{ color:#f2c230; } .fo-pt{ border-top:3px solid var(--red); } .fo-pt.good{ border-top-color:var(--green); } .fo-empty{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-style:dashed; color:var(--ink-soft); } .fo-empty .btn{ margin:0; }
+/* Visuels en tête des onglets */
+.lv-top{ grid-column:1 / -1; padding:20px 26px; border:1px solid var(--border); border-radius:14px; background:var(--card); } .p100-t{ margin-bottom:12px; font-size:18px; font-weight:700; }
+.p100-b{ display:flex; gap:3px; height:50px; border-radius:10px; overflow:hidden; } .p100-b span{ display:flex; align-items:center; justify-content:center; min-width:0; color:#fff; font-size:17px; font-weight:750; white-space:nowrap; } .p100-k{ display:flex; flex-wrap:wrap; gap:6px 24px; margin-top:12px; font-size:14px; color:var(--ink-soft); } .p100-k i{ display:inline-block; width:10px; height:10px; margin-right:7px; border-radius:3px; } .p100-k b{ color:var(--ink); }
+.gp-w{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px 50px; } .gp-b{ display:flex; align-items:flex-end; gap:16px; } .gp-b > div{ flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; text-align:center; } .gp-b b{ font-size:16px; white-space:nowrap; } .gp-b i{ width:100%; max-width:110px; border-radius:8px 8px 3px 3px; background:color-mix(in srgb, var(--sec-c) 38%, var(--card)); } .gp-b .gp-1 i{ background:var(--sec-c); } .gp-b .gp-2 i{ border:2px dashed var(--sec-c); background:color-mix(in srgb, var(--sec-c) 14%, var(--card)); } .gp-b span{ font-size:13px; color:var(--ink-soft); }
+@media (max-width:1000px){ #overview, .es-trio, .es-duo{ grid-template-columns:minmax(0,1fr); } .es-cols{ columns:1; } }
+@media (max-width:640px){
+  .saisie .es-pane{ gap:12px !important; } .es-nav{ gap:7px; margin:12px 0; } .es-nav button{ flex-direction:column; gap:5px; padding:9px 5px 12px; text-align:center; } .es-n{ width:25px; height:25px; font-size:13px; } .es-t b{ font-size:12.5px; } .es-t small{ font-size:11.5px; } .es-card{ padding:14px; border-radius:13px; } .es-h b{ font-size:17.5px; }
+  .es-pane .es-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 12px; } #esMoat{ display:grid; grid-template-columns:repeat(5, 1fr); } .es-line > .field-label{ font-size:13.5px; }
+  #overview{ gap:11px; } .fo-card{ padding:15px; } .fo-score{ gap:15px; } .fo-ring{ flex-basis:96px; width:96px; height:96px; } .fo-ring b{ font-size:30px; } .fo-score h3{ font-size:19px; } .fo-axes > div{ grid-template-columns:92px minmax(0,1fr) 28px; gap:9px; font-size:13.5px; } .fo-tiles{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; } .fo-tile{ padding:11px 6px; } .fo-tile b{ font-size:21px; } .fo-txt{ font-size:15px; } .lv-top{ padding:14px; } .p100-b{ height:42px; } .p100-b span{ font-size:14px; } .gp-b{ gap:9px; } .gp-b b{ font-size:13.5px; }
+  .fiche-tabs{ margin:10px 0; }
+}
+@media print{ .lecture > .section, .lecture > #overview{ display:block !important; } .fiche-tabs{ display:none; } }
 </style>
 </head>
 <body>
@@ -8006,7 +8070,7 @@ function buildPieSvgInner(arr, colorByIdx){
 // Éléments [data-goto="<id>"] : un clic (ou Entrée / Espace) fait défiler en douceur jusqu'à l'élément désigné.
 // Délégué et posé une seule fois, car l'en-tête de l'analyse est redessiné à chaque mise à jour. Utilisé par le score composite de l'en-tête.
 function initGotoLinks(){
-  const go = el => { const t = document.getElementById(el.dataset.goto); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); };
+  const go = el => { const t = ficheReveal(el.dataset.goto); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); };
   document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-goto]'); if(el) go(el); });
   document.addEventListener('keydown', e => {
     if(e.key !== 'Enter' && e.key !== ' ') return;
@@ -8477,6 +8541,7 @@ function refreshDerived(){
   refreshSectionNavPosition();
   renderTabs();
   paintReadMode();
+  refreshFiche();
 }
 function refreshSectionNavPosition(){
   const c = getActive();
@@ -12163,7 +12228,7 @@ function paintNotifPanel(){
     closeNotifPanel();
     selectCompany(b.dataset.nfOpen);
     const jump = b.dataset.nfJump;
-    if(jump) setTimeout(() => { const t = document.getElementById(jump); if(t) t.scrollIntoView({ behavior:'smooth', block:'center' }); }, 120);
+    if(jump) setTimeout(() => { const t = ficheReveal(jump); if(t) t.scrollIntoView({ behavior:'smooth', block:'center' }); }, 120);
   }));
   p.querySelectorAll('[data-nf-ack]').forEach(b => b.addEventListener('click', () => {
     const [cid, aid] = b.dataset.nfAck.split('|');
@@ -12517,7 +12582,7 @@ function buildCompanyMeta(c){
   const alertChips = alerts.slice(0, 2).map(a => `<span class="chip chip-alert">${ALERT_ZAP} ${escapeHtml(alertText(c, a))}</span>`).join('') + (alerts.length > 2 ? `<span class="chip chip-alert">+${alerts.length - 2}</span>` : '');
   const shareChip = c.fromShare ? `<span class="chip chip-recv" data-tooltip="<div class='tt-desc'>Analyse ajoutée depuis une analyse que l'on vous a envoyée. Elle est maintenant à vous : vous pouvez la modifier.</div>">Reçue</span>` : '';
   const archChip = c.archived ? `<span class="chip chip-arch" data-tooltip="<div class='tt-desc'>Analyse archivée : elle n'apparaît plus dans la barre de gauche ni dans Mon espace. Cliquez sur « Désarchiver » pour la remettre.</div>">Archivée</span>` : '';
-  return archChip + progressChip + shareChip + reportChip + alertChips + out;
+  return archChip + (c === roCompany || !ficheEditing(c) ? progressChip : (s => s.score === null ? '' : `<span class="chip"><b style="color:${scoreColor5(s.score)}">${Math.round(s.score)}</b>&nbsp;/ 100</span>`)(computeScoreInfo(c))) + shareChip + reportChip + alertChips + out;
 }
 function buildCompanyKpis(c){
   const sinfo = computeScoreInfo(c);
@@ -13704,7 +13769,7 @@ function bindJournalFeed(){
   const feed = document.getElementById('jrFeed');
   feed.querySelectorAll('[data-jr-open]').forEach(b => b.addEventListener('click', () => {
     selectCompany(b.dataset.jrOpen);
-    setTimeout(() => { const t = document.getElementById('sec-personnelle'); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
+    setTimeout(() => { const t = ficheReveal('sec-personnelle'); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
   }));
   // Suppression en deux temps (un premier clic demande « Confirmer ? » pendant 3 s) : un clic ne doit pas effacer par erreur.
   feed.querySelectorAll('.jr-del').forEach(b => b.addEventListener('click', () => {
@@ -14057,7 +14122,7 @@ function renderCalendarView(){
   main.querySelectorAll('[data-cal-open]').forEach(b => b.addEventListener('click', () => {
     const edit = b.dataset.calEdit === '1';
     selectCompany(b.dataset.calOpen, edit);
-    if(edit) setTimeout(() => { const t = document.querySelector('[data-field="prochainRapport"]'); if(t){ t.scrollIntoView({ behavior:'smooth', block:'center' }); t.focus({ preventScroll:true }); } }, 80);
+    if(edit) setTimeout(() => { const t = ficheReveal(document.querySelector('[data-field="prochainRapport"]')); if(t){ t.scrollIntoView({ behavior:'smooth', block:'center' }); t.focus({ preventScroll:true }); } }, 80);
   }));
 }
 function goCompare(){
@@ -14446,7 +14511,7 @@ function bindSpace(){
   main.querySelectorAll('[data-rec-open]').forEach(el => el.addEventListener('click', () => {
     selectCompany(el.dataset.recOpen, el.dataset.recEdit === '1');
     const jump = el.dataset.recJump;
-    if(jump) setTimeout(() => { const t = document.getElementById(jump); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
+    if(jump) setTimeout(() => { const t = ficheReveal(jump); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
   }));
   document.querySelectorAll('[data-conflict-clean]').forEach(b => b.addEventListener('click', deleteConflictCopies));
   document.querySelectorAll('[data-keys-tip]').forEach(b => b.addEventListener('click', () => {
@@ -14634,12 +14699,12 @@ const LEARN_CHAPTERS = [
       ]),
       LH(`Les repères visuels à connaître`),
       LDEFS([
-        [`Lire ou modifier`, `Une fiche bien remplie s'ouvre en lecture, comme une page mise en forme. Cliquez sur « Modifier » pour changer une case, puis sur « Terminer » pour revenir à la lecture.`],
+        [`Lire ou modifier`, `Une fiche dont les chiffres sont là s'ouvre en lecture, comme un tableau de bord. « Modifier » ouvre le remplissage en trois étapes : les chiffres, votre avis, puis les parties facultatives. « Terminer » revient à la lecture.`],
         [`Le graphique et les chiffres`, `Sous l'en-tête de la fiche, trois onglets fournis par TradingView : le graphique du cours, les chiffres clés et les actualités. Ils s'affichent une fois que vous avez accepté les marchés.`],
         [`Le petit « i »`, `En modification, survolez-le pour lire la définition d'un champ. En lecture, il suffit de survoler la case.`],
         [`Les cases sur fond bleu`, `Elles sont calculées automatiquement (PE, PEG, marges...) : vous n'avez rien à saisir.`],
         [`Les pastilles de couleur`, `Le barème d'un indicateur : vert foncé très bon, vert clair bon, jaune moyen, rouge mauvais. Une pastille grise signifie « pas assez de données ».`],
-        [`La barre de navigation`, `En haut de la fiche, elle vous fait sauter d'une section à l'autre. La pastille « Position » passe au vert ou au rouge selon votre gain.`],
+        [`Les onglets de la fiche`, `En lecture, la « Vue d'ensemble » résume tout sur une page : note, prix, chiffres clés et thèse. Les autres onglets donnent le détail de chaque partie.`],
         [`Les étoiles`, `Votre conviction, de 0 à 5 par demi-étoile. Elles apparaissent aussi dans la liste de gauche.`],
       ]),
       LH(`Saisir les chiffres facilement`),
@@ -14880,7 +14945,7 @@ const LEARN_FAQ = [
   [`Que fait la bascule $ / € en haut de la fiche ?`, `Elle change la devise affichée dans toute l'analyse. Elle ne convertit jamais les montants déjà saisis : si vous changez de devise, ressaisissez vos chiffres dans la nouvelle.`],
   [`À quelle fréquence faut-il mettre une analyse à jour ?`, `À chaque publication de résultats (trimestrielle ou annuelle), et quand un événement important change la situation de l'entreprise. Le prix, lui, peut se mettre à jour automatiquement.`],
   [`L'application me dit-elle quoi acheter ?`, `Non. Elle vous aide à structurer votre réflexion et à comparer vos idées. Elle ne recommande jamais d'acheter ou de vendre : la décision vous appartient.`],
-  [`Comment être prévenu d'un rapport ou d'un cours à surveiller ?`, `Renseignez la « Date du prochain rapport » dans l'Identité d'une analyse, et créez des alertes de cours dans la section Décision. La cloche en haut vous signale ce qui demande votre attention. Ce sont des rappels dans l'application : aucun e-mail n'est envoyé.`],
+  [`Comment être prévenu d'un rapport ou d'un cours à surveiller ?`, `Cliquez sur « Modifier » dans une analyse : la date du prochain rapport est dans l'étape « Chiffres », les alertes de cours dans « Pour aller plus loin ». La cloche en haut vous signale ce qui demande votre attention. Ce sont des rappels dans l'application : aucun e-mail n'est envoyé.`],
   [`Comment envoyer une analyse à quelqu'un ?`, `Ouvrez l'analyse et cliquez sur « Partager » en haut à droite. Avec un compte, créez un <strong>lien</strong> à envoyer par message ; sans compte, téléchargez un <strong>fichier</strong>. Vous choisissez d'inclure ou non vos notes, et votre position, vos ordres, votre journal et vos alertes ne partent jamais. Le destinataire (avec ou sans compte) reçoit l'analyse dans « Analyses reçues », séparée des siennes, et peut l'ajouter ou non à ses analyses.`],
   [`Comment archiver ou supprimer une analyse, ou ajouter un champ personnalisé ?`, `Pour archiver, survolez l'analyse dans la barre de gauche et cliquez sur l'icône d'archive : elle quitte vos listes mais reste conservée dans « Archivées ». C'est là que vous pouvez la faire revenir ou la supprimer définitivement. Pour ajouter un champ, utilisez le bouton « Ajouter un champ » en bas de chaque section, en modification.`],
   [`Puis-je installer l'application ?`, `Oui : c'est une application web installable. Cherchez « Installer » dans le menu de votre navigateur pour obtenir une icône sur votre bureau ou votre écran d'accueil.`],
@@ -15595,7 +15660,7 @@ function ficheEditing(c){
   if(roCompany) return true;   // analyse reçue : elle a déjà son propre affichage en lecture seule
   if(ficheMode.id !== c.id){
     const r = reportInfo(c);
-    ficheMode = { id:c.id, edit: companyCompletion(c).pct < 50 || !!(r && r.due && updStatus(c, r).some(i => !i.done)) };
+    ficheMode = { id:c.id, edit: (companyCompletion(c).pct < 50 && esCount(c, 1).pct < 0.5) || !!(r && r.due && updStatus(c, r).some(i => !i.done)) };
   }
   return ficheMode.edit;
 }
@@ -15603,11 +15668,12 @@ function setFicheEdit(on, target){
   const c = getActive();
   if(!c || roCompany) return;
   ficheMode = { id:c.id, edit:!!on };
-  const cur = target ? null : Array.from(document.querySelectorAll('#main .section')).filter(s => s.getBoundingClientRect().top < 200).pop();
-  const id = target || (cur && cur.id), top = cur ? Math.min(200, Math.max(78, cur.getBoundingClientRect().top)) : 78;
+  const st = ficheState(c), was = st.tab;
+  if(on) st.step = /^(sec-personnelle)$/.test(target || was) ? 2 : (target === 'position-card' || was === 'position-card' ? 3 : target ? 1 : 0);
+  else st.tab = target || 'vue';
   render();
-  const t = id && document.getElementById(id);
-  if(t) window.scrollTo({ top: Math.max(0, window.scrollY + t.getBoundingClientRect().top - top), behavior:'instant' });
+  const n = document.querySelector('#main .es-nav, #main .fiche-tabs');
+  if(n && n.getBoundingClientRect().top < 60) window.scrollTo({ top:n.getBoundingClientRect().top + window.scrollY - 74, behavior:'instant' });
 }
 function lvText(el){
   if(el.tagName === 'SELECT') return el.value && el.selectedOptions[0] ? el.selectedOptions[0].textContent : '';
@@ -15831,6 +15897,268 @@ function applyReadMode(){
 })();
 
 // ============================================================
+// FICHE EN ÉTAPES ET EN ONGLETS (build 435, 2027-01-02, demande de l'auteur : « rendre les fiches simples et rapides à remplir, et la version finalisée très visuelle »)
+// Le formulaire complet est toujours dessiné par render() ; rien n'est enregistré ici, aucune donnée ne change de place.
+// MODIFICATION (.saisie) : paintEditMode() DÉPLACE les cases dans trois étapes (1 Chiffres, 2 Mon avis, 3 Pour aller plus loin). Les sections d'origine restent dans la page, masquées,
+// avec leurs cases calculées (elles se rafraîchissent par identifiant). Un champ de saisie ajouté à SECTIONS et absent de ES_* tombe dans l'étape 3.
+// LECTURE (.lecture) : un onglet par section (data-tab), précédé d'une Vue d'ensemble (#overview), 100 % dérivée.
+// Pour amener l'utilisateur à un endroit de la fiche : TOUJOURS passer par ficheReveal(), un simple scrollIntoView ne trouverait qu'un élément masqué.
+// ============================================================
+let ficheAt = { id:null, tab:'vue', step:0 };
+const ficheOpen = new Set();   // blocs dépliés de l'étape en cours
+function ficheState(c){ if(ficheAt.id !== c.id){ ficheAt = { id:c.id, tab:'vue', step:0 }; ficheOpen.clear(); } return ficheAt; }
+const ES_GROUPS = [
+  ['Résultats et rentabilité', 'Results and profitability', ['chiffreAffaires','beneficeNet','margeBrute','margeNette','roe','roic','roa','fcf','capex']],
+  ['Cours et valorisation', 'Price and valuation', ['prixActuel','marketCap','epsActuel','epsEstime1an','peSectoriel','peHistorique','beta','positionShort']],
+  ['Bilan', 'Balance sheet', ['totalActif','detteTotal','detteNette','scoreSolvabilite','probaFaillite']],
+  ['Croissance', 'Growth', ['croissanceCA','croissanceBenef','croissanceAttendueCA','croissanceAttendueBenef','croissanceEstimeeEps']],
+  ['Entreprise', 'Company', ['ticker','cotation','paysSiege','secteur','ceo','dateCreation','dateIPO','nbEmployes','prochainRapport']]
+];
+const ES_FOLDS1 = [
+  ['ws', 'Prévisions des analystes', 'Analyst forecasts', ['wallStreet']],
+  ['div', 'Dividende', 'Dividend', ['politiqueDividende']],
+  ['act', 'Actionnariat', 'Shareholders', ['nbActions']],
+  ['rev', 'Revenus par source et par pays', 'Revenue by source and country', ['revenuSource','revenuPays']],
+  ['cr', 'Compte de résultat détaillé', 'Detailed income statement', ['profitBrut','operatingIncome','impotsResultat','chargesVentes']]
+];
+const ES_AVIS = ['moatDescription','conviction','decision','prixAchatCible','these','pointsForts','pointsFaibles','risque'];
+const ES_FOLDS3 = [
+  ['pres', 'Présentation de l\'entreprise et clients', 'Company overview and customers', ['activitePrincipale','autresActivites','clients']],
+  ['mar', 'Marché et concurrence', 'Market and competition', ['marcheEnCroissance','partMarche','concurrents','diversificationSecteur']],
+  ['cat', 'Innovation et catalyseurs', 'Innovation and catalysts', ['innovationTech','catalyseurs']]
+];
+function esField(key){ for(const s of SECTIONS){ const f = s.fields.find(x => x.key === key); if(f) return [s, f]; } return null; }
+// Rempli, vide, ou null (case facultative, hors compteur)
+function esFilled(c, key){
+  const x = esField(key); if(!x) return null;
+  const v = c.fields[x[0].key][key];
+  if(key === 'prochainRapport') return !!reportInfo(c);
+  if(key === 'nbEmployes') return String(v || '').trim() !== '';
+  if(x[1].optionalFill) return String(v || '').trim() !== '';
+  return isFieldFilled(c, x[0], x[1]);
+}
+function esCount(c, step){
+  const keys = step === 1 ? [].concat(...ES_GROUPS.map(g => g[2]), ...ES_FOLDS1.filter(f => f[0] !== 'cr').map(f => f[3])) : step === 2 ? ES_AVIS : [].concat(...ES_FOLDS3.map(f => f[3]));
+  let n = 0, t = 0; keys.forEach(k => { const f = esFilled(c, k); if(f === null) return; t++; if(f) n++; });
+  return { n, t, pct:t ? n / t : 1 };
+}
+function ficheStep(c){
+  const st = ficheState(c);
+  if(!st.step) st.step = esCount(c, 1).pct >= 0.85 && esCount(c, 2).n < ES_AVIS.length ? 2 : 1;   // chiffres déjà là : on arrive directement sur l'avis
+  return st.step;
+}
+function ficheAttrs(c, editing){ return roCompany ? '' : editing ? ` data-step="${ficheStep(c)}"` : ` data-tab="${ficheState(c).tab}"`; }
+function ficheNav(c, editing){
+  if(roCompany) return buildSectionNav(c);
+  if(editing){
+    const S = [[1, gT('Chiffres', 'Figures')], [2, gT('Mon avis', 'My view')], [3, gT('Pour aller plus loin', 'Go further')]];
+    return `<nav class="es-nav" aria-label="${gT('Étapes', 'Steps')}">` + S.map(s => `<button type="button" data-es-step="${s[0]}"><span class="es-n">${s[0]}</span><span class="es-t"><b>${s[1]}</b><small data-es-count="${s[0]}"></small></span><i class="es-b"><u></u></i></button>`).join('') + `</nav>`;
+  }
+  const T = [['vue', gT('Vue d\'ensemble', 'Overview'), 'var(--accent)'], ['sec-identite', gT('Entreprise', 'Company'), SECTION_COLORS.identite], ['sec-financier', gT('Financier', 'Financials'), SECTION_COLORS.financier], ['sec-croissance', gT('Croissance', 'Growth'), SECTION_COLORS.croissance],
+    ['sec-valorisation', gT('Valorisation', 'Valuation'), SECTION_COLORS.valorisation], ['sec-personnelle', gT('Mon avis', 'My view'), SECTION_COLORS.personnelle], ['insights-section', gT('Notation', 'Score'), '#9b8afb']];
+  if(isHeld(c)) T.push(['position-card', 'Position', positionNavColor(c)]);
+  return `<nav class="snav fiche-tabs" aria-label="${gT('Parties de la fiche', 'Parts of the page')}">` + T.map(t => `<button type="button" data-ftab="${t[0]}" style="--sec-c:${t[2]}"${t[0] === ficheState(c).tab ? ' class="active" aria-current="page"' : ''}>${t[1]}</button>`).join('') + `</nav>`;
+}
+function fichePage(){ return document.querySelector('#main > .wrap.page'); }
+function setFicheTab(tab){
+  const c = getActive(), page = fichePage(); if(!c || !page) return;
+  if(tab !== 'vue' && !document.getElementById(tab)) tab = 'vue';
+  ficheState(c).tab = tab; page.dataset.tab = tab;
+  page.querySelectorAll('[data-ftab]').forEach(b => { const on = b.dataset.ftab === tab; b.classList.toggle('active', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  paintTvPanel();
+}
+function esGrow(box){ box.querySelectorAll('textarea').forEach(t => { if(t.offsetParent) autoGrow(t); }); }
+function setFicheStep(n){
+  const c = getActive(), page = fichePage(); if(!c || !page) return;
+  ficheState(c).step = n; page.dataset.step = n;
+  if(n === 1) esSort(c);
+  refreshFiche(); esGrow(page); paintTvPanel();
+}
+// Rend visible l'endroit demandé (onglet, étape, bloc replié) et le renvoie pour y faire défiler
+function ficheReveal(x){
+  const page = fichePage(), id = typeof x === 'string' ? x : '';
+  let el = id ? document.getElementById(id) : x;
+  if(!page || !el) return el;
+  if(page.classList.contains('lecture')){
+    const s = el.closest('.wrap.page > .section, #overview, #tvPanel');
+    if(s) setFicheTab(s.id === 'overview' || s.id === 'tvPanel' ? 'vue' : s.id);
+  }else if(page.classList.contains('saisie')){
+    if(id === 'insights-section'){ setFicheEdit(false, id); return document.getElementById(id); }
+    if(/^sec-/.test(id)){ setFicheStep(id === 'sec-personnelle' ? 2 : 1); return page.querySelector('.es-nav'); }
+    const p = el.closest('.es-pane'), d = el.closest('details.es-fold');
+    if(d) d.open = true;
+    if(p && +p.dataset.step !== ficheAt.step) setFicheStep(+p.dataset.step);
+  }
+  return el;
+}
+// ---------- Mode modification ----------
+function esRow(key){ return fichePage().querySelector('.field-row[data-f="' + key + '"]'); }
+function esColor(key){ const x = esField(key); return x ? SECTION_COLORS[x[0].key] : 'var(--accent)'; }
+// Range chaque chiffre simple dans « Il manque » ou « Déjà remplis ». Jamais pendant la frappe : seulement à l'affichage et au changement d'étape.
+function esSort(c){
+  const miss = document.getElementById('esMiss'), done = document.getElementById('esDone'); if(!miss) return;
+  let n = 0, k = 0;
+  ES_GROUPS.forEach((g, i) => {
+    const box = done.querySelector('[data-es-grp="' + i + '"]'); let some = 0;
+    g[2].forEach(key => {
+      const r = esRow(key); if(!r) return;
+      const f = !!esFilled(c, key);
+      r.classList.toggle('es-open', f && ficheOpen.has('r:' + key)); r.classList.toggle('es-line', f);
+      if(f){ box.lastElementChild.appendChild(r); some++; k++; } else { miss.lastElementChild.appendChild(r); n++; }
+    });
+    box.hidden = !some;
+  });
+  miss.hidden = !n; done.hidden = !k;
+  miss.querySelector('.es-h').innerHTML = '<b>' + gT(n > 1 ? 'Il manque ' + n + ' chiffres' : 'Il manque 1 chiffre', n > 1 ? n + ' figures missing' : '1 figure missing') + '</b><small>' + gT('Remplissez ce que vous trouvez : rien n\'est obligatoire.', 'Fill in what you can find: nothing is mandatory.') + '</small>';
+  miss.querySelector('.es-h').insertAdjacentHTML('beforeend', tvFloatButton(c, 'financier'));
+}
+function esFold(id, title, body, keys){
+  const d = document.createElement('details'); d.className = 'es-fold'; d.dataset.esFold = id; d.open = ficheOpen.has(id);
+  if(keys) d.dataset.keys = keys.join(' ');
+  d.innerHTML = '<summary><span>' + title + '</span><em data-es-state></em></summary><div class="es-fb section-body"></div>';
+  body.forEach(x => { if(x) d.lastElementChild.appendChild(x); });
+  d.addEventListener('toggle', () => { if(d.open){ ficheOpen.add(id); esGrow(d); } else ficheOpen.delete(id); });
+  return d;
+}
+function esPane(n){ const p = document.createElement('div'); p.className = 'es-pane'; p.dataset.step = n; return p; }
+function esCard(cls, title, sub){ const d = document.createElement('div'); d.className = 'es-card ' + cls; d.innerHTML = title ? '<div class="es-h"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : ''; return d; }
+function paintEditMode(){
+  const page = fichePage(), c = getActive();
+  if(!page || !page.classList.contains('saisie') || page.querySelector('.es-pane')) return;
+  const before = page.querySelector(':scope > .section'), p1 = esPane(1), p2 = esPane(2), p3 = esPane(3);
+  [p1, p2, p3].forEach(p => page.insertBefore(p, before));
+  // 1. Chiffres
+  p1.innerHTML = '<div class="es-card es-miss" id="esMiss"><div class="es-h"></div><div class="es-grid"></div></div><div class="es-card es-done" id="esDone"><div class="es-h"><b>' + gT('Déjà remplis', 'Already filled in') + '</b><small>' + gT('Cliquez sur un chiffre pour le corriger.', 'Click a figure to correct it.') + '</small></div><div class="es-cols">'
+    + ES_GROUPS.map((g, i) => '<div class="es-grp" data-es-grp="' + i + '"><h4>' + gT(g[0], g[1]) + '</h4><div class="es-lines"></div></div>').join('') + '</div></div>';
+  ES_GROUPS.forEach(g => g[2].forEach(key => {   // croissances : le détail (total, calcul à partir des montants) s'ouvre à la demande
+    const r = esRow(key); if(!r) return;
+    r.style.setProperty('--sec-c', esColor(key));
+    if(/^croissance/.test(key)) r.querySelector('.field-label').insertAdjacentHTML('afterend', '<button type="button" class="es-more" data-es-more aria-label="' + gT('Modifier', 'Edit') + '">' + FICHE_PEN + '</button>');
+  }));
+  esSort(c);
+  const f1 = esCard('es-folds', gT('Tableaux détaillés', 'Detailed tables'), gT('Ouvrez seulement ce qui vous intéresse.', 'Open only what interests you.'));
+  ES_FOLDS1.forEach(f => f1.appendChild(esFold(f[0], gT(f[1], f[2]), f[3].map(esRow), f[3])));
+  p1.appendChild(f1);
+  p1.insertAdjacentHTML('beforeend', '<div class="es-next"><button type="button" class="btn btn-primary" data-es-step="2">' + gT('Continuer : mon avis', 'Continue: my view') + ' &rarr;</button></div>');
+  // 2. Mon avis
+  const ask = { these:['En deux ou trois phrases : pourquoi investir dans cette entreprise, ou non ?', 'In two or three sentences: why invest in this company, or not?'], pointsForts:['Ce qui vous plaît', 'What you like'], pointsFaibles:['Ce qui vous inquiète', 'What worries you'], risque:['Ce qui pourrait mal tourner', 'What could go wrong'], moatDescription:['Pourquoi ses concurrents ont du mal à la rattraper', 'Why competitors struggle to catch up'] };
+  Object.keys(ask).forEach(k => { const t = (k === 'risque' ? esRow(k) : esRow(k)).querySelector('.rich-textarea'); if(t) t.dataset.ph = gT(ask[k][0], ask[k][1]); });
+  const put = (card, ...keys) => { keys.forEach(k => { const r = esRow(k); if(r){ r.style.setProperty('--sec-c', esColor(k)); card.appendChild(r); } }); return card; };
+  const trio = document.createElement('div'); trio.className = 'es-trio';
+  const dec = put(esCard('es-dec', ''), 'decision'), moat = put(esCard('es-moat', ''), 'moatDescription');
+  trio.append(dec, put(esCard('', ''), 'conviction'), put(esCard('', ''), 'prixAchatCible'));
+  moat.querySelector('.field-label').insertAdjacentHTML('afterend', '<div class="es-pick" id="esMoat" role="group"></div>');
+  dec.querySelector('.field-label').insertAdjacentHTML('afterend', '<div class="es-pick" id="esDec" role="group"></div>');
+  const duo = document.createElement('div'); duo.className = 'es-duo'; duo.append(put(esCard('es-good', ''), 'pointsForts'), put(esCard('es-bad', ''), 'pointsFaibles'));
+  p2.append(trio, put(esCard('es-these', ''), 'these'), duo, put(esCard('es-bad', ''), 'risque'), moat);
+  const f2 = esCard('es-folds', ''); f2.appendChild(esFold('buf', gT('Checklist Buffett', 'Buffett checklist'), [esRow('regleBuffett')])); p2.appendChild(f2);
+  p2.insertAdjacentHTML('beforeend', '<div class="es-next"><button type="button" class="btn btn-outline" data-es-step="3">' + gT('Pour aller plus loin', 'Go further') + '</button><button type="button" class="btn btn-primary" data-fiche-edit="0">' + gT('Voir ma fiche', 'See my page') + ' &rarr;</button></div>');
+  // 3. Pour aller plus loin
+  const f3 = esCard('es-folds', gT('Facultatif', 'Optional'), gT('À remplir si vous voulez une fiche plus complète.', 'Fill these in for a more complete page.'));
+  ES_FOLDS3.forEach(f => f3.appendChild(esFold(f[0], gT(f[1], f[2]), f[3].map(esRow), f[3])));
+  f3.append(esFold('pos', gT('Ma position', 'My position'), [document.getElementById('position-card')]), esFold('alt', gT('Alertes', 'Alerts'), [document.getElementById('alertsBlock')]));
+  const rest = Array.from(page.querySelectorAll(':scope > .section .field-row[data-f]')).filter(r => { const x = esField(r.dataset.f); return x && x[1].type.indexOf('computed') !== 0; });
+  const custom = Array.from(page.querySelectorAll(':scope > .section .field-row.custom')), add = page.querySelector('#sec-personnelle .add-field-btn[data-add-section]');
+  f3.appendChild(esFold('perso', gT('Mes propres champs', 'My own fields'), rest.concat(custom, add)));
+  p3.appendChild(f3);
+  p3.insertAdjacentHTML('beforeend', '<div class="es-next"><button type="button" class="btn btn-primary" data-fiche-edit="0">' + gT('Voir ma fiche', 'See my page') + ' &rarr;</button></div>');
+  page.querySelectorAll('.es-pane textarea').forEach(t => { if(t.offsetParent) autoGrow(t); });
+  refreshFiche();
+}
+function esPaintPicks(c){
+  const m = document.getElementById('esMoat'), d = document.getElementById('esDec');
+  if(m){ const v = num(c.fields.identite.moatNote); m.innerHTML = Array.from({ length:10 }, (_, i) => i + 1).map(i => '<button type="button" data-es-moat="' + i + '" aria-pressed="' + (v === i) + '"' + (v === i ? ' style="--pc:' + TIER_COLORS[getScaleTier('moatNote', v)] + '"' : '') + '>' + i + '</button>').join(''); }
+  if(d){
+    const v = c.fields.personnelle.decision || '', L = DECISION_BY_OWNERSHIP[isHeld(c) ? 'held' : 'notHeld'];
+    d.innerHTML = L.concat(v && !L.includes(v) ? [v] : []).map(o => '<button type="button" data-es-dec="' + o + '" aria-pressed="' + (o === v) + '" style="--pc:' + DECISION_STYLE[o].color + '">' + o + '</button>').join('');
+  }
+}
+// Compteurs, états des blocs et vue d'ensemble : appelée après chaque saisie, ne redessine jamais une case
+function refreshFiche(){
+  const page = fichePage(), c = getActive();
+  if(!page || !c || roCompany || currentView !== 'company') return;
+  if(page.classList.contains('lecture')){ refreshOverview(c, page); return; }
+  if(!page.classList.contains('saisie')) return;
+  page.querySelectorAll('[data-es-count]').forEach(x => {
+    const n = +x.dataset.esCount, k = esCount(c, n), b = x.closest('button'); x.textContent = n === 3 ? gT('facultatif', 'optional') : k.n + ' / ' + k.t;
+    b.querySelector('u').style.width = Math.round(k.pct * 100) + '%'; b.classList.toggle('full', k.n === k.t); b.classList.toggle('on', n === ficheAt.step); b.setAttribute('aria-pressed', n === ficheAt.step);
+  });
+  const txt = { pos:isHeld(c) ? gT('Ouverte', 'Open') : gT('Aucune', 'None'), alt:String((c.alerts || []).length), perso:String(SECTIONS.reduce((a, s) => a + c.customFields[s.key].length, 0)), buf:(b => b.checked + ' / ' + b.total)(computeBuffettScore(c)) };
+  page.querySelectorAll('.es-fold').forEach(d => {
+    const s = d.querySelector('[data-es-state]'), keys = (d.dataset.keys || '').split(' ').filter(Boolean);
+    if(!keys.length){ s.textContent = txt[d.dataset.esFold] || ''; return; }
+    const n = keys.filter(k => esFilled(c, k)).length; s.textContent = n === keys.length ? gT('Rempli', 'Filled in') : n ? n + ' / ' + keys.length : gT('Vide', 'Empty'); s.className = n === keys.length ? 'ok' : '';
+  });
+  esPaintPicks(c);
+}
+document.addEventListener('click', e => {
+  const q = s => e.target.closest && e.target.closest(s); let b;
+  if((b = q('[data-es-step]'))){ setFicheStep(+b.dataset.esStep); const n = fichePage().querySelector('.es-nav'); if(!b.closest('.es-nav') || n.getBoundingClientRect().top < 60) window.scrollTo({ top:n.getBoundingClientRect().top + window.scrollY - 76, behavior:'instant' }); return; }
+  if((b = q('[data-ftab]')) || (b = q('[data-go-tab]'))){ setFicheTab(b.dataset.ftab || b.dataset.goTab); const n = fichePage().querySelector('.fiche-tabs'); if(n.getBoundingClientRect().top < 60) window.scrollTo({ top:n.getBoundingClientRect().top + window.scrollY - 70, behavior:'instant' }); return; }
+  if((b = q('[data-es-more]'))){ const r = b.closest('.field-row'), k = 'r:' + r.dataset.f; r.classList.toggle('es-open') ? ficheOpen.add(k) : ficheOpen.delete(k); return; }
+  if((b = q('[data-es-moat]'))){ const i = fichePage().querySelector('[data-field="moatNote"]'), v = b.dataset.esMoat; i.value = i.value === v ? '' : v; i.dispatchEvent(new Event('input', { bubbles:true })); return; }
+  if((b = q('[data-es-dec]'))){ const s = fichePage().querySelector('.es-dec .dp-native'), v = b.dataset.esDec; s.value = s.value === v ? '' : v; s.dispatchEvent(new Event('change', { bubbles:true })); refreshFiche(); }
+});
+// ---------- Mode lecture : vue d'ensemble et visuels des onglets ----------
+function ovTile(label, value, sub, key, raw){
+  const t = key ? getScaleTier(key, raw) : null;
+  return `<div class="fo-tile"${t ? ` style="--t:${t === 'bon' ? '#62b57f' : TIER_COLORS[t]}"` : ''}><span>${label}</span><b>${value}</b><small>${sub || (t ? TIER_LABELS[t] : '')}</small></div>`;
+}
+function overviewHtml(c){
+  const si = computeScoreInfo(c), axes = computeRadarAxes(c), gs = si.score, e = computeEcart(c, 'valeurIntrinseque'), F = c.fields, fin = F.financier, val = F.valorisation, buf = computeBuffettScore(c), conv = parseFloat(F.personnelle.conviction) || 0, dec = F.personnelle.decision, cible = String(F.personnelle.prixAchatCible || '').trim();
+  const C = 2 * Math.PI * 52, col = gs === null ? 'var(--border-strong)' : scoreColor5(gs), pct = (v, d) => (v > 0 ? '+' : '') + fmtNum(v, d === undefined ? 1 : d) + ' %', out = [];
+  const title = gs === null ? gT('Pas encore de note', 'No score yet') : si.provisional ? gT('Note provisoire', 'Provisional score') : [gT('Entreprise fragile', 'Fragile company'), gT('Entreprise faible', 'Weak company'), gT('Entreprise moyenne', 'Average company'), gT('Bonne entreprise', 'Good company'), gT('Très bonne entreprise', 'Very good company')][scoreTier5(gs)];
+  out.push(`<div class="fo-card fo-score" style="--k:${col}"><button type="button" class="fo-ring" data-go-tab="insights-section" aria-label="${gT('Voir le détail de la note', 'See the score in detail')}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" stroke="${col}" stroke-dasharray="${((gs || 0) / 100 * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><b>${gs === null ? '—' : Math.round(gs)}</b></button>
+    <div class="fo-verdict"><h3>${title}</h3><p>${gs !== null && si.provisional ? gT('Calculée sur ' + si.filled + (si.filled > 1 ? ' axes' : ' axe') + ' sur 5 : ajoutez des chiffres pour la fiabiliser.', 'Based on ' + si.filled + ' of 5 axes: add figures to make it reliable.') : gT('Note sur 100, moyenne de 5 axes.', 'Score out of 100, average of 5 axes.')}</p>
+      <div class="fo-me"><span>${decisionPill(dec)}</span>${conv ? starsRowHtml(conv, 'fo-stars') : ''}</div><p class="fo-small">${[cible ? gT('Prix d\'achat cible : ', 'Target buy price: ') + '<b>' + escapeHtml(lvNice(cible)) + ' ' + c.currency + '</b>' : '', buf.checked ? 'Buffett : <b>' + buf.checked + ' / ' + buf.total + '</b>' : ''].filter(Boolean).join(' · ')}</p></div></div>`);
+  out.push(`<div class="fo-card fo-axes">${axes.map(a => `<div data-tooltip="${axisTooltip(a).replace(/"/g, '&quot;')}"><span>${a.label}</span><i><u style="width:${a.score === null ? 0 : Math.max(2, a.score)}%;background:${a.score === null ? 'transparent' : scoreColor5(a.score)}"></u></i><b>${a.score === null ? '—' : Math.round(a.score)}</b></div>`).join('')}</div>`);
+  const line = buildValuationLine(c), cls = e === null || Math.abs(e) <= ECART_PROCHE ? '' : e < 0 ? 'good' : 'bad', ws = computeWallStreetTargets(c), up = ws ? ws.pct.moy : null;
+  if(line) out.push(`<div class="fo-card fo-wide"><div class="fo-h"><h3>${gT('Le prix est-il intéressant ?', 'Is the price attractive?')}</h3>${e === null ? '' : `<span class="fo-chip ${cls}">${ecartWords(e)}</span>`}${up === null || up === undefined ? '' : `<span class="fo-chip">${gT('Analystes à 1 an : ', 'Analysts, 1 year: ')}<b>${pct(up, 0)}</b></span>`}</div>${line}</div>`);
+  const g = (o, k) => num(o && o[k || 'cagr']), pe = computePeActuel(c), pf = computePeForward(c), mc = parseMoney(F.identite.marketCap) ?? parseMoney(fin.marketCap), T = [];
+  const yr = gT('par an', 'per year');
+  if(mc !== null) T.push(ovTile(gT('Capitalisation', 'Market cap'), compactMoney(mc, c.currency), TAILLE_CAPI_LABELS[getScaleTier('tailleCapi', computeTailleCapiMd(c))] || ''));
+  if(pe !== null) T.push(ovTile('PE', lvNice(fmtPe(pe)), pf !== null && pf > 0 ? gT('attendu : ', 'forward: ') + fmtNum(pf, 1) : ''));
+  if(g(fin.croissanceCA) !== null) T.push(ovTile(gT('Ventes, 5 ans', 'Sales, 5 years'), pct(g(fin.croissanceCA)), yr, 'croissanceCA', g(fin.croissanceCA)));
+  if(g(fin.croissanceBenef) !== null) T.push(ovTile(gT('Bénéfice, 5 ans', 'Profit, 5 years'), pct(g(fin.croissanceBenef)), yr, 'croissanceBenef', g(fin.croissanceBenef)));
+  const mn = computeMargeNette(c), roic = num(fin.roic), df = computeDetteActif(c), rf = computeRendementFcf(c);
+  if(mn !== null) T.push(ovTile(gT('Marge nette', 'Net margin'), fmtNum(mn, 1) + ' %', '', 'margeNette', mn));
+  if(roic !== null) T.push(ovTile('ROIC', fmtNum(roic, 1) + ' %', '', 'roic', roic));
+  if(df !== null) T.push(ovTile(gT('Dette nette / FCF', 'Net debt / FCF'), lvNice(fmtDetteActif(df)), '', 'detteActif', df));
+  if(rf !== null) T.push(ovTile(gT('Rendement du FCF', 'FCF yield'), lvNice(fmtRendementFcf(rf)), '', 'rendementFcf', rf));
+  if(T.length) out.push(`<div class="fo-tiles fo-wide" style="--n:${T.length > 4 ? Math.ceil(T.length / 2) : T.length}">${T.join('')}</div>`);
+  const txt = (k, sec) => richToPlain(F[sec || 'personnelle'][k] || '').trim() ? sanitizeRichHtml(F[sec || 'personnelle'][k]) : '', th = txt('these'), pf1 = txt('pointsForts'), pf2 = txt('pointsFaibles');
+  out.push(th ? `<div class="fo-card fo-wide fo-these"><h3>${gT('Ma thèse', 'My thesis')}</h3><div class="fo-txt" data-i18n="off">${th}</div></div>` : `<div class="fo-card fo-wide fo-empty"><span>${gT('Vous n\'avez pas encore écrit votre thèse.', 'You have not written your thesis yet.')}</span><button type="button" class="btn btn-outline btn-sm" data-fiche-edit="sec-personnelle">${gT('Donner mon avis', 'Give my view')}</button></div>`);
+  if(pf1 || pf2) out.push(...[[pf1, 'good', gT('Ce qui me plaît', 'What I like')], [pf2, 'bad', gT('Ce qui m\'inquiète', 'What worries me')]].filter(x => x[0]).map((x, i, a) => `<div class="fo-card fo-pt ${x[1]}${a.length === 1 ? ' fo-wide' : ''}"><h3>${x[2]}</h3><div class="fo-txt" data-i18n="off">${x[0]}</div></div>`));
+  return out.join('');
+}
+// « Sur 100 $ de ventes » : coût des ventes, autres charges, bénéfice net
+function per100Html(c){
+  const mb = num(c.fields.financier.margeBrute), mn = computeMargeNette(c); if(mn === null || mn <= 0 || mn > 100) return '';
+  const ok = mb !== null && mb > mn && mb <= 100, P = ok ? [[mn, gT('bénéfice', 'profit'), '#2f9e58'], [mb - mn, gT('charges et impôts', 'expenses and taxes'), '#b9852a'], [100 - mb, gT('coût des ventes', 'cost of sales'), '#b04444']] : [[mn, gT('bénéfice', 'profit'), '#2f9e58'], [100 - mn, gT('coûts, charges et impôts', 'costs, expenses and taxes'), '#b04444']];
+  return `<div class="p100"><div class="p100-t">${gT('Sur 100 ' + c.currency + ' de ventes', 'Out of ' + c.currency + '100 of sales')}</div><div class="p100-b">${P.filter(p => p[0] >= .5).map(p => `<span style="flex:${p[0].toFixed(2)} 1 0;background:${p[2]}">${p[0] >= 7 ? fmtNum(p[0], 0) + ' ' + c.currency : ''}</span>`).join('')}</div><div class="p100-k">${P.map(p => `<span><i style="background:${p[2]}"></i>${p[1]} <b>${fmtNum(p[0], 0)} ${c.currency}</b></span>`).join('')}</div></div>`;
+}
+// Il y a 5 ans, aujourd'hui, dans 3 ans : déduit des montants actuels et des taux saisis
+function growthPathHtml(c){
+  const f = c.fields, one = (t, now, past, next) => {
+    if(now === null || now <= 0) return '';
+    const B = []; if(past !== null && past > -100) B.push([gT('Il y a 5 ans', '5 years ago'), now / Math.pow(1 + past / 100, 5), 0]); B.push([gT('Aujourd\'hui', 'Today'), now, 1]); if(next !== null && next > -100) B.push([gT('Dans 3 ans', 'In 3 years'), now * Math.pow(1 + next / 100, 3), 2]);
+    if(B.length < 2) return ''; const m = Math.max(...B.map(b => b[1]));
+    return `<div class="gp"><div class="p100-t">${t}</div><div class="gp-b">${B.map(b => `<div class="gp-${b[2]}"><b>${compactMoney(b[1], c.currency)}</b><i style="height:${Math.max(6, b[1] / m * 120).toFixed(0)}px"></i><span>${b[0]}</span></div>`).join('')}</div></div>`;
+  }, r = o => num(o && o.cagr);
+  const h = one(gT('Chiffre d\'affaires', 'Revenue'), parseMoney(f.financier.chiffreAffaires), r(f.financier.croissanceCA), r(f.croissance.croissanceAttendueCA)) + one(gT('Bénéfice net', 'Net income'), parseMoney(f.financier.beneficeNet), r(f.financier.croissanceBenef), r(f.croissance.croissanceAttendueBenef));
+  return h ? `<div class="gp-w">${h}</div><div class="s-note">${gT('Les montants passés et futurs sont déduits des taux de croissance de la fiche.', 'Past and future amounts are derived from the growth rates of the page.')}</div>` : '';
+}
+function refreshOverview(c, page){
+  const set = (el, h) => { if(el && el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } };
+  set(document.getElementById('overview'), overviewHtml(c));
+  [['financier', per100Html], ['croissance', growthPathHtml]].forEach(x => {
+    const body = page.querySelector('#sec-' + x[0] + ' > .section-body'); if(!body) return;
+    let d = body.querySelector(':scope > .lv-top'); if(!d){ d = document.createElement('div'); d.className = 'lv-top'; body.prepend(d); }
+    const h = x[1](c); d.hidden = !h; set(d, h);
+  });
+}
+
+// ============================================================
 // PORTEFEUILLE FACE À UN INDICE (2026-12-26, demande de l'auteur). Rendement en chaîne à partir des photos quotidiennes (state.history) : un intervalle où le capital
 // investi a changé (achat, vente, correction) est NEUTRALISÉ, compté comme l'indice, car on ne peut pas y séparer le marché des mouvements. Fonds cotés dans la devise
 // des positions, jamais de conversion : SPY / URTH en $ (Twelve Data), SXR8 / EUNL à Francfort en € (Alpha Vantage). Cours gardés sur l'appareil, 12 h.
@@ -16002,7 +16330,7 @@ function bindPortfolio(){
   main.querySelectorAll('[data-open-company]').forEach(el => el.addEventListener('click', () => {
     const jump = el.dataset.jump, co = state.companies.find(x => x.id === el.dataset.openCompany);
     selectCompany(el.dataset.openCompany, jump === 'position-card' && !(co && isHeld(co)));
-    if(jump) setTimeout(() => { const t = document.getElementById(jump); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
+    if(jump) setTimeout(() => { const t = ficheReveal(jump); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
   }));
   main.querySelectorAll('[data-pf-cur]').forEach(el => el.addEventListener('click', () => { portfolioCur = el.dataset.pfCur; renderPortfolioView(); }));
   main.querySelectorAll('[data-pf-sort]').forEach(el => el.addEventListener('click', () => sortPortfolioBy(el.dataset.pfSort)));
@@ -16621,7 +16949,7 @@ function tvBodyHtml(c, sym){
 function tvPanelInner(c){
   const pref = marketsPref(), sym = tvSymbol(c);
   if(pref === 'off') return '';
-  if(!sym) return ficheEditing(c) && !roCompany ? '<div class="tvp-hint">Renseignez le ticker et la cotation (section Identité) pour voir ici le graphique du cours, les chiffres et les actualités.</div>' : '';
+  if(!sym) return ficheEditing(c) && !roCompany ? '<div class="tvp-hint">Renseignez le ticker et la cotation pour voir ici le graphique du cours, les chiffres et les actualités.</div>' : '';
   if(!pref) return marketTapeHtml();
   const tabs = TV_TABS.map(t => '<button type="button" class="' + (t[0] === tvTab ? 'on' : '') + '" data-tv-tab="' + t[0] + '" aria-pressed="' + (t[0] === tvTab) + '">' + t[1] + '</button>').join('');
   const body = tvTab === 'off' ? '' : '<div class="tvp-b">' + (navigator.onLine === false ? '<div class="s-empty">Hors connexion.</div>' : tvBodyHtml(c, sym)) + '</div>';
@@ -16632,6 +16960,8 @@ function paintTvPanel(){
   paintGuide();
   const box = document.getElementById('tvPanel'), c = getActive();
   if(!box || !c) return;
+  const ed = ficheEditing(c) && !roCompany;
+  if(!roCompany && (ed ? !!tvSymbol(c) && !(guide && guide.id === c.id && guide.step === 'table') : ficheState(c).tab !== 'vue')){ if(ed && box.dataset.k){ box.dataset.k = ''; box.innerHTML = ''; } return; }   // en modification, le tableau ne s'ouvre que pour l'étape « Chiffres clés » du guide
   const k = tvKey(c);
   if(box.dataset.k !== k){ box.dataset.k = k; box.innerHTML = tvPanelInner(c); }
 }
@@ -18038,7 +18368,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 434;
+const APP_BUILD = 435;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
@@ -19529,7 +19859,7 @@ function renderInner(){
 
   const editing = ficheEditing(c);
   let html = `
-    <div class="wrap page${editing ? '' : ' lecture'}">
+    <div class="wrap page${editing ? (roCompany ? '' : ' saisie') : ' lecture'}"${ficheAttrs(c, editing)}>
     <div class="crumbs">
       <button class="back-home-btn" id="backHomeBtn">&larr; Accueil</button>
       <span class="sep">/</span><span>Analyses</span><span class="sep">/</span>
@@ -19559,8 +19889,8 @@ function renderInner(){
       </div>
       <div class="kpis" id="company-kpis">${buildCompanyKpis(c)}</div>
     </div>
-    <div id="fillGuide" data-i18n="off"></div><div id="tvPanel"></div>
-    ${buildSectionNav(c)}
+    ${roCompany ? '' : ficheNav(c, editing)}<div id="fillGuide" data-i18n="off"></div>${editing ? '' : '<div id="overview"></div>'}<div id="tvPanel"></div>
+    ${roCompany ? buildSectionNav(c) : ''}
   `;
 
   SECTIONS.forEach(section => {
@@ -20189,9 +20519,10 @@ function renderInner(){
       });
     });
   }
+  if(editing) paintEditMode();
   paintTvPanel();
   if(roCompany) applyReadOnlyFiche();
-  else if(!editing) applyReadMode();
+  else if(!editing){ applyReadMode(); refreshFiche(); }
 }
 
 document.getElementById('newCompanyCancel').addEventListener('click', closeNewCompanyModal);
