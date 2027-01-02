@@ -14660,7 +14660,7 @@ const LEARN_CHAPTERS = [
       LH(`Votre première analyse en 7 étapes`),
       LSTEPS([
         [`Créez l'analyse`, `Tapez le nom de l'entreprise dans la recherche en haut : le ticker, la bourse, la devise et le logo se remplissent tout seuls.`],
-        [`Laissez-vous guider pour les chiffres`, `Sur ordinateur, l'encadré « Remplir ma fiche » vous emmène page par page : vous copiez la page ouverte, et l'application remplit les cases vides. Pour une action américaine, avec un compte, elle récupère aussi toute seule les comptes officiels publiés à la SEC. Vos propres valeurs ne sont jamais remplacées sans votre accord.`],
+        [`Laissez-vous guider pour les chiffres`, `Sur ordinateur, l'encadré « Remplir ma fiche » vous emmène page par page, sur TradingView puis Alpha Spread : vous copiez la page ouverte, et l'application remplit les cases vides. Pour une action américaine, avec un compte, elle récupère aussi toute seule les comptes officiels publiés à la SEC. Vos propres valeurs ne sont jamais remplacées sans votre accord.`],
         [`Complétez avec votre regard`, `Il reste l'essentiel : ce que fait l'entreprise, son avantage concurrentiel, sa croissance future, ses risques. Vous n'avez pas besoin de tout remplir, l'analyse s'affine au fur et à mesure. Le détail est dans le chapitre <button type="button" class="link-btn" data-go-learn="sections">Remplir chaque section</button>.`],
         [`Repérez les couleurs`, `Une pastille verte, jaune ou rouge à côté d'un chiffre vous dit s'il est très bon, moyen ou mauvais. Survolez-la pour voir le barème exact.`],
         [`Lisez la synthèse`, `La section 6 résume tout : score sur 100, radar, points forts et points à surveiller. Elle est calculée automatiquement à partir de votre fiche.`],
@@ -16969,6 +16969,7 @@ function openFill(text, auto){
   if(!c || roCompany) return;
   closeFill();
   const res = auto || (text ? pageParse(c, text) || fillParse(c, text) : null), sym = String(tvSymbol(c) || '').split(':').pop();
+  if(res && res.locked && guideOn(c)){ guide.warn = lockedText(); paintGuide(); return; }
   const wrong = res && res.ticker && sym && res.ticker !== sym, ok = auto || (res && res.found >= (res.page ? 1 : 3) && !wrong);
   if(ok && !auto && guideOn(c)){ fillLastText = text; guideTake(c, res.rows, res.page || 'table'); return; }   // parcours guidé : aucune fenêtre, étape suivante
   fillState = ok ? { id:c.id, rows:res.rows, src:auto ? 'sec' : res.page || 'table', review:!!(auto && auto.review) } : null;
@@ -17069,13 +17070,25 @@ const GUIDE = {   // nom, nom anglais, contenu, contenu anglais, adresse
   income:['Résultats', 'Results', 'Croissances sur 5 ans, impôts, SG&A', '5-year growth, taxes, SG&A', 'financials-income-statement/'],
   stats:['Statistiques', 'Statistics', 'Dette nette, PE moyen sur 5 ans, nombre d\'actions', 'Net debt, 5-year average PE, number of shares', 'financials-statistics-and-ratios/'],
   dividends:['Dividendes', 'Dividends', 'Croissance du dividende sur 5 ans, fréquence', '5-year dividend growth, frequency', 'financials-dividends/'],
+  forecast:['Prévisions', 'Forecasts', 'Alpha Spread : croissance attendue du chiffre d\'affaires, objectifs et consensus des analystes', 'Alpha Spread: expected revenue growth, analyst targets and consensus', 'analyst-estimates', true],
+  profit:['Bénéfice prévu', 'Expected profit', 'Alpha Spread : croissance attendue du bénéfice net', 'Alpha Spread: expected net income growth', 'analyst-estimates?forecast=net_income', true],
+  solvency:['Solvabilité', 'Solvency', 'Alpha Spread : score de solvabilité sur 100', 'Alpha Spread: solvency score out of 100', 'solvency', true],
   profile:['Profil', 'Profile', 'PDG, siège, secteur, activité, prochain rapport', 'CEO, headquarters, sector, business, next report', ''],
   segments:['Segments', 'Segments', 'Revenus par source et par pays', 'Revenue by source and by country', 'financials-segments/']
 };
 const gT = (fr, en) => LANG === 'en' ? en : fr;
 let guide = null;   // { id, step, did (pages faites), skip, wrote, check, msg, warn, opened, all } ; jamais enregistré
 let fillArmedUntil = 0, fillLastText = '';
+// Adresse d'une action sur Alpha Spread (bourses vérifiées une par une ; Lisbonne, Dublin et Athènes : non trouvées, pas de page proposée)
+function alphaPath(c){
+  const t = String(tvSymbol(c) || '').split(':').pop().replace('_', '.').toLowerCase(), ex = findExchange(c.fields.identite.cotation), pays = normName(String((c.fields.identite.paysSiege || {}).pays || '')).replace(/-/g, ' ');
+  if(!t || !ex) return '';
+  const eu = /^pays bas/.test(pays) ? 'aex' : /^belgique/.test(pays) ? 'xbru' : /^ital/.test(pays) ? 'mil' : /^(portugal|irlande)/.test(pays) ? '' : 'par';
+  const m = ex.label === 'Euronext' ? eu : { NASDAQ:'nasdaq', NYSE:'nyse', 'OTC Markets':'otc', Xetra:'xetra', 'Bolsa de Madrid':'mad', 'Nasdaq Helsinki':'omxh', 'Wiener Börse':'vse' }[ex.label] || '';
+  return m ? m + '/' + encodeURIComponent(t) : '';
+}
 function guideUrl(c, key){
+  if(GUIDE[key][5]) return 'https://www.alphaspread.com/security/' + alphaPath(c) + '/' + GUIDE[key][4];
   return 'https://' + (LANG === 'en' ? 'www' : 'fr') + '.tradingview.com/symbols/' + encodeURIComponent(String(tvSymbol(c)).replace(':', '-')) + '/' + GUIDE[key][4];
 }
 function guideOn(c){ return !!(guide && c && guide.id === c.id && GUIDE[guide.step]); }
@@ -17086,16 +17099,19 @@ const GUIDE_FIELDS = {
   income:[['financier.croissanceCA', 'cagr'], ['financier.croissanceBenef', 'cagr'], ['financier.impotsResultat']],
   stats:[['financier.detteNette'], ['financier.nbActions', 'closelyHeld'], ['valorisation.peHistorique'], ['valorisation.epsEstime1an']],
   dividends:[['identite.politiqueDividende', 'croissance'], ['identite.politiqueDividende', 'frequence']],
+  forecast:[['croissance.croissanceAttendueCA', 'cagr'], ['valorisation.wallStreet', 'max'], ['valorisation.wallStreet', 'reco']],
+  profit:[['croissance.croissanceAttendueBenef', 'cagr']],
+  solvency:[['financier.scoreSolvabilite']],
   profile:[['identite.ceo'], ['identite.activitePrincipale'], ['identite.secteur', 'secteur'], ['identite.paysSiege', 'siegeSocial'], ['identite.nbEmployes'], ['identite.dateCreation']],
   segments:[['financier.revenuSource']]
 };
-const GUIDE_TTM = ['sec', 'table', 'income', 'stats'];   // pages à refaire quand un rapport est publié
+const GUIDE_TTM = ['sec', 'table', 'income', 'stats', 'forecast', 'profit'];   // pages à refaire quand un rapport est publié
 function guideSince(c){ const r = reportInfo(c); return r && r.due ? new Date(r.iso + 'T00:00:00').getTime() : 0; }
 // Page déjà faite (ou passée) : enregistré DANS la fiche (`c.gDone`, date ; négatif = la SEC n'a rien donné), pour ne jamais la reproposer après un rechargement
 function guideDone(c, key){ const t = Math.abs((c.gDone || {})[key] || 0); return t > 0 && !(GUIDE_TTM.includes(key) && t < guideSince(c)); }
 function guideMark(c, key, fail){ if(!GUIDE[key]) return; (c.gDone = c.gDone || {})[key] = fail ? -Date.now() : Date.now(); touchUpdated(c); saveState(); }
 function guideNeeds(c, key){
-  if(key === 'sec' && (c.currency !== '$' || !cloud.session) || key === 'table' && marketsPref() !== 'on' || key === 'dividends' && (c.fields.identite.politiqueDividende || {}).mode !== 'verse') return false;
+  if(key === 'sec' && (c.currency !== '$' || !cloud.session) || key === 'table' && marketsPref() !== 'on' || key === 'dividends' && (c.fields.identite.politiqueDividende || {}).mode !== 'verse' || GUIDE[key][5] && !alphaPath(c)) return false;
   if(guide && guide.id === c.id && guide.all) return true;
   const since = guideSince(c), F = GUIDE_FIELDS[key];
   const miss = f => { const q = f[0].split('.'), v = c.fields[q[0]][q[1]], x = f[1] ? v && typeof v === 'object' && v[f[1]] : v; return Array.isArray(v) ? !v.some(y => y && (y.label || y.value)) : !richToPlain(String(x || '')).trim(); };
@@ -17227,10 +17243,12 @@ const PAGE_REGIONS = { 'United States':'États-Unis', 'Other Countries':'Autres 
 const GROWTH_NOTE = 'Taux annuel sur 5 ans, jusqu\'aux 12 derniers mois. Le montant d\'il y a 5 ans porte sur les mêmes 12 mois.';
 function pageParse(c, text){
   const L = fillClean(text).split('\n').map(x => x.trim()).filter(Boolean), has = (...a) => a.some(x => L.includes(x));
-  const kind = has('Siège social', 'Headquarters') && has('Statistiques clés', 'Key stats') ? 'profile' : has('Ratios de valorisation', 'Valuation ratios') ? 'stats' : has('Revenu avant impôts', 'Pretax income') && has('Taxes') ? 'income' : has('Par source', 'By source', 'Par pays', 'By country') && has('Métriques', 'Metrics') ? 'segments' : has('Dividendes par action (par an)', 'Dividends per share (FY)') ? 'dividends' : '';
+  const alpha = /alpha ?spread/i.test(text) && L.some(x => /^(financial estimates|bankruptcy probability)$/i.test(x));
+  const kind = alpha ? (L.some(x => /^bankruptcy probability$/i.test(x)) ? 'solvency' : L.some(x => /^net income (estimates|forecast)$/i.test(x)) ? 'profit' : 'forecast') : has('Siège social', 'Headquarters') && has('Statistiques clés', 'Key stats') ? 'profile' : has('Ratios de valorisation', 'Valuation ratios') ? 'stats' : has('Revenu avant impôts', 'Pretax income') && has('Taxes') ? 'income' : has('Par source', 'By source', 'Par pays', 'By country') && has('Métriques', 'Metrics') ? 'segments' : has('Dividendes par action (par an)', 'Dividends per share (FY)') ? 'dividends' : '';
   if(!kind) return null;
   const en = has('Key stats', 'Valuation ratios', 'Pretax income', 'By source', 'By country', 'Dividends per share (FY)'), sym = String(tvSymbol(c) || '').split(':').pop(), head = L.slice(0, 45);
-  const out = { page:kind, rows:[], same:0, period:'', ticker:head.includes(sym) ? sym : (head.find(x => /^[A-Z][A-Z0-9._]{0,9}$/.test(x) && !/^(FR|EN|D|R|USD|EUR)$/.test(x)) || '?') };
+  const out = { page:kind, rows:[], same:0, period:'', ticker:alpha ? ((L.find(x => /^[A-Z]{2,8}:[A-Z0-9][A-Z0-9. _-]*$/.test(x)) || '?').split(':').pop()).replace(/[ -]/g, '.') : head.includes(sym) ? sym : (head.find(x => /^[A-Z][A-Z0-9._]{0,9}$/.test(x) && !/^(FR|EN|D|R|USD|EUR)$/.test(x)) || '?') };
+  if(alpha && out.ticker === sym.replace(/[_-]/g, '.')) out.ticker = sym;
   if(out.ticker !== sym) return out;
   const F = c.fields, start = L.findIndex(x => /^(Devise|Currency): ?/.test(x)), cur = start < 0 ? '' : (/USD/.test(L[start]) ? '$' : /EUR/.test(L[start]) ? '€' : '?'), money = cur === c.currency;
   const after = (...lab) => { const i = L.findIndex(x => lab.includes(x)); return i < 0 ? '' : L[i + 1] === '≈' ? L[i + 2] || '' : L[i + 1] || ''; };
@@ -17244,6 +17262,23 @@ function pageParse(c, text){
     const def = SECTIONS.find(s => s.key === p[0]).fields.find(f => f.key === p[1]);
     out.rows.push({ key, sub, txt, old, unit:o.unit || '', name:o.name || def.label, on:o.on !== undefined ? o.on : !old, soft:o.on === false, note:o.note || '', show:o.show, data:o.data, rich:o.rich });
   };
+  // Alpha Spread (build 442) : pages copiées À LA MAIN par l'utilisateur, une par une (les conditions du site interdisent les robots : ne jamais les lire automatiquement)
+  if(alpha){
+    const num1 = x => { const n = parseFloat(String(x).replace(/[ ,]/g, '')); return isNaN(n) ? null : n; }, dec = n => LANG === 'en' ? String(n) : String(n).replace('.', ','), T = L.join('\n');
+    const has0 = (k, s) => { const p = k.split('.'), v = F[p[0]][p[1]], x = s ? v && v[s] : v; return !!String(x || '').trim(); };
+    if(kind === 'solvency'){ const m = T.match(/solvency score is\s*(\d{1,3})\s*\/\s*100/i); if(m) add('financier.scoreSolvabilite', '', m[1], { n:+m[1], unit:'/100' }); }
+    else{
+      const g = T.match(/Analysts expect (?:revenue|net income) to (\w+)\s*(?:by )?(-?[\d.,]+) ?% a year/i), rate = g ? num1(g[2]) * (/grow|increase|rise/i.test(g[1]) ? 1 : -1) : null;
+      const p5 = T.match(/Past growth per year[\s\S]{0,60}?5 years\s*([+-]?[\d.,]+) ?%/i), ni = kind === 'profit', past = ni ? 'financier.croissanceBenef' : 'financier.croissanceCA';
+      if(rate !== null) add(ni ? 'croissance.croissanceAttendueBenef' : 'croissance.croissanceAttendueCA', 'cagr', dec(fillRound(rate)), { n:rate, unit:'%', note:'Moyenne des analystes sur 3 ans.' });
+      if(ni && rate !== null && !has0('valorisation.croissanceEstimeeEps', 'cagr')) add('valorisation.croissanceEstimeeEps', 'cagr', dec(fillRound(rate)), { n:rate, unit:'%', on:false, note:'Alpha Spread ne donne pas l\'EPS sur 3 ans : c\'est la croissance du bénéfice net, très proche si le nombre d\'actions change peu.' });
+      if(p5 && !has0(past, 'cagr')) add(past, 'cagr', dec(fillRound(num1(p5[1]))), { n:num1(p5[1]), unit:'%', note:'Taux annuel sur les 5 derniers exercices.' });
+      const w = T.match(/price target for \S+ is ([\d ,.]+?) ?([A-Z]{3}) with a low forecast of ([\d ,.]+?) ?[A-Z]{3} and a high forecast of ([\d ,.]+?) ?[A-Z]{3}/i), a = T.match(/avg\. ?([\d.]+) of 5/i);
+      if(!ni && w && { USD:'$', EUR:'€' }[w[2].toUpperCase()] === c.currency) [['max', w[4], 'Objectif maximum'], ['moy', w[1], 'Objectif moyen'], ['min', w[3], 'Objectif minimum']].forEach(x => { const n = num1(x[1]); if(n > 0 && !(x[0] === 'moy' && has0('valorisation.wallStreet', 'moy'))) add('valorisation.wallStreet', x[0], dec(fillRound(n)), { n, unit:c.currency, name:x[2] }); });
+      if(!ni && a && +a[1] >= 1 && +a[1] <= 5) add('valorisation.wallStreet', 'reco', String(Math.round(+a[1] * 10) / 10), { n:Math.round(+a[1] * 10) / 10, unit:'/5', name:'Consensus des analystes' });
+    }
+    out.locked = !out.rows.length && !out.same;
+  }
   if(kind === 'profile'){
     const emp = pageNum(after('Employés (année fiscale)', 'Employees (FY)'), en), txt = x => /^(—|https?:)/.test(x) || x.length > 80 ? '' : x;
     add('identite.secteur', 'secteur', txt(after('Secteur', 'Sector')));
@@ -17344,6 +17379,7 @@ function pageParse(c, text){
   return out;
 }
 // Retour sur l'application après avoir copié une page : lecture du presse-papiers, seulement si une page vient d'être ouverte depuis la fiche (15 minutes au plus)
+function lockedText(){ return gT('Alpha Spread ne montre pas ce chiffre ici : connectez-vous à votre compte sur leur site (certains sont réservés aux abonnés), ou passez cette page.', 'Alpha Spread does not show this figure here: log in to your account on their site (some are for subscribers only), or skip this page.'); }
 async function checkFillReturn(){
   const c = getActive();
   if(Date.now() > fillArmedUntil || document.hidden || currentView !== 'company' || !c || document.getElementById('fillModal')) return;
@@ -17352,7 +17388,7 @@ async function checkFillReturn(){
   if(document.getElementById('fillModal') || getActive() !== c || (!guideOn(c) && (!t || t === fillLastText))) return;
   const r = t && t !== fillLastText ? pageParse(c, t) : null;
   if(!r || !(r.found >= 1)){   // rien d'utile copié : on le dit dans le guide, sans fenêtre
-    if(guideOn(c) && guide.opened){ guide.warn = r ? gT('La page copiée est celle de ' + escapeHtml(r.ticker) + ', pas celle de cette fiche.', 'The copied page is for ' + escapeHtml(r.ticker) + ', not for this company.') : gT('Aucune donnée reconnue pour l\'instant. Sur la page : Ctrl+A puis Ctrl+C, puis revenez ici.', 'Nothing recognised yet. On the page: Ctrl+A then Ctrl+C, then come back here.'); paintGuide(); }
+    if(guideOn(c) && guide.opened){ guide.warn = r && r.locked ? lockedText() : r ? gT('La page copiée est celle de ' + escapeHtml(r.ticker) + ', pas celle de cette fiche.', 'The copied page is for ' + escapeHtml(r.ticker) + ', not for this company.') : gT('Aucune donnée reconnue pour l\'instant. Sur la page : Ctrl+A puis Ctrl+C, puis revenez ici.', 'Nothing recognised yet. On the page: Ctrl+A then Ctrl+C, then come back here.') + (GUIDE[guide.step][5] ? gT(' Laissez la page en anglais, sans traduction automatique.', ' Keep the page in English, without automatic translation.') : ''); paintGuide(); }
     return;
   }
   openFill(t);
@@ -18215,7 +18251,7 @@ function renderReceivedView(){
 // publié sur le site (lu dans service-worker.js, jamais mis en cache) au démarrage, au retour sur l'onglet et toutes les 30 minutes. Plus récent =
 // bandeau « Nouvelle version disponible » et ligne dans Préférences ; « Mettre à jour » vide le cache de l'application (jamais les données) et recharge.
 // ============================================================
-const APP_BUILD = 441;
+const APP_BUILD = 442;
 // Numéro de version AFFICHÉ aux utilisateurs (2026-10-04, demande de l'auteur : « afficher 1.0 et après on suit cette logique ») : 1.0 maintenant ;
 // nouvelles fonctionnalités = 1.1, 1.2... ; corrections seules = 1.0.1... ; refonte majeure = 2.0. Il doit toujours être égal à APP_VERSION de service-worker.js.
 // APP_BUILD reste le numéro technique, incrémenté à CHAQUE livraison : c'est lui qui déclenche la détection d'une mise à jour.
